@@ -1,0 +1,19 @@
+Velum
+Copyright (c) 2026 Paolo Benanti. Tutti i diritti riservati.
+
+È consentito usare, copiare e modificare questo software esclusivamente per uso
+personale, amatoriale, di studio e didattico non retribuito, a condizione che questa
+nota e i crediti all'autore restino in ogni copia.
+
+È vietato ogni uso commerciale, in tutto o in parte, incluse la vendita, la
+concessione in licenza, l'offerta come servizio e l'inclusione in prodotti o servizi
+a pagamento, senza una licenza scritta dell'autore.
+
+Per richiedere una licenza: info@paolobenanti.com
+
+Le librerie nella cartella vendor/ (UTIF.js, pako) restano dei rispettivi autori e
+sono distribuite con licenza MIT.
+
+IL SOFTWARE È FORNITO «COSÌ COM'È», SENZA GARANZIE DI ALCUN TIPO, ESPLICITE O
+IMPLICITE. IN NESSUN CASO L'AUTORE POTRÀ ESSERE RITENUTO RESPONSABILE DI DANNI
+DERIVANTI DALL'USO DEL SOFTWARE.

@@ -1,0 +1,68 @@
+:root {
+  --fondo: #171213;
+  --barra: #261c1e;
+  --bordo: #3a2d30;
+  --testo: #f5efe6;
+  --tenue: #b9aca6;
+  --accento: #e0863e;
+  --scena: #1d1d1d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column;
+  background: var(--fondo); color: var(--testo);
+  font: 14px/1.4 system-ui, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+.barra {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 8px 12px; background: var(--barra); border-bottom: 1px solid var(--bordo);
+}
+.marchio { display: flex; align-items: center; gap: 8px; font: 500 20px/1 "EB Garamond", Garamond, Georgia, serif; letter-spacing: .02em; }
+.gruppo { display: flex; align-items: center; gap: 8px; }
+.gruppo.centro { flex: 1 1 240px; justify-content: center; min-width: 0; }
+.nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46vw; }
+.tenue { color: var(--tenue); }
+.zoom { min-width: 4.5ch; text-align: right; font-variant-numeric: tabular-nums; }
+button {
+  font: inherit; color: var(--testo); background: #33272a; border: 1px solid var(--bordo);
+  border-radius: 6px; padding: 6px 12px; min-height: 32px; cursor: pointer;
+}
+button:hover:not(:disabled) { background: #40312f; border-color: #5a4744; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, .scena:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
+#btn-cartella { background: var(--accento); border-color: var(--accento); color: #1b1210; font-weight: 600; }
+#btn-cartella:hover { background: #eb9650; }
+#btn-prec, #btn-succ { font-size: 20px; line-height: 1; padding: 4px 12px; }
+
+.scena { position: relative; flex: 1 1 auto; min-height: 0; background: var(--scena); outline-offset: -2px; }
+.scena.trascina-sopra { box-shadow: inset 0 0 0 3px var(--accento); }
+#tela { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#tela.presa { cursor: grabbing; }
+
+.benvenuto {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; text-align: center; padding: 24px; background: var(--fondo);
+}
+.benvenuto h1 { margin: 8px 0 0; font: 500 44px/1.1 "EB Garamond", Garamond, Georgia, serif; }
+.benvenuto p { margin: 0; max-width: 46ch; font-size: 16px; }
+.avviso { color: #ffd9a8; margin-top: 12px !important; }
+
+.attesa, .messaggio, .diagnostica {
+  position: absolute; background: rgba(23, 18, 19, .88); border: 1px solid var(--bordo);
+  border-radius: 8px; padding: 8px 12px; pointer-events: none;
+}
+.attesa { left: 50%; top: 16px; transform: translateX(-50%); }
+.messaggio { left: 50%; bottom: 16px; transform: translateX(-50%); max-width: 80%; }
+.diagnostica { left: 12px; bottom: 12px; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre; }
+
+dialog { background: var(--barra); color: var(--testo); border: 1px solid var(--bordo); border-radius: 12px; padding: 24px; max-width: 520px; }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+dialog h2 { margin: 0 0 8px; font: 500 28px/1.1 "EB Garamond", Garamond, Georgia, serif; }
+dialog table { border-collapse: collapse; margin: 12px 0; width: 100%; }
+dialog th { text-align: left; font-weight: 600; padding: 3px 16px 3px 0; white-space: nowrap; }
+dialog td { padding: 3px 0; }
+dialog form { text-align: right; margin-top: 12px; }
+[hidden] { display: none !important; }

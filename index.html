@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velum</title>
+<meta name="claude:search" content="Velum è un visore di fotografie per lo studio della composizione. Si apre una cartella o si trascinano dei file, si scorrono le foto con le frecce e si ingrandisce fino al 100%. Interfaccia scura con una barra in alto; tappa iniziale di un editor fotografico non distruttivo con guide di composizione.">
+<meta name="description" content="Velum: composizione fotografica con guide, editing non distruttivo e proiezione per l'aula.">
+<meta name="theme-color" content="#261C1E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/velum.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="barra">
+  <div class="marchio"><img src="icons/velum.svg" alt="" width="28" height="28"><span>Velum</span></div>
+  <div class="gruppo">
+    <button id="btn-cartella" type="button" title="Apri una cartella (Ctrl+O)">Apri cartella</button>
+    <button id="btn-riapri" type="button" hidden>Riapri</button>
+    <button id="btn-file" type="button" title="Apri singoli file">Apri file</button>
+    <input id="input-file" type="file" multiple hidden accept="image/*,.tif,.tiff">
+  </div>
+  <div class="gruppo centro">
+    <button id="btn-prec" type="button" title="Foto precedente (freccia sinistra)" aria-label="Foto precedente" disabled>&#x2039;</button>
+    <span id="nome-file" class="nome">Nessuna foto</span>
+    <span id="contatore" class="tenue"></span>
+    <button id="btn-succ" type="button" title="Foto successiva (freccia destra)" aria-label="Foto successiva" disabled>&#x203A;</button>
+  </div>
+  <div class="gruppo">
+    <button id="btn-adatta" type="button" title="Adatta alla finestra (F)" disabled>Adatta</button>
+    <button id="btn-cento" type="button" title="Zoom al 100% (1)" disabled>100%</button>
+    <span id="zoom" class="tenue zoom">–</span>
+    <button id="btn-info" type="button" title="Informazioni e scorciatoie (?)" aria-label="Informazioni e scorciatoie">?</button>
+  </div>
+</header>
+
+<main id="scena" class="scena" tabindex="0" aria-label="Area dell'immagine">
+  <canvas id="tela"></canvas>
+  <div id="benvenuto" class="benvenuto">
+    <img src="icons/velum.svg" alt="" width="96" height="96">
+    <h1>Velum</h1>
+    <p>Apri una cartella di fotografie, oppure trascina qui una cartella o dei file.</p>
+    <p class="tenue">Le foto restano sul tuo disco: nulla viene caricato in rete.</p>
+    <p id="avviso-browser" class="avviso" hidden>Questo browser non permette di aprire cartelle. Usa Chrome o Edge su PC per tutte le funzioni; qui puoi aprire singoli file.</p>
+  </div>
+  <div id="attesa" class="attesa" hidden>Apro la foto…</div>
+  <div id="messaggio" class="messaggio" role="status" aria-live="polite" hidden></div>
+  <div id="diagnostica" class="diagnostica" hidden></div>
+</main>
+
+<dialog id="finestra-info">
+  <h2>Velum <span id="versione" class="tenue"></span></h2>
+  <p>Composizione fotografica con guide, editing non distruttivo e proiezione per l'aula. Questa è la tappa 0: apertura delle cartelle e visore.</p>
+  <table>
+    <tr><th>Ctrl+O</th><td>Apri una cartella</td></tr>
+    <tr><th>&#x2190; &#x2192;</th><td>Foto precedente e successiva</td></tr>
+    <tr><th>Home, Fine</th><td>Prima e ultima foto</td></tr>
+    <tr><th>F</th><td>Adatta alla finestra</td></tr>
+    <tr><th>1</th><td>Zoom al 100%</td></tr>
+    <tr><th>+ e −</th><td>Ingrandisci e riduci</td></tr>
+    <tr><th>Rotella</th><td>Zoom sul punto del cursore</td></tr>
+    <tr><th>Trascina</th><td>Sposta l'immagine</td></tr>
+    <tr><th>Doppio clic</th><td>Alterna tra adattata e 100%</td></tr>
+    <tr><th>D</th><td>Diagnostica: memoria e tasselli</td></tr>
+  </table>
+  <p class="tenue">Ideata da Paolo Benanti. Uso personale e amatoriale; ogni uso commerciale è vietato senza licenza scritta. Contatto: info@paolobenanti.com</p>
+  <form method="dialog"><button type="submit">Chiudi</button></form>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
