@@ -1,0 +1,22 @@
+// Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
+export const VERSIONE = '0.4.0';
+export const DATA = '2026-12-28';
+
+// Le novità più recenti per prime.
+export const NOVITA = [
+  { v: '0.4.0', data: '2026-12-28', voci: [
+    'Indicatore della versione in uso e avviso quando ne esiste una nuova, con pulsante «Aggiorna ora».',
+    'Varianti: più ritagli della stessa foto, con nome, confrontabili affiancati.',
+    'Esportazione in JPEG, PNG o WebP, anche con le guide impresse e per tutte le varianti insieme.',
+  ] },
+  { v: '0.3.0', data: '2026-12-28', voci: ['Ritaglio, rotazione fine, raddrizzamento, passi di 90°, specchio, annulla e ripeti.', 'Ricetta salvata accanto alla foto in un file «.compo.json».'] },
+  { v: '0.2.0', data: '2026-12-28', voci: ['Quindici guide di composizione sommabili, con colore, opacità, spessore e orientamento.'] },
+  { v: '0.1.0', data: '2026-12-28', voci: ['Apertura delle cartelle e visore a piena risoluzione.'] },
+];
+
+// Confronta due versioni «a.b.c»: negativo se x è più vecchia di y.
+export function confronta(x, y) {
+  const a = String(x).split('.').map(n => parseInt(n, 10) || 0), b = String(y).split('.').map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0);
+  return 0;
+}

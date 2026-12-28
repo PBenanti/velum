@@ -3,12 +3,15 @@ import { decodifica } from './decode.js';
 import * as archivio from './files.js';
 import { Guide } from './guide.js';
 import { Editor } from './ritaglio.js';
+import { Varianti } from './varianti.js';
+import { Aggiornamenti } from './aggiornamenti.js';
+import { VERSIONE } from './versione.js';
 
-export const VERSIONE = '0.3.0';
+export { VERSIONE };
 const $ = id => document.getElementById(id);
 const scena = $('scena'), tela = $('tela');
 
-let visore, guide = null, editor = null;
+let visore, guide = null, editor = null, varianti = null;
 try {
   visore = new Visore(tela, aggiornaStato);
 } catch (e) {
@@ -17,7 +20,12 @@ try {
 
 if (visore) editor = new Editor({ visore, svg: $('ritaglio'), pannello: $('pannello-modifica'), alCambio: () => programmaSalvataggio(), avviso: (t, ms = 2000) => mostraMessaggio(t, ms) });
 guide = new Guide($('guide'), $('pannello-guide'), () => (editor ? editor.riquadroGuide() : null), t => mostraMessaggio(t, 1500));
-guide.alModifica = () => { if (editor && (haRicetta || editor.modificata)) programmaSalvataggio(); };
+guide.alModifica = () => { if (editor && (haRicetta || editor.modificata || (varianti && varianti.lista.length > 1))) programmaSalvataggio(); };
+if (editor) varianti = new Varianti({
+  editor, guide, visore, pannello: $('pannello-varianti'), pannelloEsporta: $('pannello-esporta'), confronto: $('confronto'),
+  alCambio: () => programmaSalvataggio(), avviso: (t, ms = 2500) => mostraMessaggio(t, ms),
+  nomeSorgente: () => (elenco[indice] ? elenco[indice].nome : 'foto'),
+});
 
 let cartella = null;    // cartella aperta, se c'è
 let haRicetta = false;  // la foto corrente ha già una ricetta salvata
@@ -27,14 +35,7 @@ let timerSalva = 0, daSalvare = null;
 function programmaSalvataggio() {
   if (!editor || !editor.pronta || indice < 0) return;
   const voce = elenco[indice];
-  daSalvare = {
-    cartella, nome: voce.nome,
-    ricetta: {
-      velum: 1, sorgente: voce.nome, dimensioni: [editor.w, editor.h],
-      varianti: [{ nome: 'Principale', ...editor.esporta() }], attiva: 0,
-      guide: guide.elenco, modificata: new Date().toISOString(),
-    },
-  };
+  daSalvare = { cartella, nome: voce.nome, ricetta: varianti.ricetta() };
   clearTimeout(timerSalva);
   timerSalva = setTimeout(salvaOra, 400);
 }
@@ -104,12 +105,10 @@ async function mostra(i) {
     }
     visore.imposta(dec);
     haRicetta = !!ricetta;
-    if (editor) {
-      editor.attivo = false;
-      editor.carica(ricetta && Array.isArray(ricetta.varianti) ? ricetta.varianti[ricetta.attiva | 0] : null, dec.w, dec.h);
+    if (varianti) {
+      varianti.carica(ricetta, dec.w, dec.h);
       editor.stato(ricetta ? 'Foto con modifiche salvate.' : '');
     }
-    if (ricetta && Array.isArray(ricetta.guide)) guide.imposta(ricetta.guide);
     $('benvenuto').hidden = true;
   } catch (e) {
     if (mia === richiesta) mostraMessaggio(`Non riesco ad aprire «${elenco[i].nome}»: formato non supportato o file danneggiato.`, 6000);
@@ -172,6 +171,7 @@ $('btn-info').addEventListener('click', () => $('finestra-info').showModal());
 
 document.addEventListener('keydown', e => {
   if (e.target.closest('dialog, textarea, select, input:not([type=checkbox]):not([type=range])')) return;
+  if (varianti && varianti.inConfronto && !['v', 'V', 'Enter', 'Escape', '?'].includes(e.key)) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); apriCartella(); return; }
   if ((e.ctrlKey || e.metaKey) && editor && ['z', 'y'].includes(e.key.toLowerCase())) {
     e.preventDefault();
@@ -179,6 +179,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (varianti && varianti.inConfronto && (e.key === 'Enter' || e.key === 'Escape')) { varianti.alternaConfronto(); e.preventDefault(); return; }
   if (editor && editor.attivo && (e.key === 'Enter' || e.key === 'Escape')) { editor.alterna(false); e.preventDefault(); return; }
   // Nel pannello frecce e barra spaziatrice servono ai comandi, non allo sfoglio.
   if (e.target.closest('.pannello') && /^(Arrow|Home|End| $)/.test(e.key)) return;
@@ -191,6 +192,7 @@ document.addEventListener('keydown', e => {
     case '1': visore && visore.zoomA(1); break;
     case '+': case '=': visore && visore.zoomA(visore.zoom * 1.25); break;
     case '-': case '_': visore && visore.zoomA(visore.zoom / 1.25); break;
+    case 'v': case 'V': varianti && varianti.alternaConfronto(); break;
     case 'c': case 'C': editor && editor.alterna(); break;
     case 'x': case 'X': editor && editor.scambia(); break;
     case 'l': case 'L': editor && editor.raddrizza(); break;
@@ -245,7 +247,8 @@ scena.addEventListener('drop', async e => {
 });
 
 // ---------- Avvio ----------
-$('versione').textContent = VERSIONE;
+const aggiornamenti = new Aggiornamenti({ etichetta: $('btn-versione'), avviso: $('avviso-versione'), dettagli: $('dettagli-versione'), primaDiRicaricare: () => salvaOra() });
+$('btn-versione').addEventListener('click', () => $('finestra-info').showModal());
 if (!archivio.cartelleDisponibili) {
   $('avviso-browser').hidden = false;
   $('btn-cartella').textContent = 'Apri foto';
@@ -259,10 +262,7 @@ archivio.cartellaRicordata().then(c => {
 });
 aggiornaBarra();
 
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
 
 // Utile per le prove automatiche.
-window.velum = { get visore() { return visore; }, guide, editor, carica, archivio, salvaOra, VERSIONE };
+window.velum = { get visore() { return visore; }, guide, editor, varianti, aggiornamenti, carica, archivio, salvaOra, VERSIONE };
 window.addEventListener('pagehide', () => { salvaOra(); });

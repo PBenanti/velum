@@ -115,3 +115,28 @@ button.largo { flex: 1; }
 .ritaglio .misure { fill: #fff; font: 12px system-ui, sans-serif; paint-order: stroke; stroke: rgba(0, 0, 0, .7); stroke-width: 3px; }
 .ritaglio .area-livella { fill: transparent; pointer-events: all; cursor: crosshair; }
 .ritaglio .linea-livella { stroke: var(--accento); stroke-width: 2; }
+
+.versione { min-height: 22px; padding: 1px 8px; margin-left: 4px; border-radius: 11px; font: 12px/1.4 system-ui, sans-serif; letter-spacing: 0; color: var(--tenue); background: transparent; }
+.versione[data-stato=aggiornata]::before, .versione[data-stato=nuova]::before, .versione[data-stato=ignoto]::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: #6fcf7a; }
+.versione[data-stato=nuova] { color: #1b1210; background: var(--accento); border-color: var(--accento); font-weight: 600; }
+.versione[data-stato=nuova]::before { background: #1b1210; }
+.versione[data-stato=ignoto]::before { background: #8a7d78; }
+.avviso-versione { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 8px 12px; background: var(--accento); color: #1b1210; font-weight: 600; }
+.avviso-versione button { background: #1b1210; color: var(--testo); border-color: #1b1210; }
+.avviso-versione button:hover:not(:disabled) { background: #3a2a25; }
+.dettagli-versione table { margin: 8px 0; }
+.dettagli-versione .stato-nuova { color: #ffb878; font-weight: 600; }
+.dettagli-versione .stato-aggiornata { color: #8fdc98; }
+.dettagli-versione h3, dialog h3 { margin: 14px 0 4px; font-size: 14px; }
+.novita { margin: 0; padding-left: 18px; max-height: 150px; overflow-y: auto; }
+.novita ul { padding-left: 18px; margin: 2px 0 8px; }
+dialog { max-height: 90vh; overflow-y: auto; }
+button.primario { background: var(--accento); border-color: var(--accento); color: #1b1210; font-weight: 600; }
+button.primario:hover:not(:disabled) { background: #eb9650; }
+.campo input[type=text] { flex: 1; min-width: 0; font: inherit; color: var(--testo); background: #33272a; border: 1px solid var(--bordo); border-radius: 6px; padding: 4px 8px; min-height: 30px; }
+.confronto { position: absolute; inset: 0; z-index: 1; display: grid; gap: 12px; padding: 12px; background: var(--scena); align-items: center; justify-items: center; overflow: auto; }
+.tessera { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; min-height: 0; background: none; border: 0; border-radius: 4px; color: var(--testo); }
+.tessera canvas { display: block; outline: 1px solid var(--bordo); }
+.tessera.sel canvas { outline: 2px solid var(--accento); }
+.tessera:hover canvas { outline: 2px solid #fff; }
+.tessera span { font-size: 13px; }

@@ -15,7 +15,7 @@
 </head>
 <body>
 <header class="barra">
-  <div class="marchio"><img src="icons/velum.svg" alt="" width="28" height="28"><span>Velum</span></div>
+  <div class="marchio"><img src="icons/velum.svg" alt="" width="28" height="28"><span>Velum</span><button id="btn-versione" class="versione" type="button">v</button></div>
   <div class="gruppo">
     <button id="btn-cartella" type="button" title="Apri una cartella (Ctrl+O)">Apri cartella</button>
     <button id="btn-riapri" type="button" hidden>Riapri</button>
@@ -36,12 +36,14 @@
     <button id="btn-info" type="button" title="Informazioni e scorciatoie (?)" aria-label="Informazioni e scorciatoie">?</button>
   </div>
 </header>
+<div id="avviso-versione" class="avviso-versione" role="status" aria-live="polite" hidden></div>
 
 <div class="corpo">
 <main id="scena" class="scena" tabindex="0" aria-label="Area dell'immagine">
   <canvas id="tela"></canvas>
   <svg id="guide" class="guide" aria-hidden="true"></svg>
   <svg id="ritaglio" class="guide ritaglio" aria-hidden="true"></svg>
+  <div id="confronto" class="confronto" hidden></div>
   <div id="benvenuto" class="benvenuto">
     <img src="icons/velum.svg" alt="" width="96" height="96">
     <h1>Velum</h1>
@@ -55,13 +57,17 @@
 </main>
 <aside id="pannello" class="pannello" aria-label="Modifica e guide">
   <section id="pannello-modifica" aria-label="Modifica"></section>
+  <section id="pannello-varianti" aria-label="Varianti"></section>
   <section id="pannello-guide" aria-label="Guide di composizione"></section>
+  <section id="pannello-esporta" aria-label="Esporta"></section>
 </aside>
 </div>
 
 <dialog id="finestra-info">
-  <h2>Velum <span id="versione" class="tenue"></span></h2>
-  <p>Composizione fotografica con guide, editing non distruttivo e proiezione per l'aula. Questa è la tappa 2a: guide di composizione, ritaglio e rotazione non distruttivi. L'originale non viene mai riscritto: le modifiche stanno in un file «.compo.json» accanto alla foto.</p>
+  <h2>Velum</h2>
+  <p>Composizione fotografica con guide, editing non distruttivo e proiezione per l'aula. L'originale non viene mai riscritto: le modifiche stanno in un file «.compo.json» accanto alla foto.</p>
+  <div id="dettagli-versione" class="dettagli-versione"></div>
+  <h3>Scorciatoie</h3>
   <table>
     <tr><th>Ctrl+O</th><td>Apri una cartella</td></tr>
     <tr><th>&#x2190; &#x2192;</th><td>Foto precedente e successiva</td></tr>
@@ -81,6 +87,7 @@
     <tr><th>L</th><td>Raddrizza tracciando una linea</td></tr>
     <tr><th>[ e ]</th><td>Ruota di 90° a sinistra e a destra</td></tr>
     <tr><th>Ctrl+Z, Ctrl+Maiusc+Z</th><td>Annulla e ripeti</td></tr>
+    <tr><th>V</th><td>Confronta le varianti affiancate</td></tr>
     <tr><th>D</th><td>Diagnostica: memoria e tasselli</td></tr>
   </table>
   <p class="tenue">Ideata da Paolo Benanti. Uso personale e amatoriale; ogni uso commerciale è vietato senza licenza scritta. Contatto: info@paolobenanti.com</p>

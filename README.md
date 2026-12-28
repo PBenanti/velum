@@ -6,7 +6,7 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 
 ## Stato
 
-**Tappa 2a, ritaglio e ricetta** (versione 0.3.0)
+**Tappa 2b, varianti ed esportazione** (versione 0.4.0)
 
 - apertura di una cartella (Chrome ed Edge), ricordata tra le sessioni; trascinamento di cartelle e file; ripiego sui singoli file negli altri browser
 - scorrimento con le frecce
@@ -18,6 +18,9 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 - per ogni guida: colore, opacità, spessore, ribaltamenti, rotazione, proporzione adattata o vera; alone di contrasto per la proiezione
 - editing non distruttivo: ritaglio libero o a formato, rotazione fine ±45°, raddrizzamento tracciando una linea, passi di 90°, specchio, annulla e ripeti, ritorno all'originale
 - le guide si disegnano dentro la cornice di ritaglio mentre la si sposta
+- varianti: più ritagli della stessa foto, ciascuno con nome e guide proprie, confrontabili affiancati (V)
+- esportazione in JPEG, PNG o WebP, a piena risoluzione o con lato lungo scelto, con le guide impresse a richiesta; una variante o tutte insieme, senza mai sovrascrivere file esistenti
+- versione in uso sempre visibile accanto al nome, con avviso e pulsante «Aggiorna ora» quando ne esiste una nuova
 
 Le foto non lasciano mai il computer.
 
@@ -44,8 +47,13 @@ L'originale non viene mai riscritto. Le modifiche di una foto sono una «ricetta
 | L | Raddrizza tracciando una linea |
 | [ ] | Ruota di 90° |
 | Ctrl+Z, Ctrl+Maiusc+Z | Annulla e ripeti |
+| V | Confronta le varianti |
 | D | Diagnostica: memoria e tasselli |
 | ? | Informazioni |
+
+## Versioni e aggiornamenti
+
+Il numero di versione sta in tre posti che devono coincidere: `js/versione.js`, `version.json`, `sw.js` (lo verifica `tests/versione.test.mjs`). L'app chiede `version.json` alla rete all'avvio, ogni dieci minuti e quando torna in primo piano. Una versione nuova si scarica in sottofondo ed entra in uso solo con «Aggiorna ora», così il codice in esecuzione corrisponde sempre al numero mostrato.
 
 ## Struttura
 
@@ -60,7 +68,10 @@ Nessun passaggio di compilazione: file statici, moduli JavaScript.
 - `js/guide.js` pannello e disegno delle guide
 - `js/geometria.js` geometria di ritaglio e rotazione (modulo puro)
 - `js/ritaglio.js` editor: cornice, comandi, cronologia
-- `tests/overlays.test.mjs` test: `node --test tests/overlays.test.mjs tests/geometria.test.mjs`
+- `js/varianti.js` varianti, confronto, pannello di esportazione
+- `js/resa.js`, `js/esporta.js` resa su canvas e salvataggio dei file esportati
+- `js/versione.js`, `js/aggiornamenti.js`, `version.json` versione e aggiornamenti
+- `tests/overlays.test.mjs` test: `node --test tests/*.test.mjs`
 - `sw.js`, `manifest.webmanifest` installazione e uso senza rete
 - `vendor/` UTIF.js e pako (licenza MIT) per i TIFF
 
