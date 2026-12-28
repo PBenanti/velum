@@ -32,7 +32,7 @@
     <button id="btn-adatta" type="button" title="Adatta alla finestra (F)" disabled>Adatta</button>
     <button id="btn-cento" type="button" title="Zoom al 100% (1)" disabled>100%</button>
     <span id="zoom" class="tenue zoom">–</span>
-    <button id="btn-guide" type="button" title="Pannello delle guide (G)" aria-pressed="true">Guide</button>
+    <button id="btn-guide" type="button" title="Pannello di modifica e guide (G)" aria-pressed="true">Pannello</button>
     <button id="btn-info" type="button" title="Informazioni e scorciatoie (?)" aria-label="Informazioni e scorciatoie">?</button>
   </div>
 </header>
@@ -41,6 +41,7 @@
 <main id="scena" class="scena" tabindex="0" aria-label="Area dell'immagine">
   <canvas id="tela"></canvas>
   <svg id="guide" class="guide" aria-hidden="true"></svg>
+  <svg id="ritaglio" class="guide ritaglio" aria-hidden="true"></svg>
   <div id="benvenuto" class="benvenuto">
     <img src="icons/velum.svg" alt="" width="96" height="96">
     <h1>Velum</h1>
@@ -52,12 +53,15 @@
   <div id="messaggio" class="messaggio" role="status" aria-live="polite" hidden></div>
   <div id="diagnostica" class="diagnostica" hidden></div>
 </main>
-<aside id="pannello-guide" class="pannello" aria-label="Guide di composizione"></aside>
+<aside id="pannello" class="pannello" aria-label="Modifica e guide">
+  <section id="pannello-modifica" aria-label="Modifica"></section>
+  <section id="pannello-guide" aria-label="Guide di composizione"></section>
+</aside>
 </div>
 
 <dialog id="finestra-info">
   <h2>Velum <span id="versione" class="tenue"></span></h2>
-  <p>Composizione fotografica con guide, editing non distruttivo e proiezione per l'aula. Questa è la tappa 1: visore e guide di composizione.</p>
+  <p>Composizione fotografica con guide, editing non distruttivo e proiezione per l'aula. Questa è la tappa 2a: guide di composizione, ritaglio e rotazione non distruttivi. L'originale non viene mai riscritto: le modifiche stanno in un file «.compo.json» accanto alla foto.</p>
   <table>
     <tr><th>Ctrl+O</th><td>Apri una cartella</td></tr>
     <tr><th>&#x2190; &#x2192;</th><td>Foto precedente e successiva</td></tr>
@@ -71,7 +75,12 @@
     <tr><th>O</th><td>Guida successiva</td></tr>
     <tr><th>Maiusc+O</th><td>Orienta la guida (ribalta, ruota)</td></tr>
     <tr><th>H</th><td>Nascondi e mostra le guide</td></tr>
-    <tr><th>G</th><td>Apri e chiudi il pannello delle guide</td></tr>
+    <tr><th>G</th><td>Apri e chiudi il pannello</td></tr>
+    <tr><th>C</th><td>Ritaglia e ruota; Invio o Esc per finire</td></tr>
+    <tr><th>X</th><td>Scambia verticale e orizzontale</td></tr>
+    <tr><th>L</th><td>Raddrizza tracciando una linea</td></tr>
+    <tr><th>[ e ]</th><td>Ruota di 90° a sinistra e a destra</td></tr>
+    <tr><th>Ctrl+Z, Ctrl+Maiusc+Z</th><td>Annulla e ripeti</td></tr>
     <tr><th>D</th><td>Diagnostica: memoria e tasselli</td></tr>
   </table>
   <p class="tenue">Ideata da Paolo Benanti. Uso personale e amatoriale; ogni uso commerciale è vietato senza licenza scritta. Contatto: info@paolobenanti.com</p>

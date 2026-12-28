@@ -62,6 +62,8 @@ export class Visore {
     this.scala = 1; this.tx = 0; this.ty = 0;   // immagine -> pixel CSS dello schermo
     this.adattata = true;
     this.omografia = identita();
+    this.doc = { w: 1, h: 1 };       // dimensioni del documento mostrato (ritaglio o ingombro)
+    this.forbice = false;            // taglia il disegno al rettangolo del documento
     this.sfondo = [0.114, 0.114, 0.114];
     this._richiesto = false;
     this._generazione = 0;
@@ -128,8 +130,19 @@ export class Visore {
       anteprima: { tex: this._texture(anteprima), w: anteprima.width, h: anteprima.height },
     };
     this.omografia = identita();
+    this.doc = { w, h };
+    this.forbice = false;
     this.adatta();
   }
+
+  // Imposta la trasformazione immagine -> documento e le dimensioni del documento.
+  geometria(H, w, h, forbice, adatta = true) {
+    if (!this.img) return;
+    this.omografia = H; this.doc = { w, h }; this.forbice = !!forbice;
+    if (adatta || this.adattata) this.adatta(); else { this._limita(); this.ridisegna(); }
+  }
+  aSchermo(x, y) { return [this.tx + this.scala * x, this.ty + this.scala * y]; }
+  daSchermo(x, y) { return [(x - this.tx) / this.scala, (y - this.ty) / this.scala]; }
 
   svuota() {
     this._svuotaTasselli();
@@ -145,7 +158,7 @@ export class Visore {
   // Rettangolo dell'immagine (dalla tappa 2a: del ritaglio) in pixel CSS della tela.
   riquadro() {
     if (!this.img) return null;
-    return { x: this.tx, y: this.ty, w: this.img.w * this.scala, h: this.img.h * this.scala };
+    return { x: this.tx, y: this.ty, w: this.doc.w * this.scala, h: this.doc.h * this.scala };
   }
 
   get dimCss() { return [this.tela.clientWidth, this.tela.clientHeight]; }
@@ -154,10 +167,10 @@ export class Visore {
     if (!this.img) { this.ridisegna(); return; }
     const [W, H] = this.dimCss, m = 16;
     // Le immagini piccole non si ingrandiscono oltre il 100%.
-    const s = Math.min((W - 2 * m) / this.img.w, (H - 2 * m) / this.img.h, 1 / (window.devicePixelRatio || 1));
+    const s = Math.min((W - 2 * m) / this.doc.w, (H - 2 * m) / this.doc.h, 1 / (window.devicePixelRatio || 1));
     this.scala = Math.max(s, 1e-4);
-    this.tx = (W - this.img.w * this.scala) / 2;
-    this.ty = (H - this.img.h * this.scala) / 2;
+    this.tx = (W - this.doc.w * this.scala) / 2;
+    this.ty = (H - this.doc.h * this.scala) / 2;
     this.adattata = true;
     this.ridisegna();
   }
@@ -189,7 +202,7 @@ export class Visore {
   _limita() {
     // L'immagine non può uscire del tutto dalla finestra.
     const [W, H] = this.dimCss, bordo = 64;
-    const w = this.img.w * this.scala, h = this.img.h * this.scala;
+    const w = this.doc.w * this.scala, h = this.doc.h * this.scala;
     this.tx = Math.min(Math.max(this.tx, bordo - w), W - bordo);
     this.ty = Math.min(Math.max(this.ty, bordo - h), H - bordo);
   }
@@ -219,6 +232,12 @@ export class Visore {
     const img = this.img;
     if (img && W > 0 && H > 0) {
       const m = this._matrice(W, H);
+      if (this.forbice) {
+        const x0 = Math.max(0, Math.round(this.tx * dpr)), y0 = Math.max(0, Math.round(this.ty * dpr));
+        const x1 = Math.min(pw, Math.round((this.tx + this.doc.w * this.scala) * dpr)), y1 = Math.min(ph, Math.round((this.ty + this.doc.h * this.scala) * dpr));
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(x0, ph - y1, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
+      }
       gl.useProgram(this._prog.p);
       gl.bindVertexArray(this._prog.vao);
       // WebGL vuole le matrici per colonne: si passa la trasposta.
@@ -252,6 +271,7 @@ export class Visore {
           }
         }
       }
+      gl.disable(gl.SCISSOR_TEST);
     }
     this.alCambio();
   }

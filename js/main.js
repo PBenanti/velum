@@ -2,19 +2,51 @@ import { Visore } from './viewer.js';
 import { decodifica } from './decode.js';
 import * as archivio from './files.js';
 import { Guide } from './guide.js';
+import { Editor } from './ritaglio.js';
 
-export const VERSIONE = '0.2.0';
+export const VERSIONE = '0.3.0';
 const $ = id => document.getElementById(id);
 const scena = $('scena'), tela = $('tela');
 
-let visore, guide = null;
+let visore, guide = null, editor = null;
 try {
   visore = new Visore(tela, aggiornaStato);
 } catch (e) {
   mostraMessaggio('Questo browser non supporta WebGL2: Velum non può mostrare le immagini.', 0);
 }
 
-guide = new Guide($('guide'), $('pannello-guide'), () => (visore ? visore.riquadro() : null), t => mostraMessaggio(t, 1500));
+if (visore) editor = new Editor({ visore, svg: $('ritaglio'), pannello: $('pannello-modifica'), alCambio: () => programmaSalvataggio(), avviso: (t, ms = 2000) => mostraMessaggio(t, ms) });
+guide = new Guide($('guide'), $('pannello-guide'), () => (editor ? editor.riquadroGuide() : null), t => mostraMessaggio(t, 1500));
+guide.alModifica = () => { if (editor && (haRicetta || editor.modificata)) programmaSalvataggio(); };
+
+let cartella = null;    // cartella aperta, se c'è
+let haRicetta = false;  // la foto corrente ha già una ricetta salvata
+let timerSalva = 0, daSalvare = null;
+
+// ---------- Ricette ----------
+function programmaSalvataggio() {
+  if (!editor || !editor.pronta || indice < 0) return;
+  const voce = elenco[indice];
+  daSalvare = {
+    cartella, nome: voce.nome,
+    ricetta: {
+      velum: 1, sorgente: voce.nome, dimensioni: [editor.w, editor.h],
+      varianti: [{ nome: 'Principale', ...editor.esporta() }], attiva: 0,
+      guide: guide.elenco, modificata: new Date().toISOString(),
+    },
+  };
+  clearTimeout(timerSalva);
+  timerSalva = setTimeout(salvaOra, 400);
+}
+async function salvaOra() {
+  clearTimeout(timerSalva);
+  const s = daSalvare; daSalvare = null;
+  if (!s) return;
+  const dove = await archivio.salvaRicetta(s.cartella, s.nome, s.ricetta);
+  haRicetta = true;
+  if (editor && elenco[indice] && elenco[indice].nome === s.nome)
+    editor.stato(dove === 'file' ? 'Modifiche salvate accanto alla foto.' : 'Modifiche salvate nel browser: apri la cartella con «Apri cartella» per salvarle accanto alle foto.');
+}
 
 let elenco = [];        // voci della cartella aperta
 let indice = -1;
@@ -33,6 +65,7 @@ function mostraMessaggio(testo, ms = 4000) {
 function aggiornaStato() {
   if (!visore) return;
   if (guide) guide.disegna();
+  if (editor) editor.disegna();
   const c = visore.img;
   $('zoom').textContent = c ? Math.round(visore.zoom * 100) + '%' : '–';
   const d = $('diagnostica');
@@ -62,13 +95,21 @@ async function mostra(i) {
   const mia = ++richiesta;
   const attesa = setTimeout(() => { if (mia === richiesta) $('attesa').hidden = false; }, 150);
   try {
+    await salvaOra();                   // le modifiche della foto precedente non si perdono
     const file = await elenco[i].file();
-    const dec = await decodifica(file);
+    const [dec, ricetta] = await Promise.all([decodifica(file), archivio.leggiRicetta(cartella, elenco[i].nome)]);
     if (mia !== richiesta) {            // l'utente è già passato a un'altra foto
       dec.intera.close(); if (dec.anteprima !== dec.intera) dec.anteprima.close();
       return;
     }
     visore.imposta(dec);
+    haRicetta = !!ricetta;
+    if (editor) {
+      editor.attivo = false;
+      editor.carica(ricetta && Array.isArray(ricetta.varianti) ? ricetta.varianti[ricetta.attiva | 0] : null, dec.w, dec.h);
+      editor.stato(ricetta ? 'Foto con modifiche salvate.' : '');
+    }
+    if (ricetta && Array.isArray(ricetta.guide)) guide.imposta(ricetta.guide);
     $('benvenuto').hidden = true;
   } catch (e) {
     if (mia === richiesta) mostraMessaggio(`Non riesco ad aprire «${elenco[i].nome}»: formato non supportato o file danneggiato.`, 6000);
@@ -85,6 +126,7 @@ function carica(esito) {
     return;
   }
   elenco = esito.voci;
+  cartella = esito.cartella || null;
   $('btn-riapri').hidden = true;
   mostra(0);
   scena.focus();
@@ -120,7 +162,7 @@ $('btn-succ').addEventListener('click', () => mostra(indice + 1));
 $('btn-adatta').addEventListener('click', () => visore.adatta());
 $('btn-cento').addEventListener('click', () => visore.zoomA(1));
 function pannelloGuide() {
-  const p = $('pannello-guide'); p.hidden = !p.hidden;
+  const p = $('pannello'); p.hidden = !p.hidden;
   $('btn-guide').setAttribute('aria-pressed', String(!p.hidden));
   try { localStorage.setItem('velum.pannello', p.hidden ? '0' : '1'); } catch { /* facoltativo */ }
 }
@@ -131,7 +173,13 @@ $('btn-info').addEventListener('click', () => $('finestra-info').showModal());
 document.addEventListener('keydown', e => {
   if (e.target.closest('dialog, textarea, select, input:not([type=checkbox]):not([type=range])')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); apriCartella(); return; }
+  if ((e.ctrlKey || e.metaKey) && editor && ['z', 'y'].includes(e.key.toLowerCase())) {
+    e.preventDefault();
+    if (e.key.toLowerCase() === 'y' || e.shiftKey) editor.ripeti(); else editor.annulla();
+    return;
+  }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (editor && editor.attivo && (e.key === 'Enter' || e.key === 'Escape')) { editor.alterna(false); e.preventDefault(); return; }
   // Nel pannello frecce e barra spaziatrice servono ai comandi, non allo sfoglio.
   if (e.target.closest('.pannello') && /^(Arrow|Home|End| $)/.test(e.key)) return;
   switch (e.key) {
@@ -143,6 +191,11 @@ document.addEventListener('keydown', e => {
     case '1': visore && visore.zoomA(1); break;
     case '+': case '=': visore && visore.zoomA(visore.zoom * 1.25); break;
     case '-': case '_': visore && visore.zoomA(visore.zoom / 1.25); break;
+    case 'c': case 'C': editor && editor.alterna(); break;
+    case 'x': case 'X': editor && editor.scambia(); break;
+    case 'l': case 'L': editor && editor.raddrizza(); break;
+    case '[': editor && editor.ruota(-1); break;
+    case ']': editor && editor.ruota(1); break;
     case 'o': guide.ciclo(1); break;
     case 'O': guide.orienta(); break;
     case 'h': case 'H': guide.mostraNascondi(); break;
@@ -154,7 +207,7 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
 });
 
-tela.addEventListener('wheel', e => {
+scena.addEventListener('wheel', e => {
   if (!visore || !visore.img) return;
   e.preventDefault();
   const r = tela.getBoundingClientRect();
@@ -211,4 +264,5 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 
 // Utile per le prove automatiche.
-window.velum = { get visore() { return visore; }, guide, carica, VERSIONE };
+window.velum = { get visore() { return visore; }, guide, editor, carica, archivio, salvaOra, VERSIONE };
+window.addEventListener('pagehide', () => { salvaOra(); });

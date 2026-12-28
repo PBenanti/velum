@@ -1,0 +1,244 @@
+// Editor non distruttivo: ritaglio, rotazione fine, raddrizzamento, passi di 90°, specchio, cronologia.
+// Lavora solo su una descrizione geometrica (vedi geometria.js): l'immagine non viene mai modificata.
+import * as G from './geometria.js';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export class Editor {
+  constructor({ visore, svg, pannello, alCambio, avviso }) {
+    this.visore = visore; this.svg = svg; this.pannello = pannello;
+    this.alCambio = alCambio || (() => {}); this.avviso = avviso || (() => {});
+    this.geo = G.geoPredefinita(); this.w = 0; this.h = 0;
+    this.attivo = false; this.livella = false;
+    this.storia = []; this.passo = -1;
+    this._presa = null; this._base = null; this._linea = null;
+    this._costruisci();
+    this._eventi();
+  }
+
+  get pronta() { return this.w > 0 && this.h > 0 && !!this.visore.img; }
+  get modificata() { return !G.eIdentita(this.geo); }
+
+  // ---------- Stato ----------
+  carica(variante, w, h) {
+    this.w = w; this.h = h;
+    this.geo = G.deserializza(variante, w, h);
+    this.storia = [JSON.stringify(this.geo)]; this.passo = 0;
+    this.livella = false; this._base = null;
+    this.applica(true);
+  }
+  svuota() { this.w = this.h = 0; this.attivo = false; this.svg.innerHTML = ''; this._sincronizza(); }
+  esporta() { return G.serializza(this.geo, this.w, this.h); }
+
+  applica(adatta = false) {
+    if (!this.pronta) { this._sincronizza(); return; }
+    const v = this.attivo ? G.vistaModifica(this.geo, this.w, this.h) : G.vistaNormale(this.geo, this.w, this.h);
+    this.visore.geometria(v.H, v.w, v.h, !this.attivo, adatta);
+    this._sincronizza();
+    this.disegna();
+  }
+
+  _registra() {
+    const s = JSON.stringify(this.geo);
+    if (s === this.storia[this.passo]) return;
+    this.storia = this.storia.slice(0, this.passo + 1); this.storia.push(s);
+    if (this.storia.length > 200) this.storia.shift();
+    this.passo = this.storia.length - 1;
+    this._sincronizza();
+    this.alCambio();
+  }
+  _vai(passo) {
+    if (passo < 0 || passo >= this.storia.length) return;
+    this.passo = passo; this.geo = JSON.parse(this.storia[passo]);
+    this.applica(true); this.alCambio();
+  }
+  annulla() { this._vai(this.passo - 1); }
+  ripeti() { this._vai(this.passo + 1); }
+
+  _muta(geo, adatta = true) { this.geo = geo; this.applica(adatta); this._registra(); }
+
+  // ---------- Comandi ----------
+  alterna(stato = !this.attivo) {
+    if (!this.pronta) return;
+    this.attivo = stato; this.livella = false;
+    this.applica(true);
+  }
+  ruota(senso) { if (this.pronta) this._muta(G.ruota90(this.geo, senso)); }
+  specchia(asse) { if (this.pronta) this._muta(G.specchia(this.geo, asse)); }
+  formato(nome) { if (this.pronta) this._muta(G.conFormato(this.geo, nome, this.w, this.h), !this.attivo); }
+  scambia() {
+    if (!this.pronta) return;
+    const a = G.proporzione(this.geo, this.w, this.h);
+    if (!a || this.geo.formato === 'originale') { this.avviso('Scegli prima un formato da scambiare.'); return; }
+    this._muta(G.conFormato(this.geo, this.geo.formato, this.w, this.h, !(a < 1)), !this.attivo);
+  }
+  angolo(gradi, fine) {
+    if (!this.pronta) return;
+    if (!this._base) this._base = this.geo;
+    this.geo = G.conAngolo(this._base, gradi, this.w, this.h);
+    this.applica(true);
+    if (fine) { this._base = null; this._registra(); }
+  }
+  originale() { if (this.pronta) this._muta(G.geoPredefinita()); }
+  raddrizza() {
+    if (!this.pronta) return;
+    if (!this.attivo) this.alterna(true);
+    this.livella = !this.livella;
+    if (this.livella) this.avviso('Traccia una linea lungo l\'orizzonte o lungo una verticale.', 3500);
+    this._sincronizza(); this.disegna();
+  }
+
+  // ---------- Coordinate ----------
+  _ritaglio() { return G.ritaglioEffettivo(this.geo, this.w, this.h); }
+  _orientate() { return G.dimOrientata(this.w, this.h, this.geo.k); }
+  _ingombro() { return G.ingombro(this.geo.angolo, ...this._orientate()); }
+  // Rettangolo del ritaglio in pixel dello schermo (solo in modifica).
+  _aSchermo(c) {
+    const [bw, bh] = this._ingombro();
+    const [x, y] = this.visore.aSchermo(c.cx - c.w / 2 + bw / 2, c.cy - c.h / 2 + bh / 2);
+    return { x, y, w: c.w * this.visore.scala, h: c.h * this.visore.scala };
+  }
+  _daEvento(e) {
+    const r = this.svg.getBoundingClientRect(), [bw, bh] = this._ingombro();
+    const [dx, dy] = this.visore.daSchermo(e.clientX - r.left, e.clientY - r.top);
+    return { x: dx - bw / 2, y: dy - bh / 2, sx: e.clientX - r.left, sy: e.clientY - r.top };
+  }
+  // Rettangolo su cui disegnare le guide: il ritaglio in corso, oppure il documento.
+  riquadroGuide() {
+    if (!this.pronta) return null;
+    return this.attivo ? this._aSchermo(this._ritaglio()) : this.visore.riquadro();
+  }
+
+  // ---------- Disegno della cornice ----------
+  disegna() {
+    const svg = this.svg;
+    if (!this.attivo || !this.pronta) { if (svg.childNodes.length) svg.innerHTML = ''; return; }
+    const W = svg.clientWidth, H = svg.clientHeight;
+    svg.setAttribute('viewBox', `0 0 ${W || 1} ${H || 1}`);
+    const c = this._ritaglio(), s = this._aSchermo(c), n = v => v.toFixed(1);
+    let h = `<path class="velo" fill-rule="evenodd" d="M0 0H${W}V${H}H0ZM${n(s.x)} ${n(s.y)}h${n(s.w)}v${n(s.h)}h${n(-s.w)}Z"/>`;
+    h += `<rect class="cornice" data-m="sposta" x="${n(s.x)}" y="${n(s.y)}" width="${n(Math.max(1, s.w))}" height="${n(Math.max(1, s.h))}"/>`;
+    const cursori = { '-1,-1': 'nwse', '1,1': 'nwse', '1,-1': 'nesw', '-1,1': 'nesw', '0,-1': 'ns', '0,1': 'ns', '-1,0': 'ew', '1,0': 'ew' };
+    for (const hy of [-1, 0, 1]) for (const hx of [-1, 0, 1]) {
+      if (!hx && !hy) continue;
+      const x = s.x + (hx + 1) / 2 * s.w, y = s.y + (hy + 1) / 2 * s.h;
+      h += `<rect class="maniglia" data-hx="${hx}" data-hy="${hy}" x="${n(x - 7)}" y="${n(y - 7)}" width="14" height="14" style="cursor:${cursori[hx + ',' + hy]}-resize"/>`;
+    }
+    h += `<text class="misure" x="${n(s.x + s.w / 2)}" y="${n(s.y + s.h + 18)}" text-anchor="middle">${Math.round(c.w)} × ${Math.round(c.h)} px</text>`;
+    if (this.livella) {
+      h += `<rect class="area-livella" x="0" y="0" width="${W}" height="${H}"/>`;
+      if (this._linea) h += `<line class="linea-livella" x1="${n(this._linea.x1)}" y1="${n(this._linea.y1)}" x2="${n(this._linea.x2)}" y2="${n(this._linea.y2)}"/>`;
+    }
+    svg.innerHTML = h;
+  }
+
+  // ---------- Interazione ----------
+  _eventi() {
+    const svg = this.svg;
+    svg.addEventListener('pointerdown', e => {
+      if (!this.attivo || e.button !== 0) return;
+      const t = e.target, p = this._daEvento(e);
+      if (t.classList.contains('area-livella')) this._presa = { tipo: 'livella', p };
+      else if (t.classList.contains('maniglia')) this._presa = { tipo: 'lato', hx: +t.dataset.hx, hy: +t.dataset.hy, p, c0: this._ritaglio() };
+      else if (t.classList.contains('cornice')) this._presa = { tipo: 'sposta', p, c0: this._ritaglio() };
+      else return;
+      svg.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    svg.addEventListener('pointermove', e => {
+      const g = this._presa; if (!g) return;
+      const p = this._daEvento(e), [ow, oh] = this._orientate(), ang = this.geo.angolo;
+      if (g.tipo === 'livella') { this._linea = { x1: g.p.sx, y1: g.p.sy, x2: p.sx, y2: p.sy }; this.disegna(); return; }
+      let c;
+      if (g.tipo === 'sposta') {
+        // Prima in orizzontale e poi in verticale: così il ritaglio scorre lungo il bordo invece di bloccarsi.
+        const c1 = G.verso(g.c0, { ...g.c0, cx: g.c0.cx + p.x - g.p.x }, ang, ow, oh);
+        c = G.verso(c1, { ...c1, cy: g.c0.cy + p.y - g.p.y }, ang, ow, oh);
+      } else {
+        c = G.verso(g.c0, this._ridimensiona(g, p, Math.min(ow, oh) * 0.02), ang, ow, oh);
+      }
+      this.geo = { ...this.geo, ritaglio: c };
+      this.disegna(); this.visore.alCambio();
+    });
+    const fine = e => {
+      const g = this._presa; if (!g) return;
+      this._presa = null;
+      if (g.tipo === 'livella') {
+        const l = this._linea; this._linea = null; this.livella = false;
+        if (l && Math.hypot(l.x2 - l.x1, l.y2 - l.y1) > 12) {
+          let a = Math.atan2(l.y2 - l.y1, l.x2 - l.x1) * 180 / Math.PI;
+          a = ((((a + 45) % 90) + 90) % 90) - 45;      // scarto dall'asse più vicino
+          this._muta(G.conAngolo(this.geo, this.geo.angolo - a, this.w, this.h));
+        } else { this._sincronizza(); this.disegna(); }
+        return;
+      }
+      this._sincronizza(); this._registra();
+    };
+    svg.addEventListener('pointerup', fine);
+    svg.addEventListener('pointercancel', fine);
+  }
+
+  _ridimensiona(g, p, minimo) {
+    const { hx, hy, c0 } = g, a = G.proporzione(this.geo, this.w, this.h);
+    const ax = c0.cx - hx * c0.w / 2, ay = c0.cy - hy * c0.h / 2;      // lato o angolo che resta fermo
+    let w = hx ? Math.max(minimo, (p.x - ax) * hx) : c0.w;
+    let h = hy ? Math.max(minimo, (p.y - ay) * hy) : c0.h;
+    if (a) {
+      if (hx && hy) { w = Math.max(w, h * a); h = w / a; }
+      else if (hx) h = w / a; else w = h * a;
+    }
+    return { cx: hx ? ax + hx * w / 2 : c0.cx, cy: hy ? ay + hy * h / 2 : c0.cy, w, h };
+  }
+
+  // ---------- Pannello ----------
+  _costruisci() {
+    const opz = Object.keys(G.FORMATI_RITAGLIO).map(f => `<option value="${esc(f)}">${esc(f === 'libero' ? 'Libero' : f === 'originale' ? 'Originale' : f)}</option>`).join('');
+    this.pannello.innerHTML = `<h2>Modifica</h2>
+      <div class="bottoni"><button type="button" data-a="alterna" class="largo" title="Ritaglia e ruota (C)" aria-pressed="false">Ritaglia e ruota</button></div>
+      <div class="campo"><span>Formato</span><select data-a="formato" aria-label="Formato del ritaglio">${opz}</select><button type="button" data-a="scambia" title="Scambia verticale e orizzontale (X)" aria-label="Scambia verticale e orizzontale">&#x21C4;</button></div>
+      <label class="campo"><span>Angolo</span><input type="range" data-a="angolo" min="-45" max="45" step="0.1" value="0"><output data-o="angolo">0,0°</output></label>
+      <div class="bottoni">
+        <button type="button" data-a="raddrizza" title="Raddrizza tracciando una linea (L)" aria-pressed="false">Raddrizza</button>
+        <button type="button" data-a="sx" title="Ruota di 90° a sinistra ([)" aria-label="Ruota di 90° a sinistra">&#x21B6;</button>
+        <button type="button" data-a="dx" title="Ruota di 90° a destra (])" aria-label="Ruota di 90° a destra">&#x21B7;</button>
+        <button type="button" data-a="specchio-o" title="Specchia in orizzontale" aria-label="Specchia in orizzontale">&#x2194;</button>
+        <button type="button" data-a="specchio-v" title="Specchia in verticale" aria-label="Specchia in verticale">&#x2195;</button>
+      </div>
+      <div class="bottoni">
+        <button type="button" data-a="annulla" title="Annulla (Ctrl+Z)">Annulla</button>
+        <button type="button" data-a="ripeti" title="Ripeti (Ctrl+Maiusc+Z)">Ripeti</button>
+        <button type="button" data-a="originale" title="Torna all'originale">Originale</button>
+      </div>
+      <p class="tenue stato-ricetta" role="status"></p>`;
+    const p = this.pannello;
+    p.addEventListener('click', e => {
+      const b = e.target.closest('button[data-a]'); if (!b) return;
+      ({ alterna: () => this.alterna(), scambia: () => this.scambia(), raddrizza: () => this.raddrizza(),
+         sx: () => this.ruota(-1), dx: () => this.ruota(1), 'specchio-o': () => this.specchia('o'), 'specchio-v': () => this.specchia('v'),
+         annulla: () => this.annulla(), ripeti: () => this.ripeti(), originale: () => this.originale() })[b.dataset.a]();
+    });
+    p.addEventListener('input', e => { if (e.target.dataset.a === 'angolo') this.angolo(parseFloat(e.target.value), false); });
+    p.addEventListener('change', e => {
+      if (e.target.dataset.a === 'angolo') this.angolo(parseFloat(e.target.value), true);
+      else if (e.target.dataset.a === 'formato') this.formato(e.target.value);
+    });
+    p.addEventListener('dblclick', e => { if (e.target.dataset.a === 'angolo') this.angolo(0, true); });
+    this._sincronizza();
+  }
+
+  stato(testo) { const s = this.pannello.querySelector('.stato-ricetta'); if (s) s.textContent = testo || ''; }
+
+  _sincronizza() {
+    const p = this.pannello, q = s => p.querySelector(s), ok = this.pronta;
+    for (const el of p.querySelectorAll('button, select, input')) el.disabled = !ok;
+    if (!ok) return;
+    q('[data-a=alterna]').setAttribute('aria-pressed', String(this.attivo));
+    q('[data-a=alterna]').textContent = this.attivo ? 'Fatto' : 'Ritaglia e ruota';
+    q('[data-a=raddrizza]').setAttribute('aria-pressed', String(this.livella));
+    q('[data-a=formato]').value = this.geo.formato;
+    if (document.activeElement !== q('[data-a=angolo]') || !this._base) q('[data-a=angolo]').value = this.geo.angolo;
+    q('[data-o=angolo]').textContent = this.geo.angolo.toFixed(1).replace('.', ',').replace('-', '−') + '°';
+    q('[data-a=annulla]').disabled = this.passo <= 0;
+    q('[data-a=ripeti]').disabled = this.passo >= this.storia.length - 1;
+    q('[data-a=originale]').disabled = !this.modificata;
+  }
+}

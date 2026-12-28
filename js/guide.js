@@ -29,7 +29,15 @@ export class Guide {
   _salva() {
     try { localStorage.setItem(CHIAVE, JSON.stringify({ elenco: this.elenco, corrente: this.corrente, visibili: this.visibili, alone: this.alone })); } catch { /* facoltativo */ }
   }
-  _cambiato(ricostruisci = true) { this._salva(); if (ricostruisci) this._costruisci(); this.disegna(); }
+  _cambiato(ricostruisci = true) { this._salva(); if (ricostruisci) this._costruisci(); this.disegna(); if (this.alModifica) this.alModifica(); }
+
+  // Sostituisce l'insieme delle guide (per esempio con quelle salvate nella ricetta di una foto).
+  imposta(elenco) {
+    if (!Array.isArray(elenco)) return;
+    this.elenco = elenco.filter(x => x && tipo(x.tipo)).map(x => ({ ...guidaPredefinita(x.tipo), ...x, colore: coloreValido(x.colore) }));
+    this.corrente = Math.min(Math.max(this.corrente, this.elenco.length ? 0 : -1), this.elenco.length - 1);
+    this._salva(); this._costruisci(); this.disegna();
+  }
 
   get guidaCorrente() { return this.elenco[this.corrente] || null; }
   indiceDi(id) { return this.elenco.findIndex(g => g.tipo === id); }

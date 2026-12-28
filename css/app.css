@@ -101,3 +101,17 @@ button.piccolo { min-height: 24px; padding: 1px 8px; font-size: 12px; }
 .nota-guide { margin: 10px 0 0; color: #ffd9a8; font-size: 13px; }
 .pannello p.tenue { margin: 4px 0 0; font-size: 12px; }
 @media (max-width: 720px) { .pannello { position: absolute; right: 0; top: 0; bottom: 0; z-index: 2; } .corpo { position: relative; } }
+
+.pannello section + section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--bordo); }
+.pannello section > .campo, .pannello section > .bottoni { margin-top: 8px; }
+.bottoni { flex-wrap: wrap; }
+button.largo { flex: 1; }
+.bottoni button[aria-pressed=true] { background: #5a3d2a; border-color: var(--accento); }
+.campo output { flex: 0 0 5.5ch; text-align: right; font-variant-numeric: tabular-nums; }
+.stato-ricetta { min-height: 1.4em; margin: 8px 0 0; font-size: 12px; }
+.ritaglio .velo { fill: rgba(0, 0, 0, .58); }
+.ritaglio .cornice { fill: transparent; stroke: #fff; stroke-width: 1.5; pointer-events: all; cursor: move; }
+.ritaglio .maniglia { fill: #fff; stroke: rgba(0, 0, 0, .7); stroke-width: 1; pointer-events: all; }
+.ritaglio .misure { fill: #fff; font: 12px system-ui, sans-serif; paint-order: stroke; stroke: rgba(0, 0, 0, .7); stroke-width: 3px; }
+.ritaglio .area-livella { fill: transparent; pointer-events: all; cursor: crosshair; }
+.ritaglio .linea-livella { stroke: var(--accento); stroke-width: 2; }
