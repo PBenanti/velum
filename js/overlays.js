@@ -39,6 +39,9 @@ export const TIPI = [
   { id: 'simmetria', nome: 'Simmetria dinamica', famiglia: 'Armature' },
   { id: 'radice', nome: 'Rettangoli radice', famiglia: 'Armature', orient: 'otto', vera: true },
   { id: 'rabatment', nome: 'Ribaltamento del quadrato', famiglia: 'Armature', orient: 'flip' },
+  { id: 'fuga', nome: 'Punto di fuga', famiglia: 'Prospettiva', interattiva: true },
+  { id: 'orizzonte', nome: 'Orizzonte e livella', famiglia: 'Prospettiva', interattiva: true },
+  { id: 'linee', nome: 'Linee libere', famiglia: 'Prospettiva', interattiva: true },
   { id: 'formati', nome: 'Formati sovrapposti', famiglia: 'Formati' },
 ];
 export const tipo = id => TIPI.find(t => t.id === id);
@@ -54,6 +57,10 @@ export function guidaPredefinita(id, colore = '#ffffff') {
     radice: 'radice2',                    // rettangoli radice
     lato: 'entrambi',                     // rabatment: entrambi | inizio | fine
     formati: ['1:1', '4:3', '16:9'],      // formati sovrapposti
+    // Guide interattive: coordinate normalizzate sul riquadro (0..1).
+    punti: [{ x: 0.5, y: 0.45 }], raggi: 12,   // punto di fuga
+    quota: 0.5, inclinazione: 0,              // orizzonte e livella
+    segmenti: [],                             // linee libere
   };
 }
 
@@ -136,6 +143,63 @@ function gFormati(w, h, g) {
     p.push({ t: 'r', x, y, w: rw, h: rh }, { t: 'x', x: x + 6, y: y + 15, testo: nome });
   }
   return { prim: p };
+}
+
+// ---------- Guide interattive ----------
+// Tratto della retta per P con direzione D che sta nel rettangolo [0,w] x [0,h], oppure null.
+export function tagliaRetta(px, py, dx, dy, w, h) {
+  let t0 = -Infinity, t1 = Infinity;
+  for (const [p, d, max] of [[px, dx, w], [py, dy, h]]) {
+    if (Math.abs(d) < 1e-12) { if (p < -1e-9 || p > max + 1e-9) return null; continue; }
+    const a = -p / d, b = (max - p) / d;
+    t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b));
+  }
+  if (!(t1 > t0)) return null;
+  return L(px + t0 * dx, py + t0 * dy, px + t1 * dx, py + t1 * dy);
+}
+const lim = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(+v) ? +v : a));
+
+function gFuga(w, h, g) {
+  const p = [], n = Math.round(lim(g.raggi, 2, 48));
+  for (const q of (Array.isArray(g.punti) ? g.punti : []).slice(0, 3)) {
+    const px = lim(q.x, -1, 2) * w, py = lim(q.y, -1, 2) * h;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI * i / n, s = tagliaRetta(px, py, Math.cos(a), Math.sin(a), w, h);
+      if (s) p.push(s);
+    }
+  }
+  return { prim: p };
+}
+function gOrizzonte(w, h, g) {
+  const a = lim(g.inclinazione, -45, 45), y = lim(g.quota, 0, 1) * h;
+  const s = tagliaRetta(w / 2, y, Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180), w, h);
+  const p = s ? [s] : [];
+  if (Math.abs(a) >= 0.05) p.push({ t: 'x', x: Math.max(6, w - 58), y: Math.max(14, Math.min(h - 6, y - 8)), testo: a.toFixed(1).replace('.', ',').replace('-', '−') + '°' });
+  return { prim: p };
+}
+function gLinee(w, h, g) {
+  return { prim: (Array.isArray(g.segmenti) ? g.segmenti : []).slice(0, 60).map(s => L(lim(s.x1, 0, 1) * w, lim(s.y1, 0, 1) * h, lim(s.x2, 0, 1) * w, lim(s.y2, 0, 1) * h)) };
+}
+
+// Nodi a cui agganciare: estremi e incroci dei segmenti dati.
+export function nodi(prim, massimo = 80) {
+  const l = prim.filter(q => q.t === 'l').slice(0, massimo), out = [];
+  for (const s of l) out.push([s.x1, s.y1], [s.x2, s.y2]);
+  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
+    const a = l[i], b = l[j];
+    const d = (a.x2 - a.x1) * (b.y2 - b.y1) - (a.y2 - a.y1) * (b.x2 - b.x1);
+    if (Math.abs(d) < 1e-9) continue;
+    const t = ((b.x1 - a.x1) * (b.y2 - b.y1) - (b.y1 - a.y1) * (b.x2 - b.x1)) / d;
+    const u = ((b.x1 - a.x1) * (a.y2 - a.y1) - (b.y1 - a.y1) * (a.x2 - a.x1)) / d;
+    if (t >= -1e-9 && t <= 1 + 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) out.push([a.x1 + t * (a.x2 - a.x1), a.y1 + t * (a.y2 - a.y1)]);
+  }
+  return out;
+}
+// Il punto più vicino entro la soglia, oppure il punto stesso.
+export function aggancia(x, y, punti, soglia) {
+  let meglio = null, dm = soglia;
+  for (const [px, py] of punti) { const d = Math.hypot(px - x, py - y); if (d <= dm) { dm = d; meglio = [px, py]; } }
+  return meglio ? [meglio[0], meglio[1], true] : [x, y, false];
 }
 
 // ---------- Guide definite nello spazio unitario di un rettangolo orizzontale ----------
@@ -244,9 +308,13 @@ export function genera(g, riquadro) {
     case 'radice': e = gUnitaria(w, h, g, uRadice(g.radice), (RADICI[g.radice] || RADICI.radice2).r); break;
     case 'rabatment': e = gRabatment(w, h, g); break;
     case 'formati': e = gFormati(w, h, g); break;
+    case 'fuga': e = gFuga(w, h, g); break;
+    case 'orizzonte': e = gOrizzonte(w, h, g); break;
+    case 'linee': e = gLinee(w, h, g); break;
     default: e = { prim: [] };
   }
-  const prim = trasla(ribalta(e.prim, w, h, g.ribaltaO, g.ribaltaV), x, y);
+  const interattiva = !!(tipo(g.tipo) && tipo(g.tipo).interattiva);     // le guide interattive non si ribaltano
+  const prim = trasla(interattiva ? e.prim : ribalta(e.prim, w, h, g.ribaltaO, g.ribaltaV), x, y);
   const interno = e.interno ? { x: x + e.interno.x, y: y + e.interno.y, w: e.interno.w, h: e.interno.h } : null;
   return { prim, degenere: !!e.degenere, interno };
 }

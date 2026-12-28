@@ -33,6 +33,7 @@ export class Editor {
   applica(adatta = false) {
     if (!this.pronta) { this._sincronizza(); return; }
     const v = this.attivo ? G.vistaModifica(this.geo, this.w, this.h) : G.vistaNormale(this.geo, this.w, this.h);
+    this.visore.margine = this.attivo ? 44 : 16;      // in modifica servono spazio per maniglie e misure
     this.visore.geometria(v.H, v.w, v.h, !this.attivo, adatta);
     this._sincronizza();
     this.disegna();
@@ -193,15 +194,14 @@ export class Editor {
   _costruisci() {
     const opz = Object.keys(G.FORMATI_RITAGLIO).map(f => `<option value="${esc(f)}">${esc(f === 'libero' ? 'Libero' : f === 'originale' ? 'Originale' : f)}</option>`).join('');
     this.pannello.innerHTML = `<h2>Modifica</h2>
-      <div class="bottoni"><button type="button" data-a="alterna" class="largo" title="Ritaglia e ruota (C)" aria-pressed="false">Ritaglia e ruota</button></div>
-      <div class="campo"><span>Formato</span><select data-a="formato" aria-label="Formato del ritaglio">${opz}</select><button type="button" data-a="scambia" title="Scambia verticale e orizzontale (X)" aria-label="Scambia verticale e orizzontale">&#x21C4;</button></div>
+      <div class="bottoni"><button type="button" data-a="alterna" class="largo" title="Ritaglia e ruota (C)" aria-pressed="false">Ritaglia e ruota</button><button type="button" data-a="raddrizza" title="Raddrizza tracciando una linea (L)" aria-pressed="false">Raddrizza</button></div>
+      <div class="campo"><span>Formato</span><select data-a="formato" aria-label="Formato del ritaglio">${opz}</select><button type="button" class="icona" data-a="scambia" title="Scambia verticale e orizzontale (X)" aria-label="Scambia verticale e orizzontale">&#x21C4;</button></div>
       <label class="campo"><span>Angolo</span><input type="range" data-a="angolo" min="-45" max="45" step="0.1" value="0"><output data-o="angolo">0,0°</output></label>
       <div class="bottoni">
-        <button type="button" data-a="raddrizza" title="Raddrizza tracciando una linea (L)" aria-pressed="false">Raddrizza</button>
-        <button type="button" data-a="sx" title="Ruota di 90° a sinistra ([)" aria-label="Ruota di 90° a sinistra">&#x21B6;</button>
-        <button type="button" data-a="dx" title="Ruota di 90° a destra (])" aria-label="Ruota di 90° a destra">&#x21B7;</button>
-        <button type="button" data-a="specchio-o" title="Specchia in orizzontale" aria-label="Specchia in orizzontale">&#x2194;</button>
-        <button type="button" data-a="specchio-v" title="Specchia in verticale" aria-label="Specchia in verticale">&#x2195;</button>
+        <button type="button" class="icona" data-a="sx" title="Ruota di 90° a sinistra ([)" aria-label="Ruota di 90° a sinistra">&#x21B6;</button>
+        <button type="button" class="icona" data-a="dx" title="Ruota di 90° a destra (])" aria-label="Ruota di 90° a destra">&#x21B7;</button>
+        <button type="button" class="icona" data-a="specchio-o" title="Specchia in orizzontale" aria-label="Specchia in orizzontale">&#x2194;</button>
+        <button type="button" class="icona" data-a="specchio-v" title="Specchia in verticale" aria-label="Specchia in verticale">&#x2195;</button>
       </div>
       <div class="bottoni">
         <button type="button" data-a="annulla" title="Annulla (Ctrl+Z)">Annulla</button>

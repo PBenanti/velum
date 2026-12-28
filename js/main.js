@@ -19,7 +19,12 @@ try {
 }
 
 if (visore) editor = new Editor({ visore, svg: $('ritaglio'), pannello: $('pannello-modifica'), alCambio: () => programmaSalvataggio(), avviso: (t, ms = 2000) => mostraMessaggio(t, ms) });
-guide = new Guide($('guide'), $('pannello-guide'), () => (editor ? editor.riquadroGuide() : null), t => mostraMessaggio(t, 1500));
+guide = new Guide({
+  svg: $('guide'), maniglie: $('maniglie'), pannello: $('pannello-guide'),
+  riquadro: () => (editor ? editor.riquadroGuide() : null),
+  interattivo: () => !(editor && editor.attivo) && !(varianti && varianti.inConfronto),
+  avviso: (t, ms = 1500) => mostraMessaggio(t, ms),
+});
 guide.alModifica = () => { if (editor && (haRicetta || editor.modificata || (varianti && varianti.lista.length > 1))) programmaSalvataggio(); };
 if (editor) varianti = new Varianti({
   editor, guide, visore, pannello: $('pannello-varianti'), pannelloEsporta: $('pannello-esporta'), confronto: $('confronto'),
@@ -166,6 +171,16 @@ function pannelloGuide() {
   try { localStorage.setItem('velum.pannello', p.hidden ? '0' : '1'); } catch { /* facoltativo */ }
 }
 $('btn-guide').addEventListener('click', pannelloGuide);
+
+// Schede del pannello: Modifica (con le varianti), Guide, Esporta.
+function scheda(nome) {
+  for (const s of document.querySelectorAll('#pannello section[data-in]')) s.hidden = s.dataset.in !== nome;
+  for (const b of document.querySelectorAll('#pannello .schede button')) b.setAttribute('aria-selected', String(b.dataset.scheda === nome));
+  $('pannello').scrollTop = 0;
+  try { localStorage.setItem('velum.scheda', nome); } catch { /* facoltativo */ }
+}
+document.querySelector('#pannello .schede').addEventListener('click', e => { const b = e.target.closest('button[data-scheda]'); if (b) scheda(b.dataset.scheda); });
+try { const s = localStorage.getItem('velum.scheda'); if (['modifica', 'guide', 'esporta'].includes(s)) scheda(s); } catch { /* facoltativo */ }
 try { if (localStorage.getItem('velum.pannello') === '0') pannelloGuide(); } catch { /* facoltativo */ }
 $('btn-info').addEventListener('click', () => $('finestra-info').showModal());
 
@@ -193,12 +208,12 @@ document.addEventListener('keydown', e => {
     case '+': case '=': visore && visore.zoomA(visore.zoom * 1.25); break;
     case '-': case '_': visore && visore.zoomA(visore.zoom / 1.25); break;
     case 'v': case 'V': varianti && varianti.alternaConfronto(); break;
-    case 'c': case 'C': editor && editor.alterna(); break;
+    case 'c': case 'C': if (editor) { editor.alterna(); if (editor.attivo) scheda('modifica'); } break;
     case 'x': case 'X': editor && editor.scambia(); break;
-    case 'l': case 'L': editor && editor.raddrizza(); break;
+    case 'l': case 'L': if (editor) { editor.raddrizza(); scheda('modifica'); } break;
     case '[': editor && editor.ruota(-1); break;
     case ']': editor && editor.ruota(1); break;
-    case 'o': guide.ciclo(1); break;
+    case 'o': guide.ciclo(1); scheda('guide'); break;
     case 'O': guide.orienta(); break;
     case 'h': case 'H': guide.mostraNascondi(); break;
     case 'g': case 'G': pannelloGuide(); break;
@@ -264,5 +279,5 @@ aggiornaBarra();
 
 
 // Utile per le prove automatiche.
-window.velum = { get visore() { return visore; }, guide, editor, varianti, aggiornamenti, carica, archivio, salvaOra, VERSIONE };
+window.velum = { get visore() { return visore; }, guide, editor, varianti, scheda, aggiornamenti, carica, archivio, salvaOra, VERSIONE };
 window.addEventListener('pagehide', () => { salvaOra(); });

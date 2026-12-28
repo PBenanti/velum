@@ -1,7 +1,7 @@
 // Test delle coordinate delle guide. Si eseguono con: node --test tests/overlays.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { genera, guidaPredefinita, TIPI, PHI, RADICI, FORMATI, occhi } from '../js/overlays.js';
+import { genera, guidaPredefinita, TIPI, PHI, RADICI, FORMATI, occhi, nodi, aggancia, tagliaRetta } from '../js/overlays.js';
 
 const FORMATI_PROVA = { '3:2': [1500, 1000], '4:5': [800, 1000], '1:1': [1000, 1000], '16:9': [1600, 900], '2:3': [1000, 1500] };
 const box = ([w, h], x = 37, y = 11) => ({ x, y, w, h });
@@ -28,7 +28,7 @@ for (const [nome, dim] of Object.entries(FORMATI_PROVA)) {
     for (const t of TIPI) for (const vera of [false, true]) for (const ruota of [false, true])
       for (const ribaltaO of [false, true]) for (const ribaltaV of [false, true]) {
         const e = genera(G(t.id, { vera, ruota, ribaltaO, ribaltaV, rombo: true, mediane: true }), b);
-        assert.ok(e.prim.length > 0 || t.id === 'rabatment', `${t.id} vuota`);
+        assert.ok(e.prim.length > 0 || t.id === 'rabatment' || t.id === 'linee', `${t.id} vuota`);
         for (const [x, y] of punti(e)) {
           assert.ok(Number.isFinite(x) && Number.isFinite(y), `${t.id}: coordinata non finita`);
           assert.ok(x >= b.x - 1e-6 && x <= b.x + w + 1e-6 && y >= b.y - 1e-6 && y <= b.y + h + 1e-6, `${t.id}: punto fuori (${x}, ${y})`);
@@ -149,4 +149,42 @@ test('i ribaltamenti sono involuzioni e scambiano i lati', () => {
 
 test('riquadro vuoto: nessuna primitiva e nessun errore', () => {
   for (const t of TIPI) assert.equal(genera(G(t.id), { x: 0, y: 0, w: 0, h: 0 }).prim.length, 0);
+});
+
+test('punto di fuga: ogni raggio passa per il punto e resta nel riquadro', () => {
+  const b = box([1500, 1000]);
+  const e = genera(G('fuga', { punti: [{ x: 0.3, y: 0.6 }], raggi: 12 }), b), l = linee(e);
+  assert.equal(l.length, 12);
+  const px = b.x + 450, py = b.y + 600;
+  for (const s of l) vicino((px - s.x1) * (s.y2 - s.y1) - (py - s.y1) * (s.x2 - s.x1), 0, 1e-3);
+  // punto fuori dal riquadro: i raggi che lo attraversano si vedono comunque, tagliati al bordo
+  const f = genera(G('fuga', { punti: [{ x: 1.4, y: 0.5 }], raggi: 12 }), b);
+  assert.ok(linee(f).length > 0 && linee(f).length < 12);
+  assert.equal(linee(genera(G('fuga', { punti: [{ x: 0.2, y: 0.5 }, { x: 0.8, y: 0.5 }], raggi: 8 }), b)).length, 16);
+});
+
+test('orizzonte: passa per la quota al centro con l\'inclinazione data', () => {
+  const b = box([1600, 900]);
+  const [s] = linee(genera(G('orizzonte', { quota: 0.4, inclinazione: 0 }), b));
+  vicino(s.y1, b.y + 360); vicino(s.y2, b.y + 360); vicino(Math.abs(s.x2 - s.x1), 1600);
+  const e = genera(G('orizzonte', { quota: 0.4, inclinazione: 10 }), b), [t] = linee(e);
+  vicino(Math.abs((t.y2 - t.y1) / (t.x2 - t.x1)), Math.tan(10 * Math.PI / 180), 1e-9);
+  vicino((b.x + 800 - t.x1) * (t.y2 - t.y1) - (b.y + 360 - t.y1) * (t.x2 - t.x1), 0, 1e-3);
+  assert.ok(e.prim.some(p => p.t === 'x' && p.testo === '10,0°'));
+});
+
+test('linee libere: coordinate normalizzate, limitate al riquadro', () => {
+  const b = box([1000, 500]);
+  const l = linee(genera(G('linee', { segmenti: [{ x1: 0.1, y1: 0.2, x2: 0.9, y2: 0.8 }, { x1: -3, y1: 0.5, x2: 7, y2: 0.5 }] }), b));
+  vicino(l[0].x1, b.x + 100); vicino(l[0].y2, b.y + 400); vicino(l[1].x1, b.x); vicino(l[1].x2, b.x + 1000);
+});
+
+test('aggancio: i terzi hanno quattro incroci, e il punto vicino vi si aggancia', () => {
+  const b = { x: 0, y: 0, w: 900, h: 600 };
+  const n = nodi(genera(G('terzi'), b).prim);
+  const incroci = n.filter(([x, y]) => x > 1 && x < 899 && y > 1 && y < 599);
+  assert.equal(incroci.length, 4);
+  const [x, y, ok] = aggancia(305, 196, n, 10); assert.ok(ok); vicino(x, 300); vicino(y, 200);
+  assert.equal(aggancia(450, 300, n, 10)[2], false);
+  assert.equal(tagliaRetta(-50, 300, 0, 1, 900, 600), null);
 });

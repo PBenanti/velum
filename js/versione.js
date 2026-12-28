@@ -1,9 +1,14 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.4.0';
+export const VERSIONE = '0.5.0';
 export const DATA = '2026-12-28';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.5.0', data: '2026-12-28', voci: [
+    'Guide interattive: punto di fuga, orizzonte con livella, linee libere; i punti si trascinano e si agganciano a nodi e linee delle altre guide.',
+    'Pannello a schede (Modifica, Guide, Esporta): tutto raggiungibile senza scorrere a lungo; i comandi di una guida stanno sotto la guida scelta.',
+    'Correzioni di visibilità: contatore su una riga, maniglie e misure del ritaglio sempre visibili, pulsante di chiusura in alto nella finestra informazioni.',
+  ] },
   { v: '0.4.0', data: '2026-12-28', voci: [
     'Indicatore della versione in uso e avviso quando ne esiste una nuova, con pulsante «Aggiorna ora».',
     'Varianti: più ritagli della stessa foto, con nome, confrontabili affiancati.',

@@ -64,6 +64,7 @@ export class Visore {
     this.omografia = identita();
     this.doc = { w: 1, h: 1 };       // dimensioni del documento mostrato (ritaglio o ingombro)
     this.forbice = false;            // taglia il disegno al rettangolo del documento
+    this.margine = 16;               // spazio attorno al documento quando è adattato alla finestra
     this.sfondo = [0.114, 0.114, 0.114];
     this._richiesto = false;
     this._generazione = 0;
@@ -165,7 +166,7 @@ export class Visore {
 
   adatta() {
     if (!this.img) { this.ridisegna(); return; }
-    const [W, H] = this.dimCss, m = 16;
+    const [W, H] = this.dimCss, m = Math.min(this.margine, W / 4, H / 4);
     // Le immagini piccole non si ingrandiscono oltre il 100%.
     const s = Math.min((W - 2 * m) / this.doc.w, (H - 2 * m) / this.doc.h, 1 / (window.devicePixelRatio || 1));
     this.scala = Math.max(s, 1e-4);

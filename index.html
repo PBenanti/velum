@@ -32,7 +32,7 @@
     <button id="btn-adatta" type="button" title="Adatta alla finestra (F)" disabled>Adatta</button>
     <button id="btn-cento" type="button" title="Zoom al 100% (1)" disabled>100%</button>
     <span id="zoom" class="tenue zoom">–</span>
-    <button id="btn-guide" type="button" title="Pannello di modifica e guide (G)" aria-pressed="true">Pannello</button>
+    <button id="btn-guide" type="button" title="Apri e chiudi il pannello laterale (G)" aria-pressed="true">Pannello</button>
     <button id="btn-info" type="button" title="Informazioni e scorciatoie (?)" aria-label="Informazioni e scorciatoie">?</button>
   </div>
 </header>
@@ -43,6 +43,7 @@
   <canvas id="tela"></canvas>
   <svg id="guide" class="guide" aria-hidden="true"></svg>
   <svg id="ritaglio" class="guide ritaglio" aria-hidden="true"></svg>
+  <svg id="maniglie" class="guide maniglie" aria-hidden="true"></svg>
   <div id="confronto" class="confronto" hidden></div>
   <div id="benvenuto" class="benvenuto">
     <img src="icons/velum.svg" alt="" width="96" height="96">
@@ -55,15 +56,21 @@
   <div id="messaggio" class="messaggio" role="status" aria-live="polite" hidden></div>
   <div id="diagnostica" class="diagnostica" hidden></div>
 </main>
-<aside id="pannello" class="pannello" aria-label="Modifica e guide">
-  <section id="pannello-modifica" aria-label="Modifica"></section>
-  <section id="pannello-varianti" aria-label="Varianti"></section>
-  <section id="pannello-guide" aria-label="Guide di composizione"></section>
-  <section id="pannello-esporta" aria-label="Esporta"></section>
+<aside id="pannello" class="pannello" aria-label="Modifica, guide ed esportazione">
+  <div class="schede" role="tablist" aria-label="Sezioni del pannello">
+    <button type="button" role="tab" data-scheda="modifica" aria-selected="true">Modifica</button>
+    <button type="button" role="tab" data-scheda="guide" aria-selected="false">Guide</button>
+    <button type="button" role="tab" data-scheda="esporta" aria-selected="false">Esporta</button>
+  </div>
+  <section id="pannello-modifica" data-in="modifica" aria-label="Modifica"></section>
+  <section id="pannello-varianti" data-in="modifica" aria-label="Varianti"></section>
+  <section id="pannello-guide" data-in="guide" aria-label="Guide di composizione" hidden></section>
+  <section id="pannello-esporta" data-in="esporta" aria-label="Esporta" hidden></section>
 </aside>
 </div>
 
 <dialog id="finestra-info">
+  <form method="dialog" class="chiudi-alto"><button type="submit" aria-label="Chiudi" title="Chiudi (Esc)">&#x2715;</button></form>
   <h2>Velum</h2>
   <p>Composizione fotografica con guide, editing non distruttivo e proiezione per l'aula. L'originale non viene mai riscritto: le modifiche stanno in un file «.compo.json» accanto alla foto.</p>
   <div id="dettagli-versione" class="dettagli-versione"></div>
