@@ -6,7 +6,7 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 
 ## Stato
 
-**Tappa 0, fondamenta** (versione 0.1.0)
+**Tappa 1, guide di composizione** (versione 0.2.0)
 
 - apertura di una cartella (Chrome ed Edge), ricordata tra le sessioni; trascinamento di cartelle e file; ripiego sui singoli file negli altri browser
 - scorrimento con le frecce
@@ -14,6 +14,8 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 - matrice proiettiva (omografia) già nel motore, per ritaglio, rotazione e prospettiva delle tappe successive
 - formati: JPEG, PNG, WebP, AVIF, GIF, BMP, TIFF
 - installabile e utilizzabile senza rete
+- quindici guide geometriche sommabili: terzi, griglia phi, quinti, griglia libera, centro e assi, diagonali, metodo diagonale, triangoli aurei, spirale aurea, rettangoli aurei, armatura armonica, simmetria dinamica, rettangoli radice, ribaltamento del quadrato, formati sovrapposti
+- per ogni guida: colore, opacità, spessore, ribaltamenti, rotazione, proporzione adattata o vera; alone di contrasto per la proiezione
 
 Le foto non lasciano mai il computer.
 
@@ -27,6 +29,10 @@ Le foto non lasciano mai il computer.
 | F | Adatta alla finestra |
 | 1 | Zoom al 100% |
 | + − | Ingrandisci e riduci |
+| O | Guida successiva |
+| Maiusc+O | Orienta la guida |
+| H | Nascondi e mostra le guide |
+| G | Pannello delle guide |
 | D | Diagnostica: memoria e tasselli |
 | ? | Informazioni |
 
@@ -39,6 +45,9 @@ Nessun passaggio di compilazione: file statici, moduli JavaScript.
 - `js/viewer.js` visore WebGL2 a tasselli
 - `js/decode.js` decodifica delle immagini
 - `js/files.js` cartelle e file
+- `js/overlays.js` geometria delle guide (modulo puro)
+- `js/guide.js` pannello e disegno delle guide
+- `tests/overlays.test.mjs` test delle coordinate: `node --test tests/overlays.test.mjs`
 - `sw.js`, `manifest.webmanifest` installazione e uso senza rete
 - `vendor/` UTIF.js e pako (licenza MIT) per i TIFF
 

@@ -32,12 +32,15 @@
     <button id="btn-adatta" type="button" title="Adatta alla finestra (F)" disabled>Adatta</button>
     <button id="btn-cento" type="button" title="Zoom al 100% (1)" disabled>100%</button>
     <span id="zoom" class="tenue zoom">–</span>
+    <button id="btn-guide" type="button" title="Pannello delle guide (G)" aria-pressed="true">Guide</button>
     <button id="btn-info" type="button" title="Informazioni e scorciatoie (?)" aria-label="Informazioni e scorciatoie">?</button>
   </div>
 </header>
 
+<div class="corpo">
 <main id="scena" class="scena" tabindex="0" aria-label="Area dell'immagine">
   <canvas id="tela"></canvas>
+  <svg id="guide" class="guide" aria-hidden="true"></svg>
   <div id="benvenuto" class="benvenuto">
     <img src="icons/velum.svg" alt="" width="96" height="96">
     <h1>Velum</h1>
@@ -49,10 +52,12 @@
   <div id="messaggio" class="messaggio" role="status" aria-live="polite" hidden></div>
   <div id="diagnostica" class="diagnostica" hidden></div>
 </main>
+<aside id="pannello-guide" class="pannello" aria-label="Guide di composizione"></aside>
+</div>
 
 <dialog id="finestra-info">
   <h2>Velum <span id="versione" class="tenue"></span></h2>
-  <p>Composizione fotografica con guide, editing non distruttivo e proiezione per l'aula. Questa è la tappa 0: apertura delle cartelle e visore.</p>
+  <p>Composizione fotografica con guide, editing non distruttivo e proiezione per l'aula. Questa è la tappa 1: visore e guide di composizione.</p>
   <table>
     <tr><th>Ctrl+O</th><td>Apri una cartella</td></tr>
     <tr><th>&#x2190; &#x2192;</th><td>Foto precedente e successiva</td></tr>
@@ -63,6 +68,10 @@
     <tr><th>Rotella</th><td>Zoom sul punto del cursore</td></tr>
     <tr><th>Trascina</th><td>Sposta l'immagine</td></tr>
     <tr><th>Doppio clic</th><td>Alterna tra adattata e 100%</td></tr>
+    <tr><th>O</th><td>Guida successiva</td></tr>
+    <tr><th>Maiusc+O</th><td>Orienta la guida (ribalta, ruota)</td></tr>
+    <tr><th>H</th><td>Nascondi e mostra le guide</td></tr>
+    <tr><th>G</th><td>Apri e chiudi il pannello delle guide</td></tr>
     <tr><th>D</th><td>Diagnostica: memoria e tasselli</td></tr>
   </table>
   <p class="tenue">Ideata da Paolo Benanti. Uso personale e amatoriale; ogni uso commerciale è vietato senza licenza scritta. Contatto: info@paolobenanti.com</p>

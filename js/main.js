@@ -1,17 +1,20 @@
 import { Visore } from './viewer.js';
 import { decodifica } from './decode.js';
 import * as archivio from './files.js';
+import { Guide } from './guide.js';
 
-export const VERSIONE = '0.1.0';
+export const VERSIONE = '0.2.0';
 const $ = id => document.getElementById(id);
 const scena = $('scena'), tela = $('tela');
 
-let visore;
+let visore, guide = null;
 try {
   visore = new Visore(tela, aggiornaStato);
 } catch (e) {
   mostraMessaggio('Questo browser non supporta WebGL2: Velum non può mostrare le immagini.', 0);
 }
+
+guide = new Guide($('guide'), $('pannello-guide'), () => (visore ? visore.riquadro() : null), t => mostraMessaggio(t, 1500));
 
 let elenco = [];        // voci della cartella aperta
 let indice = -1;
@@ -29,6 +32,7 @@ function mostraMessaggio(testo, ms = 4000) {
 
 function aggiornaStato() {
   if (!visore) return;
+  if (guide) guide.disegna();
   const c = visore.img;
   $('zoom').textContent = c ? Math.round(visore.zoom * 100) + '%' : '–';
   const d = $('diagnostica');
@@ -115,12 +119,21 @@ $('btn-prec').addEventListener('click', () => mostra(indice - 1));
 $('btn-succ').addEventListener('click', () => mostra(indice + 1));
 $('btn-adatta').addEventListener('click', () => visore.adatta());
 $('btn-cento').addEventListener('click', () => visore.zoomA(1));
+function pannelloGuide() {
+  const p = $('pannello-guide'); p.hidden = !p.hidden;
+  $('btn-guide').setAttribute('aria-pressed', String(!p.hidden));
+  try { localStorage.setItem('velum.pannello', p.hidden ? '0' : '1'); } catch { /* facoltativo */ }
+}
+$('btn-guide').addEventListener('click', pannelloGuide);
+try { if (localStorage.getItem('velum.pannello') === '0') pannelloGuide(); } catch { /* facoltativo */ }
 $('btn-info').addEventListener('click', () => $('finestra-info').showModal());
 
 document.addEventListener('keydown', e => {
-  if (e.target.closest('dialog, input, textarea')) return;
+  if (e.target.closest('dialog, textarea, select, input:not([type=checkbox]):not([type=range])')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); apriCartella(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  // Nel pannello frecce e barra spaziatrice servono ai comandi, non allo sfoglio.
+  if (e.target.closest('.pannello') && /^(Arrow|Home|End| $)/.test(e.key)) return;
   switch (e.key) {
     case 'ArrowLeft': mostra(indice - 1); break;
     case 'ArrowRight': case ' ': mostra(indice + 1); break;
@@ -130,6 +143,10 @@ document.addEventListener('keydown', e => {
     case '1': visore && visore.zoomA(1); break;
     case '+': case '=': visore && visore.zoomA(visore.zoom * 1.25); break;
     case '-': case '_': visore && visore.zoomA(visore.zoom / 1.25); break;
+    case 'o': guide.ciclo(1); break;
+    case 'O': guide.orienta(); break;
+    case 'h': case 'H': guide.mostraNascondi(); break;
+    case 'g': case 'G': pannelloGuide(); break;
     case 'd': case 'D': $('diagnostica').hidden = !$('diagnostica').hidden; aggiornaStato(); break;
     case '?': $('finestra-info').showModal(); break;
     default: return;
@@ -194,4 +211,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 
 // Utile per le prove automatiche.
-window.velum = { get visore() { return visore; }, carica, VERSIONE };
+window.velum = { get visore() { return visore; }, guide, carica, VERSIONE };

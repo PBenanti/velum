@@ -1,10 +1,10 @@
 // Service worker di Velum: l'app funziona senza rete e si aggiorna da sola.
 // Strategia: si risponde dalla copia locale e intanto si scarica la versione nuova,
 // che vale dal caricamento successivo.
-const CACHE = 'velum-0.1.0';
+const CACHE = 'velum-0.2.0';
 const GUSCIO = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
-  'js/main.js', 'js/viewer.js', 'js/decode.js', 'js/files.js',
+  'js/main.js', 'js/viewer.js', 'js/decode.js', 'js/files.js', 'js/guide.js', 'js/overlays.js',
   'vendor/UTIF.js', 'vendor/pako_inflate.min.js',
   'icons/velum.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png',
 ];

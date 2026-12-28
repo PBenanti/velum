@@ -66,3 +66,38 @@ dialog th { text-align: left; font-weight: 600; padding: 3px 16px 3px 0; white-s
 dialog td { padding: 3px 0; }
 dialog form { text-align: right; margin-top: 12px; }
 [hidden] { display: none !important; }
+
+.corpo { flex: 1 1 auto; min-height: 0; display: flex; }
+.corpo .scena { flex: 1 1 auto; min-width: 0; }
+.guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pannello {
+  flex: 0 0 280px; overflow-y: auto; background: var(--barra); border-left: 1px solid var(--bordo);
+  padding: 12px 14px 24px;
+}
+.pannello h2 { margin: 0 0 8px; font: 500 22px/1.1 "EB Garamond", Garamond, Georgia, serif; }
+.pannello h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.famiglia { margin: 10px 0 2px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); }
+.riga-guida { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: 6px; padding: 1px 6px; margin: 0 -6px; }
+.riga-guida.sel { background: #3a2c2b; box-shadow: inset 2px 0 0 var(--accento); }
+.riga-guida label { display: flex; align-items: center; gap: 8px; flex: 1; min-height: 30px; cursor: pointer; }
+.pallino { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #6b5a56; flex: none; }
+button.piccolo { min-height: 24px; padding: 1px 8px; font-size: 12px; }
+.comandi { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--bordo); display: flex; flex-direction: column; gap: 8px; }
+.campo { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+.campo > span:first-child { flex: 0 0 82px; color: var(--tenue); }
+.campo.spunta > span { flex: 1; color: var(--testo); }
+.campo.colonna { align-items: flex-start; }
+.campo input[type=range], .campo select { flex: 1; min-width: 0; }
+.campo input[type=number] { width: 72px; }
+.campo select, .campo input[type=number] { font: inherit; color: var(--testo); background: #33272a; border: 1px solid var(--bordo); border-radius: 6px; padding: 4px 6px; min-height: 30px; }
+.tavolozza { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.campione { width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid #6b5a56; }
+.campione.sel { outline: 2px solid var(--accento); outline-offset: 2px; }
+.tavolozza input[type=color] { width: 28px; height: 24px; padding: 0; border: 1px solid var(--bordo); background: none; border-radius: 4px; }
+.bottoni { display: flex; gap: 6px; }
+.bottoni button[aria-pressed=true], #btn-guide[aria-pressed=true] { background: #5a3d2a; border-color: var(--accento); }
+.spunte { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; flex: 1; }
+.spunte label { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+.nota-guide { margin: 10px 0 0; color: #ffd9a8; font-size: 13px; }
+.pannello p.tenue { margin: 4px 0 0; font-size: 12px; }
+@media (max-width: 720px) { .pannello { position: absolute; right: 0; top: 0; bottom: 0; z-index: 2; } .corpo { position: relative; } }

@@ -142,6 +142,12 @@ export class Visore {
     this.ridisegna();
   }
 
+  // Rettangolo dell'immagine (dalla tappa 2a: del ritaglio) in pixel CSS della tela.
+  riquadro() {
+    if (!this.img) return null;
+    return { x: this.tx, y: this.ty, w: this.img.w * this.scala, h: this.img.h * this.scala };
+  }
+
   get dimCss() { return [this.tela.clientWidth, this.tela.clientHeight]; }
 
   adatta() {
