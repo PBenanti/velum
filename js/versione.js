@@ -1,9 +1,14 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.5.0';
+export const VERSIONE = '0.6.0';
 export const DATA = '2026-12-28';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.6.0', data: '2026-12-28', voci: [
+    'Aula: finestra di proiezione con solo immagine e guide, da portare sul secondo schermo; segue i comandi in tempo reale.',
+    'In diretta o bloccata, schermo nero, vista singola, prima e dopo, varianti affiancate; sfondo e spessore delle linee regolabili.',
+    'Puntatore, annotazioni a mano con la penna, note del docente per ogni foto, nome della foto mostrato o nascosto.',
+  ] },
   { v: '0.5.0', data: '2026-12-28', voci: [
     'Guide interattive: punto di fuga, orizzonte con livella, linee libere; i punti si trascinano e si agganciano a nodi e linee delle altre guide.',
     'Pannello a schede (Modifica, Guide, Esporta): tutto raggiungibile senza scorrere a lungo; i comandi di una guida stanno sotto la guida scelta.',

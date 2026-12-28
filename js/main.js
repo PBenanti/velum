@@ -5,13 +5,14 @@ import { Guide } from './guide.js';
 import { Editor } from './ritaglio.js';
 import { Varianti } from './varianti.js';
 import { Aggiornamenti } from './aggiornamenti.js';
+import { Aula } from './aula.js';
 import { VERSIONE } from './versione.js';
 
 export { VERSIONE };
 const $ = id => document.getElementById(id);
 const scena = $('scena'), tela = $('tela');
 
-let visore, guide = null, editor = null, varianti = null;
+let visore, guide = null, editor = null, varianti = null, aula = null;
 try {
   visore = new Visore(tela, aggiornaStato);
 } catch (e) {
@@ -22,14 +23,19 @@ if (visore) editor = new Editor({ visore, svg: $('ritaglio'), pannello: $('panne
 guide = new Guide({
   svg: $('guide'), maniglie: $('maniglie'), pannello: $('pannello-guide'),
   riquadro: () => (editor ? editor.riquadroGuide() : null),
-  interattivo: () => !(editor && editor.attivo) && !(varianti && varianti.inConfronto),
+  interattivo: () => !(editor && editor.attivo) && !(varianti && varianti.inConfronto) && !(aula && aula.penna),
   avviso: (t, ms = 1500) => mostraMessaggio(t, ms),
 });
-guide.alModifica = () => { if (editor && (haRicetta || editor.modificata || (varianti && varianti.lista.length > 1))) programmaSalvataggio(); };
+guide.alModifica = () => { if (editor && (haRicetta || editor.modificata || (varianti && varianti.lista.length > 1))) programmaSalvataggio(); if (aula) aula.invia(); };
 if (editor) varianti = new Varianti({
   editor, guide, visore, pannello: $('pannello-varianti'), pannelloEsporta: $('pannello-esporta'), confronto: $('confronto'),
-  alCambio: () => programmaSalvataggio(), avviso: (t, ms = 2500) => mostraMessaggio(t, ms),
+  alCambio: () => { programmaSalvataggio(); if (aula) aula.variantiCambiate(); }, avviso: (t, ms = 2500) => mostraMessaggio(t, ms),
   nomeSorgente: () => (elenco[indice] ? elenco[indice].nome : 'foto'),
+});
+if (editor) aula = new Aula({
+  visore, editor, guide, varianti, pannello: $('pannello-aula'), svg: $('annotazioni'), scena,
+  nomeFoto: () => (elenco[indice] ? elenco[indice].nome : ''), indice: () => (indice >= 0 ? indice + 1 : ''),
+  avviso: (t, ms = 2500) => mostraMessaggio(t, ms), alCambio: () => programmaSalvataggio(),
 });
 
 let cartella = null;    // cartella aperta, se c'è
@@ -72,6 +78,7 @@ function aggiornaStato() {
   if (!visore) return;
   if (guide) guide.disegna();
   if (editor) editor.disegna();
+  if (aula) { aula.disegna(); aula.invia(); }
   const c = visore.img;
   $('zoom').textContent = c ? Math.round(visore.zoom * 100) + '%' : '–';
   const d = $('diagnostica');
@@ -113,6 +120,7 @@ async function mostra(i) {
     if (varianti) {
       varianti.carica(ricetta, dec.w, dec.h);
       editor.stato(ricetta ? 'Foto con modifiche salvate.' : '');
+      if (aula) aula.fotoCambiata();
     }
     $('benvenuto').hidden = true;
   } catch (e) {
@@ -180,7 +188,7 @@ function scheda(nome) {
   try { localStorage.setItem('velum.scheda', nome); } catch { /* facoltativo */ }
 }
 document.querySelector('#pannello .schede').addEventListener('click', e => { const b = e.target.closest('button[data-scheda]'); if (b) scheda(b.dataset.scheda); });
-try { const s = localStorage.getItem('velum.scheda'); if (['modifica', 'guide', 'esporta'].includes(s)) scheda(s); } catch { /* facoltativo */ }
+try { const s = localStorage.getItem('velum.scheda'); if (['modifica', 'guide', 'aula', 'esporta'].includes(s)) scheda(s); } catch { /* facoltativo */ }
 try { if (localStorage.getItem('velum.pannello') === '0') pannelloGuide(); } catch { /* facoltativo */ }
 $('btn-info').addEventListener('click', () => $('finestra-info').showModal());
 
@@ -208,7 +216,11 @@ document.addEventListener('keydown', e => {
     case '+': case '=': visore && visore.zoomA(visore.zoom * 1.25); break;
     case '-': case '_': visore && visore.zoomA(visore.zoom / 1.25); break;
     case 'v': case 'V': varianti && varianti.alternaConfronto(); break;
-    case 'c': case 'C': if (editor) { editor.alterna(); if (editor.attivo) scheda('modifica'); } break;
+    case 'p': case 'P': if (aula) { aula.apri(); scheda('aula'); } break;
+    case 'b': case 'B': if (aula && aula.connessa) aula.blocca(); break;
+    case 'n': case 'N': if (aula && aula.connessa) aula.schermoNero(); break;
+    case 'a': case 'A': if (aula) { aula.alternaPenna(); scheda('aula'); } break;
+    case 'c': case 'C': if (editor) { if (aula && aula.penna) aula.alternaPenna(false); editor.alterna(); if (editor.attivo) scheda('modifica'); } break;
     case 'x': case 'X': editor && editor.scambia(); break;
     case 'l': case 'L': if (editor) { editor.raddrizza(); scheda('modifica'); } break;
     case '[': editor && editor.ruota(-1); break;
@@ -279,5 +291,5 @@ aggiornaBarra();
 
 
 // Utile per le prove automatiche.
-window.velum = { get visore() { return visore; }, guide, editor, varianti, scheda, aggiornamenti, carica, archivio, salvaOra, VERSIONE };
+window.velum = { get visore() { return visore; }, guide, editor, varianti, aula, scheda, aggiornamenti, carica, archivio, salvaOra, VERSIONE };
 window.addEventListener('pagehide', () => { salvaOra(); });

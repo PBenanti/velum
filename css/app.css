@@ -160,3 +160,17 @@ button.icona { padding: 4px 0; width: 34px; flex: none; }
 .maniglie .area-traccia { fill: transparent; pointer-events: all; cursor: crosshair; }
 .chiudi-alto { position: sticky; top: -12px; float: right; margin: -12px -12px 0 0 !important; z-index: 1; }
 .chiudi-alto button { width: 34px; padding: 4px 0; }
+
+/* Aula */
+.schede button { font-size: 13px; padding: 4px 2px; }
+.annotazioni .area-penna { fill: transparent; pointer-events: all; cursor: crosshair; }
+.stato-aula { margin: 8px 0 0; padding: 6px 8px; border-radius: 6px; background: #33272a; font-size: 13px; }
+.stato-aula.diretta { background: #24402a; color: #b9f0c0; }
+.stato-aula.fermo { background: #5a3d2a; color: #ffd9a8; }
+.pannello h3 { margin: 16px 0 6px; }
+.pannello textarea { width: 100%; font: inherit; color: var(--testo); background: #33272a; border: 1px solid var(--bordo); border-radius: 6px; padding: 6px 8px; resize: vertical; }
+.pannello section > .campo.colonna { flex-direction: column; align-items: stretch; gap: 4px; }
+.pannello section > .campo.colonna > span:first-child { flex: none; }
+.campo .bottoni button { padding: 4px 9px; }
+.bottoni.terna { flex-wrap: nowrap; }
+.bottoni.terna button { flex: 1 1 0; padding: 4px 2px; white-space: nowrap; min-width: 0; }

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velum · Proiezione</title>
+<link rel="icon" href="icons/velum.svg" type="image/svg+xml">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .avviso { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 10px 16px; border-radius: 8px;
+    background: rgba(38, 28, 30, .92); color: #f5efe6; font: 16px/1.4 system-ui, "Segoe UI", sans-serif; text-align: center; max-width: 80vw; }
+  .attesa { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    color: #b9aca6; font: 20px/1.4 system-ui, "Segoe UI", sans-serif; text-align: center; padding: 24px; }
+  .attesa strong { color: #f5efe6; font: 500 40px/1.1 Garamond, Georgia, serif; }
+  :fullscreen body, body.pieno { cursor: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="attesa" class="attesa"><img src="icons/velum.svg" alt="" width="96" height="96"><strong>Velum</strong><span>In attesa della finestra principale…</span></div>
+<div id="avviso" class="avviso">Fai clic qui, o premi F, per lo schermo intero. Esc per uscire.</div>
+<script type="module" src="js/proiezione.js"></script>
+</body>
+</html>

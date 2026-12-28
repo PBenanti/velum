@@ -6,7 +6,7 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 
 ## Stato
 
-**Tappa 2b completa: guide interattive e aggancio** (versione 0.5.0)
+**Tappa 3, proiezione per l'aula** (versione 0.6.0)
 
 - apertura di una cartella (Chrome ed Edge), ricordata tra le sessioni; trascinamento di cartelle e file; ripiego sui singoli file negli altri browser
 - scorrimento con le frecce
@@ -14,6 +14,7 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 - matrice proiettiva (omografia) già nel motore, per ritaglio, rotazione e prospettiva delle tappe successive
 - formati: JPEG, PNG, WebP, AVIF, GIF, BMP, TIFF
 - installabile e utilizzabile senza rete
+- aula: finestra di proiezione con solo immagine e guide, da portare sul secondo schermo, aggiornata in tempo reale; in diretta o bloccata, schermo nero, vista singola, prima e dopo, varianti affiancate; puntatore, annotazioni con la penna, note del docente, nome della foto mostrato o nascosto
 - guide interattive: punto di fuga (uno o due punti), orizzonte con livella, linee libere; i punti si trascinano sull'immagine e si agganciano a nodi e linee delle altre guide (Alt sospende l'aggancio)
 - pannello a schede: Modifica, Guide, Esporta
 - quindici guide geometriche sommabili: terzi, griglia phi, quinti, griglia libera, centro e assi, diagonali, metodo diagonale, triangoli aurei, spirale aurea, rettangoli aurei, armatura armonica, simmetria dinamica, rettangoli radice, ribaltamento del quadrato, formati sovrapposti
@@ -50,6 +51,10 @@ L'originale non viene mai riscritto. Le modifiche di una foto sono una «ricetta
 | [ ] | Ruota di 90° |
 | Ctrl+Z, Ctrl+Maiusc+Z | Annulla e ripeti |
 | V | Confronta le varianti |
+| P | Apri la proiezione |
+| B | Blocca e sblocca la proiezione |
+| N | Schermo nero |
+| A | Penna per le annotazioni |
 | D | Diagnostica: memoria e tasselli |
 | ? | Informazioni |
 
@@ -72,6 +77,7 @@ Nessun passaggio di compilazione: file statici, moduli JavaScript.
 - `js/ritaglio.js` editor: cornice, comandi, cronologia
 - `js/varianti.js` varianti, confronto, pannello di esportazione
 - `js/resa.js`, `js/esporta.js` resa su canvas e salvataggio dei file esportati
+- `js/aula.js`, `proiezione.html`, `js/proiezione.js` aula e finestra di proiezione (canale tra finestre della stessa app)
 - `js/versione.js`, `js/aggiornamenti.js`, `version.json` versione e aggiornamenti
 - `tests/overlays.test.mjs` test: `node --test tests/*.test.mjs`
 - `sw.js`, `manifest.webmanifest` installazione e uso senza rete

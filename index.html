@@ -42,6 +42,7 @@
 <main id="scena" class="scena" tabindex="0" aria-label="Area dell'immagine">
   <canvas id="tela"></canvas>
   <svg id="guide" class="guide" aria-hidden="true"></svg>
+  <svg id="annotazioni" class="guide annotazioni" aria-hidden="true"></svg>
   <svg id="ritaglio" class="guide ritaglio" aria-hidden="true"></svg>
   <svg id="maniglie" class="guide maniglie" aria-hidden="true"></svg>
   <div id="confronto" class="confronto" hidden></div>
@@ -60,11 +61,13 @@
   <div class="schede" role="tablist" aria-label="Sezioni del pannello">
     <button type="button" role="tab" data-scheda="modifica" aria-selected="true">Modifica</button>
     <button type="button" role="tab" data-scheda="guide" aria-selected="false">Guide</button>
+    <button type="button" role="tab" data-scheda="aula" aria-selected="false">Aula</button>
     <button type="button" role="tab" data-scheda="esporta" aria-selected="false">Esporta</button>
   </div>
   <section id="pannello-modifica" data-in="modifica" aria-label="Modifica"></section>
   <section id="pannello-varianti" data-in="modifica" aria-label="Varianti"></section>
   <section id="pannello-guide" data-in="guide" aria-label="Guide di composizione" hidden></section>
+  <section id="pannello-aula" data-in="aula" aria-label="Aula e proiezione" hidden></section>
   <section id="pannello-esporta" data-in="esporta" aria-label="Esporta" hidden></section>
 </aside>
 </div>
@@ -95,6 +98,10 @@
     <tr><th>[ e ]</th><td>Ruota di 90° a sinistra e a destra</td></tr>
     <tr><th>Ctrl+Z, Ctrl+Maiusc+Z</th><td>Annulla e ripeti</td></tr>
     <tr><th>V</th><td>Confronta le varianti affiancate</td></tr>
+    <tr><th>P</th><td>Apri la proiezione per l'aula</td></tr>
+    <tr><th>B</th><td>Blocca e sblocca la proiezione</td></tr>
+    <tr><th>N</th><td>Schermo nero in proiezione</td></tr>
+    <tr><th>A</th><td>Penna per le annotazioni</td></tr>
     <tr><th>D</th><td>Diagnostica: memoria e tasselli</td></tr>
   </table>
   <p class="tenue">Ideata da Paolo Benanti. Uso personale e amatoriale; ogni uso commerciale è vietato senza licenza scritta. Contatto: info@paolobenanti.com</p>
