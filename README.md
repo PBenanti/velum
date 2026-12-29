@@ -6,7 +6,11 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 
 ## Stato
 
-**Tappa 4, catalogo** (versione 0.7.0)
+**Tappa 5, formati** (versione 0.8.0)
+
+- DNG: si apre l'anteprima JPEG che la fotocamera ha sviluppato e messo nel file, senza caricare il file intero; un'etichetta sulla foto ne dà la misura e avverte quando è più piccola dell'immagine del sensore. Lo sviluppo del dato grezzo non c'è ancora
+- HEIC e HEIF, con libheif dove il browser non li apre da solo
+- metadati XMP di altri programmi (voto, etichetta colore, parole chiave, scartata): letti dal file `.xmp` accanto alla foto o dai dati dentro la foto, una sola volta e solo dove Velum non ha già un valore; Velum non scrive mai in quei file
 
 - catalogo: griglia delle miniature (M) e striscia in basso (T), con le sottocartelle; le miniature si creano solo per le foto che si guardano e restano in copia nel browser
 - voti in stelle, bandiere scelta e scartata, etichette colore, parole chiave; filtri per voto, bandiera, etichetta, parola, formato, nome, foto modificate; ordinamento per nome, data di scatto, voto
@@ -18,7 +22,7 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 - scorrimento con le frecce
 - visore WebGL2 con anteprima e tasselli a piena risoluzione, zoom sul cursore fino al 100% e oltre
 - matrice proiettiva (omografia) già nel motore, per ritaglio, rotazione e prospettiva delle tappe successive
-- formati: JPEG, PNG, WebP, AVIF, GIF, BMP, TIFF
+- formati: JPEG, PNG, WebP, AVIF, GIF, BMP, TIFF, DNG (anteprima incorporata), HEIC
 - installabile e utilizzabile senza rete
 - aula: finestra di proiezione con solo immagine e guide, da portare sul secondo schermo, aggiornata in tempo reale; in diretta o bloccata, schermo nero, vista singola, prima e dopo, varianti affiancate; puntatore, annotazioni con la penna, note del docente, nome della foto mostrato o nascosto
 - guide interattive: punto di fuga (uno o due punti), orizzonte con livella, linee libere; i punti si trascinano sull'immagine e si agganciano a nodi e linee delle altre guide (Alt sospende l'aggancio)
@@ -94,10 +98,11 @@ Nessun passaggio di compilazione: file statici, moduli JavaScript.
 - `js/resa.js`, `js/esporta.js` resa su canvas e salvataggio dei file esportati
 - `js/aula.js`, `proiezione.html`, `js/proiezione.js` aula e finestra di proiezione (canale tra finestre della stessa app)
 - `js/catalogo.js`, `js/griglia.js`, `js/miniature.js`, `js/exif.js` catalogo, griglia e striscia, miniature, dati di scatto
+- `js/dng.js`, `js/xmp.js` lettura dei DNG e dei metadati XMP (moduli puri)
 - `js/versione.js`, `js/aggiornamenti.js`, `version.json` versione e aggiornamenti
 - `tests/overlays.test.mjs` test: `node --test tests/*.test.mjs`
 - `sw.js`, `manifest.webmanifest` installazione e uso senza rete
-- `vendor/` UTIF.js e pako (licenza MIT) per i TIFF
+- `vendor/` UTIF.js e pako (licenza MIT) per i TIFF; libheif (licenza LGPL 3.0, file non modificato, testo della licenza accanto) per gli HEIC
 
 ## Pubblicazione
 

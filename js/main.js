@@ -24,6 +24,7 @@ let richiesta = 0;      // per scartare le decodifiche superate da una più rece
 let ricordata = null;
 let haRicetta = false;  // la foto corrente ha già una ricetta salvata
 let timerSalva = 0, daSalvare = null;
+let fotoValida = false; // falso quando la foto scelta non si è aperta: sullo schermo non c'è nulla da modificare
 
 let visore, guide = null, editor = null, varianti = null, aula = null, catalogo = null, griglia = null, miniature = null;
 try {
@@ -66,6 +67,7 @@ griglia = new Griglia({ griglia: $('griglia'), striscia: $('striscia'), miniatur
 
 // ---------- Ricette ----------
 function programmaSalvataggio() {
+  if (!fotoValida) return;
   if (!editor || !editor.pronta || indice < 0) return;
   const voce = elenco[indice];
   daSalvare = { cartella: voce.cartella || cartella, nome: voce.nome, voce, ricetta: varianti.ricetta() };
@@ -137,6 +139,9 @@ async function mostra(i) {
       return;
     }
     visore.imposta(dec);
+    fotoValida = true; $('non-apribile').hidden = true;
+    mostraOrigine(dec.origine);
+    if (dec.origine) catalogo.ricorda(voce, { origine: dec.origine, exif: dec.exif || null });
     haRicetta = !!ricetta;
     if (varianti) {
       varianti.carica(ricetta, dec.w, dec.h);
@@ -150,11 +155,27 @@ async function mostra(i) {
     catalogo.costruisci(); griglia.segui();
     $('benvenuto').hidden = true;
   } catch (e) {
-    if (mia === richiesta) mostraMessaggio(`Non riesco ad aprire «${elenco[i].nome}»: formato non supportato o file danneggiato.`, 6000);
+    if (mia === richiesta) {
+      fotoValida = false; mostraOrigine(null);
+      $('non-apribile').hidden = false; $('benvenuto').hidden = true;
+      $('non-apribile').querySelector('p').textContent = e && e.senzaAnteprima ? 'Questo DNG non contiene un\'anteprima già sviluppata dalla fotocamera. Per vederlo serve lo sviluppo del dato grezzo, che Velum non fa ancora.' : 'Formato non supportato o file danneggiato.';
+      $('non-apribile').querySelector('strong').textContent = elenco[i].nome;
+    }
+    if (mia === richiesta) mostraMessaggio(e && e.senzaAnteprima ? `«${elenco[i].nome}» non contiene un'anteprima già sviluppata: per questo file serve lo sviluppo del dato grezzo, non ancora disponibile.` : `Non riesco ad aprire «${elenco[i].nome}»: formato non supportato o file danneggiato.`, 7000);
   } finally {
     clearTimeout(attesa);
     if (mia === richiesta) $('attesa').hidden = true;
   }
+}
+
+// Per i DNG si dice sempre da dove viene ciò che si vede: l'anteprima della fotocamera, e quanto è grande rispetto al sensore.
+function mostraOrigine(o) {
+  const el = $('origine');
+  if (!o || o.tipo !== 'dng' || !o.anteprima) { el.hidden = true; return; }
+  const a = o.anteprima, s = o.sensore;
+  el.hidden = false; el.classList.toggle('ridotta', !!o.ridotta);
+  el.textContent = o.ridotta && s ? `DNG · anteprima ridotta ${a.w} × ${a.h} px (sensore ${s.w} × ${s.h})` : `DNG · anteprima ${a.w} × ${a.h} px`;
+  el.title = o.ridotta ? 'Si vede l\'anteprima sviluppata dalla fotocamera, più piccola dell\'immagine del sensore: zoom al 100% ed esportazione si riferiscono all\'anteprima.' : 'Si vede l\'anteprima sviluppata dalla fotocamera, alla stessa risoluzione del sensore.';
 }
 
 function carica(esito) {

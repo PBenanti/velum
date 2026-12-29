@@ -20,7 +20,7 @@
     <button id="btn-cartella" type="button" title="Apri una cartella (Ctrl+O)">Apri cartella</button>
     <button id="btn-riapri" type="button" hidden>Riapri</button>
     <button id="btn-file" type="button" title="Apri singoli file">Apri file</button>
-    <input id="input-file" type="file" multiple hidden accept="image/*,.tif,.tiff">
+    <input id="input-file" type="file" multiple hidden accept="image/*,.tif,.tiff,.dng,.heic,.heif">
   </div>
   <div class="gruppo centro">
     <button id="btn-prec" type="button" title="Foto precedente (freccia sinistra)" aria-label="Foto precedente" disabled>&#x2039;</button>
@@ -59,6 +59,8 @@
   </div>
   <div id="attesa" class="attesa" hidden>Apro la foto…</div>
   <div id="messaggio" class="messaggio" role="status" aria-live="polite" hidden></div>
+  <div id="non-apribile" class="non-apribile" hidden><div><strong></strong><p></p></div></div>
+  <div id="origine" class="origine" hidden></div>
   <div id="diagnostica" class="diagnostica" hidden></div>
 </main>
 <div id="striscia" class="striscia" aria-label="Striscia delle foto" hidden></div>

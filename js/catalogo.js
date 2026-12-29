@@ -1,6 +1,7 @@
 // Catalogo: voti, bandiere, etichette colore, parole chiave, filtri, ordinamento e lezioni.
 // Le funzioni di filtro e riconciliazione sono pure e verificate da tests/catalogo.test.mjs.
 import { rigaScatto } from './exif.js';
+import { unisci } from './xmp.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const COLORI = { rosso: '#e5484d', giallo: '#f5c518', verde: '#46a758', blu: '#3e8ed0', viola: '#8e6ad8' };
@@ -94,8 +95,16 @@ export class Catalogo {
   // Dati scoperti generando la miniatura: dati di scatto, proporzioni, impronta del file.
   ricorda(voce, info) {
     const prima = this.cache[voce.percorso] || {};
-    this.cache[voce.percorso] = { exif: info.exif || prima.exif || null, rapporto: info.rapporto || prima.rapporto || 0, impronta: info.impronta || prima.impronta || '' };
-    const m = this.foto[voce.percorso]; if (m && info.impronta) m.impronta = info.impronta;
+    const c = this.cache[voce.percorso] = { exif: info.exif || prima.exif || null, rapporto: info.rapporto || prima.rapporto || 0, impronta: info.impronta || prima.impronta || '' };
+    if (info.origine || prima.origine) c.origine = info.origine || prima.origine;
+    if (prima.xmpVisto) c.xmpVisto = prima.xmpVisto;
+    // Voti, etichette e parole dati in altri programmi: si prendono una volta sola, e solo dove Velum non ha già un valore.
+    if (info.xmp && c.xmpVisto !== c.impronta) {
+      c.xmpVisto = c.impronta;
+      const meta = { ...metaVuota(), ...(this.foto[voce.percorso] || {}) }, presi = unisci(meta, info.xmp);
+      if (presi.length) { this.foto[voce.percorso] = meta; this.importati = (this.importati || 0) + 1; this.alMeta(voce); }
+    }
+    const m = this.foto[voce.percorso]; if (m && c.impronta) m.impronta = c.impronta;
     this._salva(4000);
     if (voce === this.corrente()) this.costruisci();
   }
@@ -157,7 +166,7 @@ export class Catalogo {
       <div class="campo"><span>Etichetta</span><div class="tavolozza">${Object.entries(COLORI).map(([k, c]) => `<button type="button" class="campione${m.colore === k ? ' sel' : ''}" data-etichetta="${k}" style="background:${c}" aria-label="Etichetta ${k}" aria-pressed="${m.colore === k}"${dis}></button>`).join('')}<button type="button" class="piccolo" data-etichetta=""${dis}${m.colore ? '' : ' hidden'}>Togli</button></div></div>
       <label class="campo colonna"><span>Parole chiave, separate da virgole</span><input type="text" data-c="parole" list="elenco-parole" value="${esc((m.parole || []).join(', '))}" placeholder="paesaggio, controluce"${dis}></label>
       <datalist id="elenco-parole">${parole.map(p => `<option value="${esc(p)}">`).join('')}</datalist>`;
-    if (voce) h += `<table class="dati-scatto">${dato('File', voce.percorso)}${dato('Coppia', voce.raw ? 'RAW e JPEG (' + voce.raw + ')' : '')}${dato('Misure', e.larghezza ? `${e.larghezza} × ${e.altezza} px` : '')}${dato('Scatto', scatto)}${dato('Fotocamera', e.fotocamera)}${dato('Obiettivo', e.obiettivo)}${dato('Data', e.data ? new Date(e.data).toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' }) : '')}</table>`;
+    if (voce) h += `<table class="dati-scatto">${dato('File', voce.percorso)}${dato('Coppia', voce.raw ? 'RAW e JPEG (' + voce.raw + ')' : '')}${dato(inf.origine && inf.origine.tipo === 'dng' ? 'Sensore' : 'Misure', e.larghezza ? `${e.larghezza} × ${e.altezza} px` : '')}${dato('Anteprima', inf.origine && inf.origine.anteprima ? `${inf.origine.anteprima.w} × ${inf.origine.anteprima.h} px${inf.origine.ridotta ? ' (ridotta)' : ''}` : '')}${dato('Scatto', scatto)}${dato('Fotocamera', e.fotocamera)}${dato('Obiettivo', e.obiettivo)}${dato('Data', e.data ? new Date(e.data).toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' }) : '')}</table>`;
     h += `<h2>Filtri</h2>
       <p class="conteggio${filtriAttivi(f) || this.inLezione ? ' attivo' : ''}" role="status">${this.inLezione && lez ? `Lezione «${esc(lez.nome)}»: ${mostrate} foto` : `${mostrate} di ${tutte.length} foto`}</p>
       <label class="campo"><span>Voto minimo</span><select data-f="voto">${opz({ 0: 'Qualsiasi', 1: '★ o più', 2: '★★ o più', 3: '★★★ o più', 4: '★★★★ o più', 5: '★★★★★' }, f.voto)}</select></label>

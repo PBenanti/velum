@@ -39,17 +39,24 @@ const senzaEstensione = n => n.replace(/\.[^.]+$/, '').toLowerCase();
 async function elencoDaCartella(radice, massimaProfondita = 6) {
   const voci = [];
   async function visita(cartella, prefisso, profondita) {
-    const qui = [], raw = new Map(), sotto = [];
+    const qui = [], raw = new Map(), sotto = [], xmp = new Map();
     for await (const h of cartella.values()) {
       if (h.kind === 'file') {
-        if (eImmagine(h.name)) qui.push(h);
+        if (/\.xmp$/i.test(h.name)) xmp.set(h.name.toLowerCase(), h);
+        else if (eImmagine(h.name)) qui.push(h);
         else if (RE_RAW.test(h.name)) raw.set(senzaEstensione(h.name), h.name);
       } else if (h.kind === 'directory' && profondita < massimaProfondita && !/^[._]/.test(h.name)) sotto.push(h);
     }
+    // Un DNG con accanto il JPEG dello stesso scatto: si lavora sul JPEG, il DNG è il suo gemello.
+    const sviluppati = new Set(qui.filter(h => !RE_RAW.test(h.name)).map(h => senzaEstensione(h.name)));
+    for (const h of qui.filter(h => RE_RAW.test(h.name) && sviluppati.has(senzaEstensione(h.name)))) raw.set(senzaEstensione(h.name), h.name);
     for (const h of qui) {
+      if (RE_RAW.test(h.name) && sviluppati.has(senzaEstensione(h.name))) continue;
       const voce = { nome: h.name, percorso: prefisso + h.name, cartella, handle: h, file: () => h.getFile() };
       const gemello = raw.get(senzaEstensione(h.name));      // coppia RAW e JPEG: una sola foto
       if (gemello) voce.raw = gemello;
+      const accanto = xmp.get(h.name.toLowerCase() + '.xmp') || xmp.get(senzaEstensione(h.name) + '.xmp');
+      if (accanto) voce.xmp = accanto;
       voci.push(voce);
     }
     sotto.sort((a, b) => confronta(a.name, b.name));

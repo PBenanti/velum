@@ -2,6 +2,9 @@
 // Chi chiede una miniatura la riceve appena pronta; le richieste più recenti passano avanti,
 // così le foto visibili arrivano prima di quelle fuori schermo.
 import { leggiExif } from './exif.js';
+import { apriDng, apriHeic, eDng, eHeic } from './decode.js';
+import { analizzaDng } from './dng.js';
+import { leggiXmp, estraiXmp } from './xmp.js';
 
 const ALTEZZA = 240, IN_PARALLELO = 2, MASSIMO_IN_MEMORIA = 900;
 
@@ -64,30 +67,41 @@ export class Miniature {
     if (this.url.size > MASSIMO_IN_MEMORIA) { const [k, v] = this.url.entries().next().value; URL.revokeObjectURL(v); this.url.delete(k); }
   }
 
+  // Metadati XMP: prima il file accanto alla foto (foto.xmp o foto.dng.xmp), poi quelli dentro la foto.
+  async _xmp(voce, testa, incorporato) {
+    try { if (voce.xmp) { const x = leggiXmp(await (await voce.xmp.getFile()).text()); if (x) return x; } } catch { /* file illeggibile */ }
+    try { return leggiXmp(incorporato || (testa ? estraiXmp(testa) : null)); } catch { return null; }
+  }
+
   async _prepara(voce) {
     const file = await voce.file(), firma = `${file.size}-${file.lastModified}`;
     const nome = impronta(`${this.radice}/${voce.percorso}|${firma}`) + '.jpg', dir = await this._cartella();
-    // I dati di scatto stanno nella prima parte del file.
-    let exif = null;
-    try { exif = leggiExif(await file.slice(0, 262144).arrayBuffer()); } catch { /* si prosegue senza */ }
-    if (dir) {
-      try {
-        const salvata = await (await dir.getFileHandle(nome)).getFile();
-        if (salvata.size > 0) {
-          this.daCache++;
-          if (exif && exif.larghezza) this.alInfo(voce, { exif, rapporto: exif.larghezza / exif.altezza, impronta: firma });
-          else { const b = await createImageBitmap(salvata); this.alInfo(voce, { exif, rapporto: b.width / b.height, impronta: firma }); b.close(); }
-          return URL.createObjectURL(salvata);
-        }
-      } catch { /* non ancora generata */ }
+    const dng = eDng(file.name), heic = eHeic(file.name);
+    // I dati di scatto stanno nella prima parte del file (nei DNG, negli indici).
+    let exif = null, testa = null, incorporato = null, origine = null;
+    if (!dng) { try { testa = await file.slice(0, 262144).arrayBuffer(); exif = leggiExif(testa); } catch { /* si prosegue senza */ } }
+    let salvata = null;
+    if (dir) { try { const f = await (await dir.getFileHandle(nome)).getFile(); if (f.size > 0) salvata = f; } catch { /* non ancora generata */ } }
+    if (salvata) {
+      this.daCache++;
+      if (dng) { try { const a = await analizzaDng((da, quanti) => file.slice(da, da + quanti).arrayBuffer(), file.size); exif = { ...a.exif }; delete exif.orientamento; incorporato = a.xmp; } catch { /* resta senza dati */ } }
+      const xmp = await this._xmp(voce, testa, incorporato);
+      if (exif && exif.larghezza) this.alInfo(voce, { exif, rapporto: exif.larghezza / exif.altezza, impronta: firma, xmp });
+      else { const b = await createImageBitmap(salvata); this.alInfo(voce, { exif, rapporto: b.width / b.height, impronta: firma, xmp }); b.close(); }
+      return URL.createObjectURL(salvata);
     }
-    const bmp = await createImageBitmap(file, { resizeHeight: ALTEZZA, resizeQuality: 'medium' });
-    const tela = new OffscreenCanvas(bmp.width, bmp.height);
-    tela.getContext('2d').drawImage(bmp, 0, 0);
+    let bmp;
+    if (dng) { const r = await apriDng(file, ALTEZZA); bmp = r.bitmap; exif = r.exif; incorporato = r.xmp; origine = r.origine; }
+    else if (heic) { try { bmp = await createImageBitmap(file, { resizeHeight: ALTEZZA, resizeQuality: 'medium' }); } catch { bmp = await apriHeic(file); } origine = { tipo: 'heic' }; }
+    else bmp = await createImageBitmap(file, { resizeHeight: ALTEZZA, resizeQuality: 'medium' });
+    const scala = Math.min(1, ALTEZZA / bmp.height), tela = new OffscreenCanvas(Math.max(1, Math.round(bmp.width * scala)), Math.max(1, Math.round(bmp.height * scala)));
+    const c = tela.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(bmp, 0, 0, tela.width, tela.height);
     const rapporto = bmp.width / bmp.height; bmp.close();
     const blob = await tela.convertToBlob({ type: 'image/jpeg', quality: 0.82 });
     this.generate++;
-    this.alInfo(voce, { exif, rapporto, impronta: firma });
+    const info = { exif, rapporto, impronta: firma, xmp: await this._xmp(voce, testa, incorporato) };
+    if (origine) info.origine = origine;
+    this.alInfo(voce, info);
     if (dir) {
       try { const w = await (await dir.getFileHandle(nome, { create: true })).createWritable(); await w.write(blob); await w.close(); } catch { /* resta in memoria */ }
     }

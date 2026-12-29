@@ -35,6 +35,23 @@ export function tempoLeggibile(t) {
   return '1/' + Math.round(1 / t) + ' s';
 }
 
+// Dai due indici (principale ed EXIF) ricava i campi usati da Velum. I valori possono essere scalari o liste di un elemento.
+export function campiScatto(ifd0, exif, out = {}) {
+  const v = (m, tag) => { const x = m.get(tag); return Array.isArray(x) ? x[0] : x; };
+  const marca = v(ifd0, 0x010F), modello = v(ifd0, 0x0110);
+  if (modello) out.fotocamera = marca && !String(modello).toLowerCase().startsWith(String(marca).toLowerCase().split(' ')[0]) ? `${marca} ${modello}` : modello;
+  else if (marca) out.fotocamera = marca;
+  if (v(ifd0, 0x0112)) out.orientamento = v(ifd0, 0x0112);
+  const data = v(exif, 0x9003) || v(ifd0, 0x0132);
+  if (typeof data === 'string' && /^\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}/.test(data)) out.data = data.slice(0, 10).replace(/:/g, '-') + 'T' + data.slice(11, 19);
+  if (v(exif, 0x829A) > 0) { out.tempo = v(exif, 0x829A); out.tempoTesto = tempoLeggibile(out.tempo); }
+  if (v(exif, 0x829D) > 0) out.diaframma = Math.round(v(exif, 0x829D) * 10) / 10;
+  const iso = v(exif, 0x8827) || v(ifd0, 0x8827); if (iso > 0) out.iso = iso;
+  if (v(exif, 0x920A) > 0) out.focale = Math.round(v(exif, 0x920A) * 10) / 10;
+  const lente = v(exif, 0xA434); if (lente && typeof lente === 'string') out.obiettivo = lente;
+  return out;
+}
+
 // Restituisce un oggetto con i soli campi trovati, oppure null se il file non è un JPEG leggibile.
 export function leggiExif(buffer) {
   const v = new DataView(buffer);
@@ -55,17 +72,7 @@ export function leggiExif(buffer) {
           out._exif = true;
           const ifd0 = leggiIfd(v, base, v.getUint32(base + 4, le), le);
           const exif = leggiIfd(v, base, ifd0.get(0x8769) || 0, le);
-          const marca = ifd0.get(0x010F), modello = ifd0.get(0x0110);
-          if (modello) out.fotocamera = marca && !modello.toLowerCase().startsWith(marca.toLowerCase().split(' ')[0]) ? `${marca} ${modello}` : modello;
-          else if (marca) out.fotocamera = marca;
-          if (ifd0.has(0x0112)) out.orientamento = ifd0.get(0x0112);
-          const data = exif.get(0x9003) || ifd0.get(0x0132);
-          if (typeof data === 'string' && /^\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}/.test(data)) out.data = data.slice(0, 10).replace(/:/g, '-') + 'T' + data.slice(11, 19);
-          if (exif.get(0x829A) > 0) { out.tempo = exif.get(0x829A); out.tempoTesto = tempoLeggibile(out.tempo); }
-          if (exif.get(0x829D) > 0) out.diaframma = Math.round(exif.get(0x829D) * 10) / 10;
-          if (exif.get(0x8827) > 0) out.iso = exif.get(0x8827);
-          if (exif.get(0x920A) > 0) out.focale = Math.round(exif.get(0x920A) * 10) / 10;
-          if (exif.get(0xA434)) out.obiettivo = exif.get(0xA434);
+          campiScatto(ifd0, exif, out);
         }
       }
     } else if ((marcatore >= 0xC0 && marcatore <= 0xC3) || (marcatore >= 0xC5 && marcatore <= 0xC7) || (marcatore >= 0xC9 && marcatore <= 0xCB) || (marcatore >= 0xCD && marcatore <= 0xCF)) {

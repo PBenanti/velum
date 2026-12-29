@@ -1,9 +1,15 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.7.0';
+export const VERSIONE = '0.8.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.8.0', data: '2026-12-29', voci: [
+    'DNG (Leica, Ricoh e altri): si apre l\'anteprima già sviluppata dalla fotocamera; un\'etichetta sulla foto ne dice la misura e avverte se è più piccola del sensore.',
+    'HEIC: le foto del telefono si aprono anche in Chrome ed Edge.',
+    'Voti, etichette colore e parole chiave dati in Lightroom, Capture One o Bridge vengono letti (file .xmp accanto alla foto o dati dentro la foto), senza mai scrivere in quei file.',
+    'Una foto che non si apre ora lo dice a tutto schermo, invece di lasciare visibile la precedente.',
+  ] },
   { v: '0.7.0', data: '2026-12-29', voci: [
     'Catalogo: griglia delle miniature (M) e striscia in basso (T), anche con le sottocartelle.',
     'Voti in stelle, bandiere, etichette colore e parole chiave; filtri e ordinamento; dati di scatto letti dal file.',

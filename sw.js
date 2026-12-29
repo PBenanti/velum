@@ -3,12 +3,12 @@
 // sottofondo e aspetta: entra in uso solo quando l'utente preme «Aggiorna ora» (o chiude
 // tutte le finestre dell'app), così il codice in esecuzione corrisponde sempre alla
 // versione mostrata nella barra.
-const VERSIONE = '0.7.0';
+const VERSIONE = '0.8.0';
 const CACHE = 'velum-' + VERSIONE;
 const GUSCIO = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/main.js', 'js/viewer.js', 'js/decode.js', 'js/files.js', 'js/guide.js', 'js/overlays.js',
-  'js/geometria.js', 'js/ritaglio.js', 'js/versione.js', 'js/aggiornamenti.js', 'js/resa.js', 'js/varianti.js', 'js/esporta.js', 'js/aula.js', 'js/proiezione.js', 'proiezione.html', 'js/exif.js', 'js/miniature.js', 'js/catalogo.js', 'js/griglia.js',
+  'js/geometria.js', 'js/ritaglio.js', 'js/versione.js', 'js/aggiornamenti.js', 'js/resa.js', 'js/varianti.js', 'js/esporta.js', 'js/aula.js', 'js/proiezione.js', 'proiezione.html', 'js/dng.js', 'js/xmp.js', 'vendor/libheif-bundle.js', 'js/exif.js', 'js/miniature.js', 'js/catalogo.js', 'js/griglia.js',
   'vendor/UTIF.js', 'vendor/pako_inflate.min.js',
   'icons/velum.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png',
 ];
