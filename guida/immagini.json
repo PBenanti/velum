@@ -338,5 +338,20 @@
   ],
   "provvisoria": true,
   "verticale": true
+ },
+ "klein-gun-1": {
+  "autore": "William Klein",
+  "titolo": "Gun 1, New York",
+  "anno": "1954",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (384 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/klein-gun-1.jpg",
+  "guide": [
+   "diagonali",
+   "centro",
+   "terzi"
+  ],
+  "provvisoria": true,
+  "verticale": true
  }
 }
