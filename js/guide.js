@@ -283,6 +283,13 @@ export class Guide {
       return v;
     } catch (e) { this.avviso(e.message || 'Importazione non riuscita.', 5000); return null; }
   }
+  // Stato della costruzione della guida scelta, per chi lo mostra altrove (la barra della lezione).
+  statoPassi() {
+    const g = this.guidaCorrente, r = this.riquadro(); if (!g || !r) return null;
+    const ps = genera(g, r).passi; if (!ps || ps.totale < 2) return null;
+    const tutta = !Number.isInteger(g.passi) || g.passi >= ps.totale;
+    return { nome: tipo(g.tipo).nome, totale: ps.totale, mostrati: ps.mostrati, tutta, passo: ps.nomi[ps.mostrati - 1] || '' };
+  }
   // Costruzione passo per passo della guida scelta: +1 avanti, −1 indietro, 0 tutta, 'inizio' dal primo passo.
   passo(d) {
     const g = this.guidaCorrente, r = this.riquadro(); if (!g || !r) return;
@@ -297,26 +304,47 @@ export class Guide {
     this.avviso(g.passi === null ? `${tipo(g.tipo).nome}: guida intera` : g.passi === 0 ? `${tipo(g.tipo).nome}: pronta a cominciare` : `${dopo.mostrati} di ${dopo.totale}: ${dopo.nomi[dopo.mostrati - 1] || ''}`, 2200);
   }
 
+  // Piccolo disegno della guida per la sua tessera.
+  _glifo(id) {
+    const fissi = { linee: 'M40 150L260 60M70 40L210 175', immagine: 'M150 30A70 70 0 1 0 150.1 30M40 170L260 30' };
+    let d = fissi[id];
+    if (!d) { try { d = tracciato(genera({ ...guidaPredefinita(id), raggi: 8 }, { x: 0, y: 0, w: 300, h: 200 }).prim); } catch { d = ''; } }
+    return `<svg width="34" height="22" viewBox="-6 -6 312 212" aria-hidden="true"><rect x="0" y="0" width="300" height="200" fill="none" stroke="currentColor" stroke-width="9" opacity=".4"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round"/></svg>`;
+  }
   _costruisci() {
     const p = this.pannello;
+    const attivo = document.activeElement;
+    const eraAperta = new Set([...p.querySelectorAll('details.famiglia[open]')].map(d => d.dataset.famiglia)), prima = p.querySelector('details.famiglia');
     let h = `<h2>Guide</h2>
       <div class="opzioni-guide">
         <label><input type="checkbox" data-globale="visibili" ${this.visibili ? 'checked' : ''}>Visibili (H)</label>
         <label title="Bordo scuro attorno alle linee, utile in proiezione"><input type="checkbox" data-globale="alone" ${this.alone ? 'checked' : ''}>Alone</label>
         <label title="I punti trascinati si agganciano a nodi e linee delle altre guide; Alt lo sospende"><input type="checkbox" data-globale="aggancio" ${this.aggancio ? 'checked' : ''}>Aggancio</label>
       </div>
-      <p class="nota-guide" hidden></p><div class="elenco-guide">`;
-    let famiglia = '';
-    for (const t of TIPI) {
-      if (t.famiglia !== famiglia) { famiglia = t.famiglia; h += `<div class="famiglia">${esc(famiglia)}</div>`; }
-      const i = this.indiceDi(t.id), attiva = i >= 0, sel = attiva && i === this.corrente;
-      h += `<div class="riga-guida${sel ? ' sel' : ''}">
-        <label><input type="checkbox" data-alterna="${t.id}" ${attiva ? 'checked' : ''}><span class="pallino" style="background:${attiva ? coloreValido(this.elenco[i].colore) : 'transparent'}"></span>${esc(t.nome)}</label>
-        ${attiva && !sel ? `<button type="button" class="piccolo" data-seleziona="${t.id}" aria-label="Regola ${esc(t.nome)}">Regola</button>` : ''}</div>`;
-      if (sel) h += this._comandi(this.elenco[i]);      // i comandi stanno subito sotto la guida scelta
-    }
-    h += '</div><p class="tenue">O cambia la guida selezionata, Maiusc+O la orienta.</p>';
+      <p class="nota-guide" hidden></p>`;
+    // Guide attive: una riga ciascuna; quella scelta mostra subito sotto i suoi comandi.
+    if (this.elenco.length) {
+      h += '<div class="attive">';
+      this.elenco.forEach((g, i) => {
+        const t = tipo(g.tipo), sel = i === this.corrente;
+        h += `<div class="riga-guida${sel ? ' sel' : ''}"><span class="pallino" style="background:${coloreValido(g.colore)}"></span><span class="nome-guida">${esc(t.nome)}</span>
+          ${sel ? '' : `<button type="button" class="piccolo nudo" data-seleziona="${t.id}" aria-label="Regola ${esc(t.nome)}">Regola</button>`}
+          <button type="button" class="icona piccolo nudo" data-togli="${t.id}" aria-label="Togli ${esc(t.nome)}" title="Togli la guida">✕</button></div>`;
+        if (sel) h += this._comandi(g);
+      });
+      h += '</div>';
+    } else h += '<p class="tenue" style="margin-bottom:10px">Nessuna guida attiva. Scegline una qui sotto: se ne possono sovrapporre più d\'una.</p>';
+    // Tutte le guide, per famiglie richiudibili.
+    const famiglie = [...new Set(TIPI.map(t => t.famiglia))];
+    famiglie.forEach((f, k) => {
+      const tipi = TIPI.filter(t => t.famiglia === f), aperta = prima ? eraAperta.has(f) : (k === 0 || tipi.some(t => this.indiceDi(t.id) >= 0));
+      h += `<details class="famiglia" data-famiglia="${esc(f)}"${aperta ? ' open' : ''}><summary>${esc(f)} <span>${tipi.length}</span></summary><div class="tessere">`;
+      for (const t of tipi) h += `<button type="button" class="tessera-guida" data-tessera="${t.id}" aria-pressed="${this.indiceDi(t.id) >= 0}" title="${esc(t.nome)}">${this._glifo(t.id)}<span>${esc(t.breve || t.nome)}</span></button>`;
+      h += '</div></details>';
+    });
+    h += '<p class="tenue">O cambia la guida scelta, Maiusc+O la orienta.</p>';
     p.innerHTML = h;
+    if (attivo && attivo.dataset && attivo.dataset.tessera) { const b = p.querySelector(`[data-tessera="${attivo.dataset.tessera}"]`); if (b) b.focus(); }
     if (!this._ascolta) { this._ascolta = true; this._eventi(); }
   }
   _scelta(campo, etichetta, opzioni, valore) {
@@ -329,6 +357,8 @@ export class Guide {
       const b = e.target.closest('button'); if (!b) return;
       const g = this.guidaCorrente;
       if (b.dataset.passo !== undefined) { const d = b.dataset.passo; this.passo(d === 'inizio' ? d : +d); return; }
+      if (b.dataset.tessera) { this.alterna(b.dataset.tessera); return; }
+      if (b.dataset.togli) { if (this.indiceDi(b.dataset.togli) >= 0) this.alterna(b.dataset.togli); return; }
       if (b.dataset.seleziona) this.seleziona(b.dataset.seleziona);
       else if (b.dataset.colore && g) { g.colore = b.dataset.colore; this._cambiato(); }
       else if (b.dataset.inverti && g) { g[b.dataset.inverti] = !g[b.dataset.inverti]; this._cambiato(); }

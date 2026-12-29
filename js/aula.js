@@ -1,12 +1,15 @@
 // Aula: proiezione su una seconda finestra, puntatore, annotazioni a mano e note del docente.
 // La finestra di proiezione riceve l'immagine una volta e poi solo la ricetta, quindi segue i comandi in tempo reale.
+import { disegnaVariante, dimensioniVariante } from './resa.js';
+
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CHIAVE = 'velum.aula.v1';
 const LATO_PROIEZIONE = 4096;     // lato lungo dell'immagine inviata al proiettore
 const COLORI_PENNA = ['#ff3c28', '#ffcc00', '#33d6ff', '#ffffff'];
 
 export class Aula {
-  constructor({ visore, editor, guide, varianti, pannello, svg, scena, nomeFoto, indice, datiScatto, analisi, avviso, alCambio }) {
+  constructor({ visore, editor, guide, varianti, pannello, svg, scena, nomeFoto, indice, datiScatto, analisi, avviso, alCambio, anteprima, alStato }) {
+    this.anteprima = anteprima || null; this.alStato = alStato || (() => {}); this.bloccataSu = '';
     this.analisi = analisi || (() => 'normale');
     Object.assign(this, { visore, editor, guide, varianti, pannello, svg, scena });
     this.nomeFoto = nomeFoto || (() => ''); this.indice = indice || (() => ''); this.datiScatto = datiScatto || (() => ''); this.avviso = avviso || (() => {}); this.alCambio = alCambio || (() => {});
@@ -97,10 +100,11 @@ export class Aula {
       didascalia: [o.nome ? (o.anonimo ? `Foto ${this.indice()}`.trim() : this.nomeFoto()) : '', o.dati ? this.datiScatto() : ''].filter(Boolean).join('  ·  '),
     };
     try { this.canale.postMessage({ tipo: 'stato', stato: JSON.parse(JSON.stringify(stato)) }); } catch { /* si riproverà al prossimo cambiamento */ }
+    this._ultimo = stato; this._disegnaAnteprima();
   }
 
   blocca(stato = !this.bloccata) {
-    this.bloccata = stato; this._costruisci();
+    this.bloccata = stato; this.bloccataSu = stato ? this.nomeFoto() : ''; this._costruisci();
     if (!stato) this._inviaTutto(false);
     this.avviso(stato ? 'Proiezione bloccata: gli studenti vedono l\'ultima immagine inviata.' : 'Proiezione in diretta.', 2500);
   }
@@ -209,8 +213,27 @@ export class Aula {
     }
   }
 
+  // Piccola copia di ciò che vedono gli studenti: a proiezione bloccata resta ferma sull'ultima immagine inviata.
+  _disegnaAnteprima() {
+    const c = this.anteprima; if (!c) return;
+    c.hidden = !this.connessa; if (!this.connessa) return;
+    c.classList.toggle('ferma', this.bloccata || this.nero);
+    const ctx = c.getContext('2d'), W = c.width, H = c.height;
+    if (this.nero) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); this._anteprimaDi = null; return; }
+    if (this.bloccata && this._anteprimaDi) return;
+    const img = this.visore.img, s = this._ultimo; if (!img || !s) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = { nero: '#000', grigio: '#555', chiaro: '#ddd' }[s.sfondo] || '#000'; ctx.fillRect(0, 0, W, H);
+    try {
+      const d = dimensioniVariante(s.variante, img.w, img.h), k = Math.min((W - 8) / d.w, (H - 8) / d.h), larg = d.w * k, alt = d.h * k;
+      disegnaVariante(ctx, img.sorgenteAnteprima || img.intera, s.variante, img.w, img.h, larg, alt, { dx: (W - larg) / 2, dy: (H - alt) / 2, guide: s.guideVisibili ? s.guide : null, alone: s.alone, fattore: 0.6 });
+      this._anteprimaDi = s.fotoId;
+    } catch { /* l'anteprima è un aiuto: se non si disegna, la proiezione non ne risente */ }
+  }
+
   // ---------- Pannello ----------
   _costruisci() {
+    this.alStato();
+    this._disegnaAnteprima();
     // Mentre si scrive nelle note il pannello non va ricostruito.
     if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.o === 'note' && this.pannello.contains(document.activeElement)) return;
     const ok = this.pronta, dis = ok ? '' : ' disabled', o = this.opz, v = this._variante(), n = this.annotazioni.length;

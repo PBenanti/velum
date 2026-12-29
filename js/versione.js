@@ -1,9 +1,16 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.12.0';
+export const VERSIONE = '0.13.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.13.0', data: '2026-12-29', voci: [
+    'Nuovo aspetto «Grafite neutra»: grigi senza dominante attorno alla foto, accento blu, tema chiaro a scelta dal menu, sfondo della scena a scelta dalla barra di stato.',
+    'Due ambienti al posto delle quattro schede: Catalogo (griglia, filtri, foto scelta, lezioni) e Studio (una foto alla volta, con sezioni richiudibili).',
+    'Proiezione sempre in alto a destra: In diretta, Bloccata, Nero. A proiezione bloccata una cornice ambra circonda la foto, e nel pannello si vede ciò che vedono gli studenti.',
+    'Guide: in testa quelle attive con i loro comandi, sotto le tessere con il disegno di ciascuna, raggruppate per famiglie.',
+    'Lezione nello Studio: sequenza nel pannello e comandi precedente, passo, successiva sotto la foto. Barra di stato in basso con zoom, salvataggio e versione.',
+  ] },
   { v: '0.12.0', data: '2026-12-29', voci: [
     'Manuale d\'uso dentro l\'app: tasto F1, oppure dalla finestra delle informazioni.',
     'Scorciatoie configurabili: nella finestra delle informazioni un clic su un tasto permette di cambiarlo. Con le tastiere italiane ora funzionano anche i tasti che richiedono AltGr.',

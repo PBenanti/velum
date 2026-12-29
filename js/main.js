@@ -8,6 +8,7 @@ import { Aggiornamenti } from './aggiornamenti.js';
 import { Aula } from './aula.js';
 import { VISTE, vistaValida, FILTRI_SVG } from './aspetto.js';
 import * as importate from './importate.js';
+import { TIPI as TIPI_GUIDA } from './overlays.js';
 import { AZIONI, FISSI, mappa as mappaTasti, assegna as assegnaTasto, pulisci as pulisciTasti, tastoDi, etichetta as etichettaTasto } from './tasti.js';
 import { esportaLezione } from './lezione-pdf.js';
 import { salvaUno } from './esporta.js';
@@ -31,6 +32,8 @@ let ricordata = null;
 let haRicetta = false;  // la foto corrente ha già una ricetta salvata
 let timerSalva = 0, daSalvare = null;
 let analisi = 'normale'; // vista di analisi: un modo di guardare la foto, non una modifica
+let statoProiezione = '', chiaveLezione = '';   // ciò che è già disegnato in barra e nel pannello della lezione
+let ultimoSalvataggio = '';   // 'dati' | 'file' | 'browser': dove è finita l'ultima modifica salvata
 let fotoValida = false; // falso quando la foto scelta non si è aperta: sullo schermo non c'è nulla da modificare
 
 let visore, guide = null, editor = null, varianti = null, aula = null, catalogo = null, griglia = null, miniature = null;
@@ -56,16 +59,16 @@ if (editor) varianti = new Varianti({
 if (editor) aula = new Aula({
   visore, editor, guide, varianti, pannello: $('pannello-aula'), svg: $('annotazioni'), scena,
   nomeFoto: () => (elenco[indice] ? elenco[indice].nome : ''), indice: () => (indice >= 0 ? indice + 1 : ''),
-  datiScatto: () => (catalogo && elenco[indice] ? catalogo.rigaScatto(elenco[indice]) : ''), analisi: () => analisi,
+  datiScatto: () => (catalogo && elenco[indice] ? catalogo.rigaScatto(elenco[indice]) : ''), analisi: () => analisi, anteprima: $('anteprima-studenti'), alStato: () => sincronizzaProiezione(),
   avviso: (t, ms = 2500) => mostraMessaggio(t, ms), alCambio: () => programmaSalvataggio(),
 });
 
 // ---------- Catalogo ----------
 miniature = new Miniature({ alInfo: (voce, info) => { if (catalogo) catalogo.ricorda(voce, info); } });
 catalogo = new Catalogo({
-  pannello: $('pannello-catalogo'), archivio, avviso: (t, ms = 2500) => mostraMessaggio(t, ms),
+  pannello: $('pannello-catalogo'), pannelloSx: $('catalogo-sx'), archivio, avviso: (t, ms = 2500) => mostraMessaggio(t, ms),
   corrente: () => (griglia && griglia.aperta ? griglia.voceSel() : elenco[indice]) || null, voci: () => tutte,
-  alFiltro: daLezione => applicaFiltri(daLezione), alMeta: () => { if (filtriAttivi(catalogo.filtri) && !catalogo.inLezione) applicaFiltri(); else griglia.aggiorna(); },
+  alFiltro: daLezione => { applicaFiltri(daLezione); if (daLezione && catalogo.inLezione) apriSezione('aula'); }, alMeta: () => { if (filtriAttivi(catalogo.filtri) && !catalogo.inLezione) applicaFiltri(); else griglia.aggiorna(); },
   riscansiona: () => riscansiona(), ricarica: () => ricaricaDati(), esportaPdf: (lezione, opzioni) => lezioneInPdf(lezione, opzioni), vaiA: percorso => { const i = elenco.findIndex(v => v.percorso === percorso); if (i >= 0) { griglia.chiudiGriglia(); mostra(i); } else mostraMessaggio('Questa foto non è tra quelle mostrate ora: azzera i filtri o rileggi la cartella.', 4000); },
 });
 catalogo.varianteAttiva = () => (varianti ? varianti.attiva : 0);
@@ -86,7 +89,7 @@ async function salvaOra() {
   const s = daSalvare; daSalvare = null;
   if (!s) return;
   const dove = await archivio.salvaRicetta(s.cartella, s.nome, s.ricetta, s.dove);
-  haRicetta = true;
+  haRicetta = true; ultimoSalvataggio = dove; aggiornaSalvataggio();
   if (catalogo && s.voce) { const prima = catalogo.meta(s.voce).ricetta; catalogo.imposta(s.voce, 'ricetta', true, true); if (!prima && griglia) griglia.aggiorna(); }
   if (editor && elenco[indice] && elenco[indice].nome === s.nome)
     editor.stato(dove === 'dati' ? `Modifiche salvate nella cartella dei dati «${archivio.statoDati().nome}».` : dove === 'file' ? (archivio.statoDati().modo === 'irraggiungibile' ? 'Cartella dei dati non raggiungibile: modifiche salvate accanto alla foto.' : 'Modifiche salvate accanto alla foto.') : 'Modifiche salvate nel browser: apri la cartella con «Apri cartella» per salvarle accanto alle foto.');
@@ -144,6 +147,15 @@ function aggiornaStato() {
   if (aula) { aula.disegna(); aula.invia(); }
   const c = visore.img;
   $('zoom').textContent = c ? Math.round(visore.zoom * 100) + '%' : '–';
+  if (guide) {
+    const nomi = guide.elenco.map(g => (TIPI_GUIDA.find(t => t.id === g.tipo) || {}).nome).filter(Boolean);
+    $('stato-guide').hidden = !nomi.length || !guide.visibili; $('stato-guide').textContent = 'Guide: ' + nomi.join(', ');
+    $('info-guide').textContent = nomi.length ? (nomi.length === 1 ? nomi[0] : nomi.length + ' attive') : '';
+  }
+  $('info-analisi').textContent = (VISTE.find(x => x.id === analisi) || {}).nome.toLowerCase();
+  if (varianti) $('info-varianti').textContent = varianti.lista.length > 1 ? String(varianti.lista.length) : '';
+  if (editor) { $('btn-annulla').disabled = !(editor.pronta && editor.passo > 0); $('btn-ripeti').disabled = !(editor.pronta && editor.passo < editor.storia.length - 1); }
+  aggiornaLezione();
   const d = $('diagnostica');
   if (!d.hidden) {
     const i = visore.diagnostica();
@@ -154,13 +166,21 @@ function aggiornaStato() {
 }
 
 function aggiornaBarra() {
-  const c = indice >= 0 && elenco[indice];
-  $('nome-file').textContent = c ? c.nome : 'Nessuna foto';
-  $('contatore').textContent = c ? `${indice + 1} di ${elenco.length}${elenco.length < tutte.length ? ` (su ${tutte.length})` : ''}` : '';
+  const c = indice >= 0 && elenco[indice], inCatalogo = griglia && griglia.aperta;
+  if (inCatalogo) {
+    $('nome-file').textContent = catalogo.inLezione && catalogo.lezioni[catalogo.lezione] ? catalogo.lezioni[catalogo.lezione].nome : (cartella ? cartella.name : 'Foto aperte');
+    $('contatore').textContent = `${elenco.length}${elenco.length < tutte.length ? ` di ${tutte.length}` : ''} foto`;
+  } else {
+    $('nome-file').textContent = c ? c.nome : 'Nessuna foto';
+    $('contatore').textContent = c ? `${indice + 1} di ${elenco.length}${elenco.length < tutte.length ? ` (su ${tutte.length})` : ''}` : '';
+  }
+  $('btn-prec').hidden = $('btn-succ').hidden = !!inCatalogo;
   $('btn-prec').disabled = !(indice > 0);
   $('btn-succ').disabled = !(indice >= 0 && indice < elenco.length - 1);
   $('btn-adatta').disabled = $('btn-cento').disabled = !c;
   $('btn-griglia').disabled = $('btn-striscia').disabled = !tutte.length;
+  $('striscia').classList.toggle('vuota', !tutte.length);
+  $('stato-catalogo').hidden = !inCatalogo;
   document.title = c ? `${c.nome} · Velum` : 'Velum';
 }
 
@@ -342,11 +362,12 @@ $('btn-prec').addEventListener('click', () => mostra(indice - 1));
 $('btn-succ').addEventListener('click', () => mostra(indice + 1));
 $('btn-adatta').addEventListener('click', () => visore.adatta());
 $('btn-cento').addEventListener('click', () => visore.zoomA(1));
-function alternaGriglia() { griglia.alternaGriglia(); $('btn-griglia').setAttribute('aria-pressed', String(griglia.aperta)); catalogo.costruisci(); }
+function alternaGriglia() { griglia.alternaGriglia(); }
 function alternaStriscia() { griglia.alternaStriscia(); $('btn-striscia').setAttribute('aria-pressed', String(griglia.strisciaVisibile)); try { localStorage.setItem('velum.striscia', griglia.strisciaVisibile ? '1' : '0'); } catch { /* facoltativo */ } }
-$('btn-griglia').addEventListener('click', alternaGriglia);
+$('btn-griglia').addEventListener('click', () => { if (!griglia.aperta) alternaGriglia(); });
+$('btn-studio').addEventListener('click', () => { if (griglia.aperta) alternaGriglia(); });
 $('btn-striscia').addEventListener('click', alternaStriscia);
-try { if (localStorage.getItem('velum.striscia') === '1') alternaStriscia(); } catch { /* facoltativo */ }
+try { if (localStorage.getItem('velum.striscia') !== '0') alternaStriscia(); } catch { /* facoltativo */ }
 function pannelloGuide() {
   const p = $('pannello'); p.hidden = !p.hidden;
   $('btn-guide').setAttribute('aria-pressed', String(!p.hidden));
@@ -354,17 +375,164 @@ function pannelloGuide() {
 }
 $('btn-guide').addEventListener('click', pannelloGuide);
 
-// Schede del pannello: Modifica (con le varianti), Guide, Esporta.
-function scheda(nome) {
-  for (const s of document.querySelectorAll('#pannello section[data-in]')) s.hidden = s.dataset.in !== nome;
-  for (const b of document.querySelectorAll('#pannello .schede button')) b.setAttribute('aria-selected', String(b.dataset.scheda === nome));
-  $('pannello').scrollTop = 0;
-  try { localStorage.setItem('velum.scheda', nome); } catch { /* facoltativo */ }
+// ---------- Ambienti: Catalogo (la griglia) e Studio (una foto alla volta) ----------
+// L'ambiente segue la griglia: aperta vuol dire Catalogo. Così ogni modo di aprirla o chiuderla resta coerente.
+function sincronizzaAmbiente() {
+  const inCatalogo = griglia.aperta;
+  document.body.dataset.ambiente = inCatalogo ? 'catalogo' : 'studio';
+  $('btn-griglia').setAttribute('aria-pressed', String(inCatalogo)); $('btn-studio').setAttribute('aria-pressed', String(!inCatalogo));
+  $('colonna-catalogo').hidden = !inCatalogo; $('pannello-catalogo').hidden = !inCatalogo;
+  aggiornaBarra(); catalogo.costruisci(); aggiornaLezione(); sincronizzaProiezione();
+  if (visore) visore.ridisegna();
 }
-document.querySelector('#pannello .schede').addEventListener('click', e => { const b = e.target.closest('button[data-scheda]'); if (b) scheda(b.dataset.scheda); });
-try { const s = localStorage.getItem('velum.scheda'); if (['catalogo', 'modifica', 'guide', 'aula'].includes(s)) scheda(s); } catch { /* facoltativo */ }
+new MutationObserver(sincronizzaAmbiente).observe($('griglia'), { attributes: true, attributeFilter: ['hidden'] });
+
+// Sezioni richiudibili dello Studio: si ricorda quali sono aperte.
+const SEZIONI = [...document.querySelectorAll('#sezioni-studio details[data-sez]')];
+try { const salvate = JSON.parse(localStorage.getItem('velum.sezioni') || 'null'); if (salvate) for (const d of SEZIONI) d.open = !!salvate[d.dataset.sez]; } catch { /* facoltativo */ }
+for (const d of SEZIONI) d.addEventListener('toggle', () => { try { localStorage.setItem('velum.sezioni', JSON.stringify(Object.fromEntries(SEZIONI.map(x => [x.dataset.sez, x.open])))); } catch { /* facoltativo */ } aggiornaStato(); });
+function apriSezione(nome) {
+  if (griglia.aperta) alternaGriglia();
+  if ($('pannello').hidden) pannelloGuide();
+  const d = SEZIONI.find(x => x.dataset.sez === nome); if (!d) return;
+  if (!d.open) d.open = true;
+  d.scrollIntoView({ block: 'nearest' });
+}
+// Nome rimasto dal vecchio pannello a schede: porta all'ambiente o alla sezione corrispondente.
+function scheda(nome) {
+  if (nome === 'catalogo') { if (!griglia.aperta && tutte.length) alternaGriglia(); return; }
+  apriSezione({ modifica: 'modifica', guide: 'guide', aula: 'aula', esporta: 'esporta', analisi: 'analisi', varianti: 'varianti' }[nome] || nome);
+}
 try { if (localStorage.getItem('velum.pannello') === '0') pannelloGuide(); } catch { /* facoltativo */ }
-$('btn-info').addEventListener('click', () => $('finestra-info').showModal());
+
+// ---------- Menu, tema, sfondo della scena ----------
+function chiudiMenu() { $('menu').hidden = true; $('btn-menu').setAttribute('aria-expanded', 'false'); }
+$('btn-menu').addEventListener('click', e => { e.stopPropagation(); const m = $('menu'); m.hidden = !m.hidden; $('btn-menu').setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) m.querySelector('button').focus(); });
+document.addEventListener('click', e => { if (!$('menu').hidden && !e.target.closest('#menu')) chiudiMenu(); });
+$('menu').addEventListener('keydown', e => { if (e.key === 'Escape') { chiudiMenu(); $('btn-menu').focus(); e.stopPropagation(); } });
+function impostaTema(tema) {
+  const chiaro = tema === 'chiaro';
+  if (chiaro) document.documentElement.dataset.tema = 'chiaro'; else delete document.documentElement.dataset.tema;
+  $('menu').querySelector('[data-m=tema]').firstChild.textContent = chiaro ? 'Tema scuro' : 'Tema chiaro';
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = chiaro ? '#ffffff' : '#1b1b1b';
+  try { localStorage.setItem('velum.tema', chiaro ? 'chiaro' : 'scuro'); } catch { /* facoltativo */ }
+}
+const SCENE = { nero: '#000000', scuro: '#202020', medio: '#777777', bianco: '#ffffff' };
+function impostaScena(nome) {
+  const hex = SCENE[nome] || SCENE.scuro, id = SCENE[nome] ? nome : 'scuro';
+  $('scena').style.setProperty('--scena', hex);
+  if (visore) { visore.sfondo = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255); visore.ridisegna(); }
+  for (const b of document.querySelectorAll('#scelta-scena [data-scena]')) b.setAttribute('aria-pressed', String(b.dataset.scena === id));
+  try { localStorage.setItem('velum.scena', id); } catch { /* facoltativo */ }
+}
+$('scelta-scena').addEventListener('click', e => { const b = e.target.closest('[data-scena]'); if (b) impostaScena(b.dataset.scena); });
+// Comandi che compaiono in più punti (menu, schermata di benvenuto).
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  const az = b.dataset.m; chiudiMenu();
+  if (az === 'cartella') apriCartella();
+  else if (az === 'file') $('input-file').click();
+  else if (az === 'riapri') $('btn-riapri').click();
+  else if (az === 'tema') impostaTema(document.documentElement.dataset.tema === 'chiaro' ? 'scuro' : 'chiaro');
+  else if (az === 'manuale') apriManuale();
+});
+try { impostaTema(localStorage.getItem('velum.tema') || 'scuro'); impostaScena(localStorage.getItem('velum.scena') || 'scuro'); } catch { impostaTema('scuro'); impostaScena('scuro'); }
+
+// ---------- Proiezione: comando sempre in alto, cornice ambra quando è bloccata, strumenti di lavagna ----------
+const ICONE = {
+  diretta: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg>',
+  bloccata: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" width="3" height="10" fill="currentColor"/><rect x="6" width="3" height="10" fill="currentColor"/></svg>',
+  nero: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" fill="currentColor"/></svg>',
+};
+function sincronizzaProiezione() {
+  if (!aula || !griglia) return;
+  const connessa = !!aula.connessa, stato = !connessa ? 'spenta' : aula.nero ? 'nero' : aula.bloccata ? 'bloccata' : 'diretta';
+  const chiave = stato + '|' + (aula.canale ? 1 : 0);
+  if (chiave !== statoProiezione) {
+    statoProiezione = chiave;
+    $('proiezione').innerHTML = !connessa
+      ? `<button type="button" data-p="apri" title="Apre la finestra da portare sul secondo schermo (P)"${aula.canale ? '' : ' disabled'}>Apri la proiezione</button>`
+      : `<div class="segmenti" role="group" aria-label="Proiezione sul secondo schermo">
+          <button type="button" class="diretta" data-p="diretta" aria-pressed="${stato === 'diretta'}" title="Gli studenti vedono ciò che fai">${ICONE.diretta}In diretta</button>
+          <button type="button" class="bloccata" data-p="bloccata" aria-pressed="${stato === 'bloccata'}" title="Gli studenti restano sull'ultima immagine (B)">${ICONE.bloccata}Bloccata</button>
+          <button type="button" class="nero" data-p="nero" aria-pressed="${stato === 'nero'}" title="Schermo nero (N)">${ICONE.nero}Nero</button>
+        </div><button type="button" class="icona nudo" data-p="chiudi" aria-label="Chiudi la proiezione" title="Chiudi la proiezione">✕</button>`;
+  }
+  const fermo = connessa && aula.bloccata && !aula.nero;
+  $('cornice-blocco').hidden = !fermo || griglia.aperta;
+  $('stato-blocco').hidden = !(connessa && (aula.bloccata || aula.nero));
+  $('stato-blocco').textContent = aula.nero ? 'Schermo nero: gli studenti non vedono nulla' : `Proiezione bloccata${aula.bloccataSu ? ' su ' + aula.bloccataSu : ''}`;
+  $('lavagna').hidden = !connessa || griglia.aperta || (editor && editor.attivo);
+  $('lavagna').querySelector('[data-l=puntatore]').setAttribute('aria-pressed', String(!!aula.opz.puntatore));
+  $('lavagna').querySelector('[data-l=penna]').setAttribute('aria-pressed', String(!!aula.penna));
+  $('info-aula').textContent = { spenta: '', diretta: 'in diretta', bloccata: 'bloccata', nero: 'schermo nero' }[stato];
+}
+$('proiezione').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b || !aula) return;
+  const az = b.dataset.p;
+  if (az === 'apri') aula.apri();
+  else if (az === 'chiudi') aula.chiudi();
+  else if (az === 'diretta') { if (aula.nero) aula.schermoNero(false); if (aula.bloccata) aula.blocca(false); }
+  else if (az === 'bloccata') { if (aula.nero) aula.schermoNero(false); if (!aula.bloccata) aula.blocca(true); }
+  else if (az === 'nero') aula.schermoNero(!aula.nero);
+});
+$('lavagna').addEventListener('click', e => {
+  const b = e.target.closest('[data-l]'); if (!b || !aula) return;
+  if (b.dataset.l === 'puntatore') aula._opzione('puntatore', !aula.opz.puntatore, true);
+  else if (b.dataset.l === 'penna') aula.alternaPenna();
+  else if (b.dataset.l === 'cancella') aula.cancellaTratti();
+});
+
+// ---------- Lezione nello Studio: sequenza nel pannello, comandi sotto la foto ----------
+function aggiornaLezione() {
+  if (!catalogo || !griglia) return;
+  const lez = catalogo.inLezione ? catalogo.lezioni[catalogo.lezione] : null, inStudio = !griglia.aperta;
+  $('barra-lezione').hidden = !(lez && inStudio && elenco.length);
+  if (lez && inStudio) {
+    const g = guide && guide.guidaCorrente, r = editor ? editor.riquadroGuide() : null;
+    let passo = '';
+    if (g && r) { const e = guide.statoPassi(); if (e) passo = e.tutta ? `${e.nome}: guida intera` : e.mostrati === 0 ? `${e.nome}: pronta a cominciare` : `Passo ${e.mostrati} di ${e.totale} · ${e.passo}`; }
+    $('passo-lezione').textContent = passo || 'Nessuna costruzione';
+    for (const b of $('barra-lezione').querySelectorAll('[data-z^=passo]')) b.disabled = !passo;
+    $('barra-lezione').querySelector('[data-z=prec]').disabled = !(indice > 0);
+    $('barra-lezione').querySelector('[data-z=succ]').disabled = !(indice < elenco.length - 1);
+  }
+  const scelta = catalogo.lezioni[catalogo.lezione] || null, voce = elenco[indice];
+  const chiave = lez ? lez.nome + '|' + elenco.map(v => v.percorso).join('|') + '|' + indice : 'nessuna|' + catalogo.lezioni.length + '|' + (scelta ? scelta.nome + scelta.voci.length + (voce && scelta.voci.some(x => x.percorso === voce.percorso)) : '');
+  if (chiave === chiaveLezione) return;
+  chiaveLezione = chiave;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  $('pannello-lezione').innerHTML = lez
+    ? `<h3 style="margin-top:0">${esc(lez.nome)}</h3><ol class="sequenza">${elenco.map((v, i) => `<li><button type="button" data-seq="${i}" aria-current="${i === indice}" title="${esc(v.percorso)}"><span class="n numeri">${i + 1}</span><img data-min="${i}" alt="" loading="lazy"><span class="nome">${esc(v.nome)}</span></button></li>`).join('')}</ol>
+       <div class="bottoni"><button type="button" data-seq="esci">Esci dalla lezione</button></div>`
+    : scelta
+      ? `<p class="tenue" style="margin:0 0 8px">Lezione scelta: <b>${esc(scelta.nome)}</b>, ${scelta.voci.length} foto. Le altre si scelgono nel Catalogo.</p>
+         <div class="bottoni colonna-bottoni" style="margin-bottom:10px"><button type="button" data-seq="aggiungi"${voce && !scelta.voci.some(x => x.percorso === voce.percorso) ? '' : ' disabled'} title="Aggiunge alla lezione la foto che stai guardando, con la variante e le guide di adesso">Aggiungi questa foto</button><button type="button" data-seq="avvia"${scelta.voci.length ? '' : ' disabled'}>Avvia la lezione</button></div>`
+      : `<p class="tenue" style="margin:0 0 10px">Le lezioni si preparano nel Catalogo: una sequenza ordinata di foto, ciascuna con la sua variante.</p>`;
+  if (lez) elenco.forEach((v, i) => miniature.chiedi(v).then(u => { const im = $('pannello-lezione').querySelector(`img[data-min="${i}"]`); if (im && u) im.src = u; }));
+}
+$('pannello-lezione').addEventListener('click', e => {
+  const b = e.target.closest('[data-seq]'); if (!b) return;
+  if (b.dataset.seq === 'aggiungi' || b.dataset.seq === 'avvia') { const c = document.querySelector(`.zona-catalogo button[data-a=${b.dataset.seq}]`); if (c) c.click(); aggiornaLezione(); }
+  else if (b.dataset.seq === 'esci') { catalogo.inLezione = false; catalogo.costruisci(); applicaFiltri(true); } else mostra(+b.dataset.seq);
+});
+$('barra-lezione').addEventListener('click', e => {
+  const b = e.target.closest('[data-z]'); if (!b) return;
+  ({ prec: () => mostra(indice - 1), succ: () => mostra(indice + 1), 'passo-indietro': () => guide.passo(-1), 'passo-avanti': () => guide.passo(1) })[b.dataset.z]();
+  scena.focus();
+});
+function aggiornaSalvataggio() {
+  const el = $('stato-salvataggio'), st = archivio.statoDati();
+  el.className = 'stato-salvataggio';
+  if (st.modo === 'irraggiungibile') { el.classList.add('problema'); el.textContent = `Cartella dei dati «${st.nome}» non raggiungibile`; return; }
+  if (!ultimoSalvataggio) { el.textContent = st.modo === 'cartella' ? `Dati in «${st.nome}»` : ''; return; }
+  el.classList.add(ultimoSalvataggio === 'browser' ? 'problema' : 'salvato');
+  el.textContent = ultimoSalvataggio === 'dati' ? `Salvato in «${st.nome}»` : ultimoSalvataggio === 'file' ? 'Salvato accanto alla foto' : 'Salvato solo nel browser';
+}
+$('btn-annulla').addEventListener('click', () => editor && editor.annulla());
+$('btn-ripeti').addEventListener('click', () => editor && editor.ripeti());
+
+$('btn-info').addEventListener('click', () => { chiudiMenu(); $('finestra-info').showModal(); });
 
 // ---------- Tasti ----------
 // Ogni azione ha un tasto, che si può cambiare dalla finestra delle informazioni; la scelta resta in questo browser.
@@ -418,7 +586,7 @@ document.addEventListener('keydown', e => {
   if (varianti && varianti.inConfronto && (e.key === 'Enter' || e.key === 'Escape')) { varianti.alternaConfronto(); e.preventDefault(); return; }
   if (editor && editor.attivo && (e.key === 'Enter' || e.key === 'Escape')) { editor.alterna(false); e.preventDefault(); return; }
   // Nella griglia frecce, Invio ed Esc muovono la selezione.
-  if (griglia.aperta && !e.target.closest('.pannello') && griglia.tasto(e)) { e.preventDefault(); $('btn-griglia').setAttribute('aria-pressed', String(griglia.aperta)); catalogo.costruisci(); return; }
+  if (griglia.aperta && !e.target.closest('.pannello') && griglia.tasto(e)) { e.preventDefault(); return; }
   if (griglia.aperta && !/^[0-9?]$/.test(e.key) && !IN_GRIGLIA.has(azione)) return;
   // Nel pannello frecce e barra spaziatrice servono ai comandi, non allo sfoglio.
   if (e.target.closest('.pannello') && /^(Arrow|Home|End| $)/.test(e.key)) return;
@@ -537,8 +705,10 @@ archivio.cartellaRicordata().then(async c => {
   } catch { /* si lascia il pulsante «Riapri» */ }
   const b = $('btn-riapri');
   b.textContent = `Riapri «${c.name}»`; b.hidden = false;
+  const b2 = document.querySelector('#benvenuto [data-m=riapri]'); if (b2) { b2.textContent = b.textContent; b2.hidden = false; }
 });
 aggiornaBarra();
+sincronizzaAmbiente();
 
 
 // Utile per le prove automatiche.

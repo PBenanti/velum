@@ -55,7 +55,8 @@ export function riconcilia(foto, percorsiPresenti, impronteNuove) {
 }
 
 export class Catalogo {
-  constructor({ pannello, archivio, avviso, alFiltro, alMeta, corrente, voci, riscansiona, vaiA, ricarica, esportaPdf }) {
+  constructor({ pannello, pannelloSx, archivio, avviso, alFiltro, alMeta, corrente, voci, riscansiona, vaiA, ricarica, esportaPdf }) {
+    this.pannelloSx = pannelloSx || null;       // colonna sinistra: filtri e archivio; a destra restano foto scelta e lezioni
     this.esportaPdf = esportaPdf || (() => {}); this.pdf = { guide: true, note: false, nomi: true, dati: true };
     this.ricarica = ricarica || (() => {});
     Object.assign(this, { pannello, archivio });
@@ -155,14 +156,14 @@ export class Catalogo {
   // ---------- Pannello ----------
   costruisci() {
     const attivo = document.activeElement;
-    if (attivo && this.pannello.contains(attivo) && /^(INPUT|TEXTAREA)$/.test(attivo.tagName) && attivo.type !== 'checkbox') return;   // non si interrompe chi scrive
+    if (attivo && this._zone().some(z => z.contains(attivo)) && /^(INPUT|TEXTAREA)$/.test(attivo.tagName) && attivo.type !== 'checkbox') return;   // non si interrompe chi scrive
     const voce = this.corrente(), m = this.meta(voce), dis = voce ? '' : ' disabled', inf = this.info(voce), e = inf.exif || {};
     const tutte = this.voci(), mostrate = this.elenco(tutte).length, f = this.filtri;
     const opz = (valori, corrente) => Object.entries(valori).map(([k, t]) => `<option value="${esc(k)}"${String(k) === String(corrente) ? ' selected' : ''}>${esc(t)}</option>`).join('');
     const parole = this.paroleUsate(), lez = this.lezioni[this.lezione];
     const dato = (nome, valore) => (valore ? `<tr><th>${nome}</th><td>${esc(valore)}</td></tr>` : '');
     const scatto = rigaScatto(e);
-    let h = `<h2>Foto</h2>
+    let h = `<h2>Foto scelta</h2>
       <div class="campo"><span>Voto</span><div class="stelle" role="group" aria-label="Voto">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="stella${n <= m.voto ? ' piena' : ''}" data-voto="${n}" aria-label="${n} ${n === 1 ? 'stella' : 'stelle'}" aria-pressed="${n === m.voto}"${dis}>★</button>`).join('')}</div></div>
       <div class="campo colonna"><span>Bandiera</span><div class="bottoni terna">${[[1, 'Scelta'], [0, 'Nessuna'], [-1, 'Scartata']].map(([v, t]) => `<button type="button" data-bandiera="${v}" aria-pressed="${m.bandiera === v}"${dis}>${t}</button>`).join('')}</div></div>
       <div class="campo"><span>Etichetta</span><div class="tavolozza">${Object.entries(COLORI).map(([k, c]) => `<button type="button" class="campione${m.colore === k ? ' sel' : ''}" data-etichetta="${k}" style="background:${c}" aria-label="Etichetta ${k}" aria-pressed="${m.colore === k}"${dis}></button>`).join('')}<button type="button" class="piccolo" data-etichetta=""${dis}${m.colore ? '' : ' hidden'}>Togli</button></div></div>
@@ -179,7 +180,7 @@ export class Catalogo {
       <label class="campo"><span>Nome</span><input type="text" data-f="testo" value="${esc(f.testo)}" placeholder="contiene…"></label>
       <label class="campo spunta"><input type="checkbox" data-f="modificate" ${f.modificate ? 'checked' : ''}><span>Solo foto modificate</span></label>
       <label class="campo"><span>Ordine</span><select data-c="ordine">${opz({ nome: 'Per nome', data: 'Per data di scatto', voto: 'Per voto' }, this.ordine)}</select></label>
-      <div class="bottoni terna"><button type="button" data-a="azzera"${filtriAttivi(f) ? '' : ' disabled'}>Azzera filtri</button><button type="button" data-a="riscansiona"${this.radice ? '' : ' disabled'} title="Rilegge la cartella: file aggiunti, tolti, spostati">Rileggi cartella</button></div>
+      <div class="bottoni terna"><button type="button" data-a="azzera"${filtriAttivi(f) ? '' : ' disabled'}>Azzera filtri</button><button type="button" data-a="riscansiona" aria-label="Rileggi cartella"${this.radice ? '' : ' disabled'} title="Rilegge la cartella: file aggiunti, tolti, spostati">Rileggi</button></div>
       <h2>Lezioni</h2>
       <div class="campo"><span>Lezione</span><select data-c="lezione"${this.lezioni.length ? '' : ' disabled'}>${this.lezioni.length ? this.lezioni.map((l, i) => `<option value="${i}"${i === this.lezione ? ' selected' : ''}>${esc(l.nome)} (${l.voci.length})</option>`).join('') : '<option>Nessuna lezione</option>'}</select></div>
       ${lez ? `<label class="campo"><span>Nome</span><input type="text" data-c="nome-lezione" maxlength="60" value="${esc(lez.nome)}"></label>` : ''}
@@ -190,8 +191,13 @@ export class Catalogo {
         <div class="spunte">${[['guide', 'Guide'], ['note', 'Note del docente'], ['nomi', 'Nomi dei file'], ['dati', 'Dati di scatto']].map(([k, t]) => `<label><input type="checkbox" data-pdf="${k}" ${this.pdf[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>
         <div class="bottoni"><button type="button" data-a="pdf-lezione"${lez.voci.length ? '' : ' disabled'} title="Una pagina per foto, con la variante scelta per la lezione">Esporta la lezione in PDF…</button></div></div>` : '<p class="tenue">Una lezione è una sequenza ordinata di foto, ciascuna con la sua variante e le sue guide.</p>'}
       <h2>Archivio</h2>${this._archivio()}`;
-    this.pannello.innerHTML = h;
+    if (!this.pannelloSx) { this.pannello.innerHTML = h; return; }
+    // Filtri e archivio vanno nella colonna sinistra; foto scelta e lezioni nel pannello destro.
+    const iF = h.indexOf('<h2>Filtri</h2>'), iL = h.indexOf('<h2>Lezioni</h2>'), iA = h.indexOf('<h2>Archivio</h2>');
+    this.pannello.innerHTML = h.slice(0, iF) + h.slice(iL, iA);
+    this.pannelloSx.innerHTML = h.slice(iF, iL) + h.slice(iA);
   }
+  _zone() { return [this.pannello, this.pannelloSx].filter(Boolean); }
 
   // Dove finiscono catalogo, ricette e annotazioni: accanto alle foto o in una cartella a parte.
   _archivio() {
@@ -234,8 +240,8 @@ export class Catalogo {
   _filtro(campo, valore) { this.filtri[campo] = valore; this.costruisci(); this.alFiltro(); }
   _lezioniCambiate(filtro) { this._salva(); this.costruisci(); if (filtro || this.inLezione) this.alFiltro(); }
 
-  _eventi() {
-    const p = this.pannello;
+  _eventi() { for (const z of this._zone()) this._eventiDi(z); }
+  _eventiDi(p) {
     p.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const voce = this.corrente(), d = b.dataset, lez = this.lezioni[this.lezione];
@@ -274,6 +280,6 @@ export class Catalogo {
       }
     });
     // Il filtro sul nome agisce mentre si scrive, senza ricostruire il pannello.
-    p.addEventListener('input', e => { if (e.target.dataset.f === 'testo') { this.filtri.testo = e.target.value; this.alFiltro(); const c = p.querySelector('.conteggio'); if (c) c.textContent = `${this.elenco(this.voci()).length} di ${this.voci().length} foto`; } });
+    p.addEventListener('input', e => { if (e.target.dataset.f === 'testo') { this.filtri.testo = e.target.value; this.alFiltro(); const c = this._zone().map(z => z.querySelector('.conteggio')).find(Boolean); if (c) c.textContent = `${this.elenco(this.voci()).length} di ${this.voci().length} foto`; } });
   }
 }

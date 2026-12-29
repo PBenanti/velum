@@ -6,7 +6,7 @@
 <title>Velum</title>
 <meta name="claude:search" content="Velum è un visore di fotografie per lo studio della composizione. Si apre una cartella o si trascinano dei file, si scorrono le foto con le frecce e si ingrandisce fino al 100%. Interfaccia scura con una barra in alto; tappa iniziale di un editor fotografico non distruttivo con guide di composizione.">
 <meta name="description" content="Velum: composizione fotografica con guide, editing non distruttivo e proiezione per l'aula.">
-<meta name="theme-color" content="#261C1E">
+<meta name="theme-color" content="#1B1B1B">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/velum.svg" type="image/svg+xml">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -15,32 +15,43 @@
 </head>
 <body>
 <header class="barra">
-  <div class="marchio"><img src="icons/velum.svg" alt="" width="28" height="28"><span>Velum</span><button id="btn-versione" class="versione" type="button">v</button></div>
-  <div class="gruppo">
-    <button id="btn-cartella" type="button" title="Apri una cartella (Ctrl+O)">Apri cartella</button>
-    <button id="btn-riapri" type="button" hidden>Riapri</button>
-    <button id="btn-file" type="button" title="Apri singoli file">Apri file</button>
-    <input id="input-file" type="file" multiple hidden accept="image/*,.tif,.tiff,.dng,.heic,.heif">
-  </div>
+  <div class="marchio"><img src="icons/velum.svg" alt="" width="26" height="26"><span>Velum</span></div>
+  <nav class="segmenti" aria-label="Ambiente di lavoro">
+    <button id="btn-griglia" type="button" title="Catalogo: griglia delle miniature (M)" aria-pressed="false" disabled>Catalogo</button>
+    <button id="btn-studio" type="button" title="Studio: una foto alla volta (M)" aria-pressed="true">Studio</button>
+  </nav>
   <div class="gruppo centro">
-    <button id="btn-prec" type="button" title="Foto precedente (freccia sinistra)" aria-label="Foto precedente" disabled>&#x2039;</button>
+    <button id="btn-prec" class="icona nudo" type="button" title="Foto precedente (freccia sinistra)" aria-label="Foto precedente" disabled>&#x2039;</button>
     <span id="nome-file" class="nome">Nessuna foto</span>
-    <span id="contatore" class="tenue"></span>
-    <button id="btn-succ" type="button" title="Foto successiva (freccia destra)" aria-label="Foto successiva" disabled>&#x203A;</button>
+    <span id="contatore" class="tenue numeri"></span>
+    <button id="btn-succ" class="icona nudo" type="button" title="Foto successiva (freccia destra)" aria-label="Foto successiva" disabled>&#x203A;</button>
   </div>
   <div class="gruppo">
-    <button id="btn-griglia" type="button" title="Griglia delle miniature (M)" aria-pressed="false" disabled>Griglia</button>
-    <button id="btn-striscia" type="button" title="Striscia delle foto in basso (T)" aria-pressed="false" disabled>Striscia</button>
-    <button id="btn-adatta" type="button" title="Adatta alla finestra (F)" disabled>Adatta</button>
-    <button id="btn-cento" type="button" title="Zoom al 100% (Z)" disabled>100%</button>
-    <span id="zoom" class="tenue zoom">–</span>
-    <button id="btn-guide" type="button" title="Apri e chiudi il pannello laterale (G)" aria-pressed="true">Pannello</button>
-    <button id="btn-info" type="button" title="Informazioni e scorciatoie (?)" aria-label="Informazioni e scorciatoie">?</button>
+    <div id="proiezione" class="proiezione"></div>
+    <button id="btn-annulla" class="icona nudo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla" disabled>&#x21B6;</button>
+    <button id="btn-ripeti" class="icona nudo" type="button" title="Ripeti (Ctrl+Maiusc+Z)" aria-label="Ripeti" disabled>&#x21B7;</button>
+    <button id="btn-menu" class="icona" type="button" title="Menu" aria-label="Menu: apri cartella, tema, manuale, informazioni" aria-haspopup="true" aria-expanded="false">&#x2261;</button>
+  </div>
+  <div id="menu" class="menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-m="cartella">Apri cartella… <kbd>Ctrl+O</kbd></button>
+    <button type="button" role="menuitem" data-m="file">Apri file…</button>
+    <button type="button" role="menuitem" data-m="tema">Tema chiaro</button>
+    <button type="button" role="menuitem" data-m="manuale">Manuale <kbd>F1</kbd></button>
+    <button id="btn-info" type="button" role="menuitem" title="Informazioni e scorciatoie (?)">Informazioni e scorciatoie <kbd>?</kbd></button>
   </div>
 </header>
 <div id="avviso-versione" class="avviso-versione" role="status" aria-live="polite" hidden></div>
 
 <div class="corpo">
+<aside id="colonna-catalogo" class="laterale zona-catalogo" aria-label="Cartella, filtri e archivio" hidden>
+  <div class="apri">
+    <button id="btn-cartella" class="primario" type="button" title="Apri una cartella (Ctrl+O)">Apri cartella</button>
+    <button id="btn-riapri" type="button" hidden>Riapri</button>
+    <button id="btn-file" type="button" title="Apri singoli file">Apri file</button>
+    <input id="input-file" type="file" multiple hidden accept="image/*,.tif,.tiff,.dng,.heic,.heif">
+  </div>
+  <div id="catalogo-sx"></div>
+</aside>
 <div class="colonna">
 <main id="scena" class="scena" tabindex="0" aria-label="Area dell'immagine">
   <canvas id="tela"></canvas>
@@ -49,38 +60,59 @@
   <svg id="annotazioni" class="guide annotazioni" aria-hidden="true"></svg>
   <svg id="ritaglio" class="guide ritaglio" aria-hidden="true"></svg>
   <svg id="maniglie" class="guide maniglie" aria-hidden="true"></svg>
+  <div id="cornice-blocco" class="cornice-blocco" hidden></div>
   <div id="confronto" class="confronto" hidden></div>
   <div id="griglia" class="griglia" aria-label="Griglia delle miniature" hidden></div>
   <div id="benvenuto" class="benvenuto">
     <img src="icons/velum.svg" alt="" width="96" height="96">
     <h1>Velum</h1>
     <p>Apri una cartella di fotografie, oppure trascina qui una cartella o dei file.</p>
+    <div class="bottoni"><button type="button" class="primario" data-m="cartella">Apri cartella</button><button type="button" data-m="riapri" hidden>Riapri</button><button type="button" data-m="file">Apri file</button></div>
     <p class="tenue">Le foto restano sul tuo disco: nulla viene caricato in rete.</p>
     <p id="avviso-browser" class="avviso" hidden>Questo browser non permette di aprire cartelle. Usa Chrome o Edge su PC per tutte le funzioni; qui puoi aprire singoli file.</p>
+  </div>
+  <div id="lavagna" class="lavagna" role="toolbar" aria-label="Strumenti di lavagna" hidden>
+    <button type="button" data-l="puntatore" aria-pressed="false" title="Il mouse compare in proiezione">Puntatore</button>
+    <button type="button" data-l="penna" aria-pressed="false" title="Disegna sull'immagine">Penna</button>
+    <button type="button" data-l="cancella" class="nudo" title="Toglie tutti i tratti di penna">Cancella i tratti</button>
   </div>
   <div id="attesa" class="attesa" hidden>Apro la foto…</div>
   <div id="messaggio" class="messaggio" role="status" aria-live="polite" hidden></div>
   <div id="non-apribile" class="non-apribile" hidden><div><strong></strong><p></p></div></div>
-  <div id="origine" class="origine" hidden></div>
-  <div id="segno-analisi" class="segno-analisi" hidden></div>
   <div id="diagnostica" class="diagnostica" hidden></div>
 </main>
-<div id="striscia" class="striscia" aria-label="Striscia delle foto" hidden></div>
+<div id="barra-lezione" class="barra-lezione" hidden>
+  <button type="button" data-z="prec" title="Foto precedente della lezione">&#x2039; Precedente</button>
+  <span class="passi"><button type="button" class="icona" data-z="passo-indietro" aria-label="Passo precedente della costruzione">&#x25C0;</button><span id="passo-lezione" class="numeri"></span><button type="button" class="icona" data-z="passo-avanti" aria-label="Passo successivo della costruzione">&#x25B6;</button></span>
+  <button type="button" class="primario" data-z="succ" title="Foto successiva della lezione">Successiva &#x203A;</button>
 </div>
-<aside id="pannello" class="pannello" aria-label="Modifica, guide ed esportazione">
-  <div class="schede" role="tablist" aria-label="Sezioni del pannello">
-    <button type="button" role="tab" data-scheda="catalogo" aria-selected="false">Catalogo</button>
-    <button type="button" role="tab" data-scheda="modifica" aria-selected="true">Modifica</button>
-    <button type="button" role="tab" data-scheda="guide" aria-selected="false">Guide</button>
-    <button type="button" role="tab" data-scheda="aula" aria-selected="false">Aula</button>
+<div id="striscia" class="striscia" aria-label="Striscia delle foto" hidden></div>
+<footer id="stato" class="stato">
+  <span id="stato-blocco" class="stato-blocco" hidden></span>
+  <span id="origine" class="origine" hidden></span>
+  <span id="segno-analisi" class="segno-analisi" hidden></span>
+  <span id="stato-guide" hidden></span>
+  <span id="stato-catalogo" hidden>Doppio clic o Invio: apre la foto nello Studio</span>
+  <span class="spazio"></span>
+  <button id="btn-striscia" class="nudo mini" type="button" title="Striscia delle foto in basso (T)" aria-pressed="false" disabled>Striscia</button>
+  <button id="btn-guide" class="nudo mini" type="button" title="Apri e chiudi il pannello laterale (G)" aria-pressed="true">Pannello</button>
+  <span class="gruppo-stato"><button id="btn-adatta" class="nudo mini" type="button" title="Adatta alla finestra (F)" disabled>Adatta</button><button id="btn-cento" class="nudo mini" type="button" title="Zoom al 100% (Z)" disabled>100%</button><span id="zoom" class="numeri zoom">–</span></span>
+  <span id="scelta-scena" class="gruppo-stato" role="group" aria-label="Sfondo attorno alla foto"><span>Scena</span><button type="button" class="campione-scena" data-scena="nero" style="background:#000" aria-label="Sfondo nero" aria-pressed="false"></button><button type="button" class="campione-scena" data-scena="scuro" style="background:#202020" aria-label="Sfondo grigio scuro" aria-pressed="true"></button><button type="button" class="campione-scena" data-scena="medio" style="background:#777" aria-label="Sfondo grigio medio" aria-pressed="false"></button><button type="button" class="campione-scena" data-scena="bianco" style="background:#fff" aria-label="Sfondo bianco" aria-pressed="false"></button></span>
+  <span id="stato-salvataggio" class="stato-salvataggio"></span>
+  <button id="btn-versione" class="versione" type="button">v</button>
+</footer>
+</div>
+<aside id="pannello" class="pannello" aria-label="Strumenti">
+  <section id="pannello-catalogo" class="zona-catalogo" aria-label="Foto scelta e lezioni" hidden></section>
+  <div id="sezioni-studio">
+    <details class="sezione" data-sez="aula"><summary>Lezione e proiezione <span class="info" id="info-aula"></span></summary>
+      <div><canvas id="anteprima-studenti" class="anteprima-studenti" width="320" height="180" hidden></canvas><div id="pannello-lezione"></div><section id="pannello-aula" aria-label="Lezione e proiezione"></section></div></details>
+    <details class="sezione" data-sez="guide" open><summary>Guide <span class="info" id="info-guide"></span></summary><div><section id="pannello-guide" aria-label="Guide di composizione"></section></div></details>
+    <details class="sezione" data-sez="analisi"><summary>Vista di analisi <span class="info" id="info-analisi"></span></summary><div><section id="pannello-analisi" aria-label="Vista di analisi"></section></div></details>
+    <details class="sezione" data-sez="modifica" open><summary>Ritaglio, geometria e colore</summary><div><section id="pannello-modifica" aria-label="Modifica"></section></div></details>
+    <details class="sezione" data-sez="varianti"><summary>Varianti <span class="info" id="info-varianti"></span></summary><div><section id="pannello-varianti" aria-label="Varianti"></section></div></details>
+    <details class="sezione" data-sez="esporta"><summary>Esporta</summary><div><section id="pannello-esporta" aria-label="Esporta"></section></div></details>
   </div>
-  <section id="pannello-catalogo" data-in="catalogo" aria-label="Catalogo" hidden></section>
-  <section id="pannello-modifica" data-in="modifica" aria-label="Modifica"></section>
-  <section id="pannello-varianti" data-in="modifica" aria-label="Varianti"></section>
-  <section id="pannello-esporta" data-in="modifica" aria-label="Esporta"></section>
-  <section id="pannello-analisi" data-in="guide" aria-label="Vista di analisi" hidden></section>
-  <section id="pannello-guide" data-in="guide" aria-label="Guide di composizione" hidden></section>
-  <section id="pannello-aula" data-in="aula" aria-label="Aula e proiezione" hidden></section>
 </aside>
 </div>
 

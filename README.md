@@ -6,7 +6,7 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 
 ## Stato
 
-**Tappa 7, rifinitura** (versione 0.12.0)
+**Nuovo aspetto «Grafite neutra»** (versione 0.13.0)
 
 - manuale d'uso (`manuale.html`, tasto F1), disponibile anche senza rete
 - scorciatoie configurabili dalla finestra delle informazioni; le scelte restano nel browser
@@ -44,7 +44,7 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 - installabile e utilizzabile senza rete
 - aula: finestra di proiezione con solo immagine e guide, da portare sul secondo schermo, aggiornata in tempo reale; in diretta o bloccata, schermo nero, vista singola, prima e dopo, varianti affiancate; puntatore, annotazioni con la penna, note del docente, nome della foto mostrato o nascosto
 - guide interattive: punto di fuga (uno o due punti), orizzonte con livella, linee libere; i punti si trascinano sull'immagine e si agganciano a nodi e linee delle altre guide (Alt sospende l'aggancio)
-- pannello a schede: Catalogo, Modifica (con l'esportazione), Guide, Aula
+- due ambienti: Catalogo (griglia, filtri, lezioni) e Studio (una foto, con sezioni richiudibili: Lezione e proiezione, Guide, Analisi, Modifica, Varianti, Esporta); tema scuro o chiaro; comando della proiezione sempre in alto a destra
 - quindici guide geometriche sommabili: terzi, griglia phi, quinti, griglia libera, centro e assi, diagonali, metodo diagonale, triangoli aurei, spirale aurea, rettangoli aurei, armatura armonica, simmetria dinamica, rettangoli radice, ribaltamento del quadrato, formati sovrapposti
 - per ogni guida: colore, opacità, spessore, ribaltamenti, rotazione, proporzione adattata o vera; alone di contrasto per la proiezione
 - editing non distruttivo: ritaglio libero o a formato, rotazione fine ±45°, raddrizzamento tracciando una linea, passi di 90°, specchio, annulla e ripeti, ritorno all'originale
@@ -61,7 +61,7 @@ L'originale non viene mai riscritto. Le modifiche di una foto sono una «ricetta
 
 ## Cartella dei dati
 
-Di norma catalogo e ricette stanno accanto alle foto. Dalla scheda Catalogo, sezione Archivio, si può scegliere una cartella a parte, per esempio dentro OneDrive o Google Drive sincronizzati sul computer: Velum scrive in quella cartella e la copia nel cloud la fa il programma di sincronizzazione. Per ogni cartella di foto si crea una sottocartella con lo stesso nome, con dentro `velum-catalogo.json` e le ricette, negli stessi percorsi delle foto. Due cartelle di foto con lo stesso nome condividerebbero la sottocartella: vanno tenute con nomi diversi. In lettura Velum guarda sia la cartella dei dati sia accanto alla foto e usa la versione più recente; in scrittura usa la cartella dei dati, e solo se non è raggiungibile ripiega accanto alle foto. Le miniature restano una copia locale del browser.
+Di norma catalogo e ricette stanno accanto alle foto. Dal Catalogo, colonna di sinistra, sezione Archivio, si può scegliere una cartella a parte, per esempio dentro OneDrive o Google Drive sincronizzati sul computer: Velum scrive in quella cartella e la copia nel cloud la fa il programma di sincronizzazione. Per ogni cartella di foto si crea una sottocartella con lo stesso nome, con dentro `velum-catalogo.json` e le ricette, negli stessi percorsi delle foto. Due cartelle di foto con lo stesso nome condividerebbero la sottocartella: vanno tenute con nomi diversi. In lettura Velum guarda sia la cartella dei dati sia accanto alla foto e usa la versione più recente; in scrittura usa la cartella dei dati, e solo se non è raggiungibile ripiega accanto alle foto. Le miniature restano una copia locale del browser.
 
 ## Catalogo
 
