@@ -1,9 +1,12 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.22.5';
+export const VERSIONE = '0.23.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.23.0', data: '2026-12-29', voci: [
+    'Guida alla composizione: la parte prima, «Guardare», è completa. Capitoli 1 (La cornice), 2 (Vedere prima di misurare) e 3 (Come guarda l’occhio), con otto tavole commentate.',
+  ] },
   { v: '0.22.5', data: '2026-12-29', voci: [
     'Guida alla composizione: la «Torre della radio di Berlino» di Moholy-Nagy ora è la veduta a piombo in positivo, al posto della stampa in negativo.',
   ] },
