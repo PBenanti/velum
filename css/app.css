@@ -174,3 +174,52 @@ button.icona { padding: 4px 0; width: 34px; flex: none; }
 .campo .bottoni button { padding: 4px 9px; }
 .bottoni.terna { flex-wrap: nowrap; }
 .bottoni.terna button { flex: 1 1 0; padding: 4px 2px; white-space: nowrap; min-width: 0; }
+
+/* Catalogo: griglia, striscia, voti */
+.colonna { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.colonna .scena { flex: 1 1 auto; min-height: 0; }
+.griglia { position: absolute; inset: 0; z-index: 2; overflow-y: auto; background: var(--fondo); }
+.griglia-interno { position: relative; }
+.cella { position: absolute; left: 0; top: 0; width: 188px; height: 178px; padding: 6px; border-radius: 8px; border: 2px solid transparent; background: #211a1b; cursor: pointer; }
+.cella:hover { background: #2b2123; }
+.cella.sel { border-color: var(--accento); background: #33272a; }
+.cella.scartata .miniatura img { opacity: .35; }
+.miniatura { position: relative; width: 100%; height: 124px; display: flex; align-items: center; justify-content: center; background: #171213; border-radius: 4px; overflow: hidden; }
+.miniatura img { max-width: 100%; max-height: 100%; display: block; }
+.nome-cella { margin-top: 5px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stelle-cella { font-size: 12px; line-height: 1.2; color: var(--accento); letter-spacing: 1px; }
+.stelle-cella span { color: #4d3f3c; }
+.banda { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; }
+.segno { position: absolute; top: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font: 700 11px/18px system-ui, sans-serif; text-align: center; color: #fff; background: rgba(0, 0, 0, .65); }
+.segno.scelta { left: 4px; background: #2f8f46; }
+.segno.scartata { left: 4px; background: #b3373b; }
+.segno.raw { right: 4px; font-size: 9px; letter-spacing: .04em; }
+.segno.mod { right: 4px; top: auto; bottom: 9px; color: var(--accento); background: rgba(0, 0, 0, .65); }
+.griglia .vuota { margin: 48px; text-align: center; color: var(--tenue); font-size: 16px; }
+.striscia { flex: 0 0 84px; overflow-x: auto; overflow-y: hidden; background: #171213; border-top: 1px solid var(--bordo); }
+.striscia-interno { position: relative; height: 72px; margin-top: 5px; }
+.fotogramma { position: absolute; left: 0; top: 0; width: 98px; height: 70px; min-height: 0; padding: 0; border: 2px solid transparent; border-radius: 5px; background: #211a1b; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.fotogramma img { max-width: 100%; max-height: 100%; display: block; }
+.fotogramma.sel { border-color: var(--accento); }
+.fotogramma.scartata img { opacity: .35; }
+.fotogramma .segno { top: 2px; transform: scale(.85); }
+.voto-fotogramma { position: absolute; right: 3px; bottom: 3px; padding: 0 4px; border-radius: 7px; font: 700 10px/14px system-ui, sans-serif; color: #1b1210; background: var(--accento); }
+.stelle { display: flex; gap: 2px; }
+button.stella { width: 30px; min-height: 30px; padding: 0; font-size: 18px; line-height: 1; color: #6b5a56; background: transparent; border-color: transparent; }
+button.stella.piena { color: var(--accento); }
+button.stella:hover:not(:disabled) { background: #33272a; }
+.dati-scatto { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+.dati-scatto th { text-align: left; font-weight: 400; color: var(--tenue); padding: 2px 10px 2px 0; white-space: nowrap; vertical-align: top; }
+.dati-scatto td { padding: 2px 0; overflow-wrap: anywhere; }
+.pannello section > h2:not(:first-child) { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--bordo); }
+.conteggio { margin: 0 0 4px; padding: 5px 8px; border-radius: 6px; background: #33272a; font-size: 13px; }
+.conteggio.attivo { background: #5a3d2a; color: #ffd9a8; }
+.voci-lezione { margin: 8px 0; padding: 0; list-style: none; counter-reset: voce; }
+.voci-lezione li { display: flex; align-items: center; gap: 6px; min-height: 30px; counter-increment: voce; }
+.voci-lezione li::before { content: counter(voce) "."; color: var(--tenue); flex: 0 0 22px; text-align: right; font-variant-numeric: tabular-nums; }
+.voci-lezione .bottoni { flex: none; flex-wrap: nowrap; gap: 3px; margin: 0; }
+button.collegamento { flex: 1; min-width: 0; min-height: 26px; padding: 2px 4px; text-align: left; background: transparent; border-color: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button.icona.piccolo { width: 26px; }
+.campo.colonna > input[type=text] { flex: none; width: 100%; }
+.pannello section > label.campo.colonna { flex-direction: column; align-items: stretch; gap: 4px; }
+.barra button[aria-pressed=true] { background: #5a3d2a; border-color: var(--accento); }

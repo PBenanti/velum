@@ -1,9 +1,15 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.6.0';
-export const DATA = '2026-12-28';
+export const VERSIONE = '0.7.0';
+export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.7.0', data: '2026-12-29', voci: [
+    'Catalogo: griglia delle miniature (M) e striscia in basso (T), anche con le sottocartelle.',
+    'Voti in stelle, bandiere, etichette colore e parole chiave; filtri e ordinamento; dati di scatto letti dal file.',
+    'Lezioni: sequenze ordinate di foto, ciascuna con la sua variante. Voti e lezioni stanno anche in un file dentro la cartella.',
+    'Attenzione: lo zoom al 100% passa dal tasto 1 al tasto Z, perché i numeri ora danno il voto. Esporta è nella scheda Modifica.',
+  ] },
   { v: '0.6.0', data: '2026-12-28', voci: [
     'Aula: finestra di proiezione con solo immagine e guide, da portare sul secondo schermo; segue i comandi in tempo reale.',
     'In diretta o bloccata, schermo nero, vista singola, prima e dopo, varianti affiancate; sfondo e spessore delle linee regolabili.',

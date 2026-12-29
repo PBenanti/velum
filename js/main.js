@@ -6,13 +6,26 @@ import { Editor } from './ritaglio.js';
 import { Varianti } from './varianti.js';
 import { Aggiornamenti } from './aggiornamenti.js';
 import { Aula } from './aula.js';
+import { Miniature } from './miniature.js';
+import { Catalogo, filtriAttivi, COLORI } from './catalogo.js';
+import { Griglia } from './griglia.js';
 import { VERSIONE } from './versione.js';
 
 export { VERSIONE };
 const $ = id => document.getElementById(id);
 const scena = $('scena'), tela = $('tela');
 
-let visore, guide = null, editor = null, varianti = null, aula = null;
+// Stato della sessione. Sta in cima perché i moduli qui sotto lo leggono già mentre si costruiscono.
+let cartella = null;    // cartella aperta, se c'è
+let tutte = [];         // tutte le foto della cartella aperta
+let elenco = [];        // quelle mostrate: dopo i filtri, oppure la lezione in corso
+let indice = -1;
+let richiesta = 0;      // per scartare le decodifiche superate da una più recente
+let ricordata = null;
+let haRicetta = false;  // la foto corrente ha già una ricetta salvata
+let timerSalva = 0, daSalvare = null;
+
+let visore, guide = null, editor = null, varianti = null, aula = null, catalogo = null, griglia = null, miniature = null;
 try {
   visore = new Visore(tela, aggiornaStato);
 } catch (e) {
@@ -35,18 +48,27 @@ if (editor) varianti = new Varianti({
 if (editor) aula = new Aula({
   visore, editor, guide, varianti, pannello: $('pannello-aula'), svg: $('annotazioni'), scena,
   nomeFoto: () => (elenco[indice] ? elenco[indice].nome : ''), indice: () => (indice >= 0 ? indice + 1 : ''),
+  datiScatto: () => (catalogo && elenco[indice] ? catalogo.rigaScatto(elenco[indice]) : ''),
   avviso: (t, ms = 2500) => mostraMessaggio(t, ms), alCambio: () => programmaSalvataggio(),
 });
 
-let cartella = null;    // cartella aperta, se c'è
-let haRicetta = false;  // la foto corrente ha già una ricetta salvata
-let timerSalva = 0, daSalvare = null;
+// ---------- Catalogo ----------
+miniature = new Miniature({ alInfo: (voce, info) => { if (catalogo) catalogo.ricorda(voce, info); } });
+catalogo = new Catalogo({
+  pannello: $('pannello-catalogo'), archivio, avviso: (t, ms = 2500) => mostraMessaggio(t, ms),
+  corrente: () => (griglia && griglia.aperta ? griglia.voceSel() : elenco[indice]) || null, voci: () => tutte,
+  alFiltro: daLezione => applicaFiltri(daLezione), alMeta: () => { if (filtriAttivi(catalogo.filtri) && !catalogo.inLezione) applicaFiltri(); else griglia.aggiorna(); },
+  riscansiona: () => riscansiona(), vaiA: percorso => { const i = elenco.findIndex(v => v.percorso === percorso); if (i >= 0) { griglia.chiudiGriglia(); mostra(i); } else mostraMessaggio('Questa foto non è tra quelle mostrate ora: azzera i filtri o rileggi la cartella.', 4000); },
+});
+catalogo.varianteAttiva = () => (varianti ? varianti.attiva : 0);
+griglia = new Griglia({ griglia: $('griglia'), striscia: $('striscia'), miniature, catalogo, voci: () => elenco, indice: () => indice, apri: i => mostra(i) });
+
 
 // ---------- Ricette ----------
 function programmaSalvataggio() {
   if (!editor || !editor.pronta || indice < 0) return;
   const voce = elenco[indice];
-  daSalvare = { cartella, nome: voce.nome, ricetta: varianti.ricetta() };
+  daSalvare = { cartella: voce.cartella || cartella, nome: voce.nome, voce, ricetta: varianti.ricetta() };
   clearTimeout(timerSalva);
   timerSalva = setTimeout(salvaOra, 400);
 }
@@ -56,14 +78,11 @@ async function salvaOra() {
   if (!s) return;
   const dove = await archivio.salvaRicetta(s.cartella, s.nome, s.ricetta);
   haRicetta = true;
+  if (catalogo && s.voce) { const prima = catalogo.meta(s.voce).ricetta; catalogo.imposta(s.voce, 'ricetta', true, true); if (!prima && griglia) griglia.aggiorna(); }
   if (editor && elenco[indice] && elenco[indice].nome === s.nome)
     editor.stato(dove === 'file' ? 'Modifiche salvate accanto alla foto.' : 'Modifiche salvate nel browser: apri la cartella con «Apri cartella» per salvarle accanto alle foto.');
 }
 
-let elenco = [];        // voci della cartella aperta
-let indice = -1;
-let richiesta = 0;      // per scartare le decodifiche superate da una più recente
-let ricordata = null;
 
 // ---------- Messaggi ----------
 let timerMessaggio = 0;
@@ -93,10 +112,11 @@ function aggiornaStato() {
 function aggiornaBarra() {
   const c = indice >= 0 && elenco[indice];
   $('nome-file').textContent = c ? c.nome : 'Nessuna foto';
-  $('contatore').textContent = c ? `${indice + 1} di ${elenco.length}` : '';
+  $('contatore').textContent = c ? `${indice + 1} di ${elenco.length}${elenco.length < tutte.length ? ` (su ${tutte.length})` : ''}` : '';
   $('btn-prec').disabled = !(indice > 0);
   $('btn-succ').disabled = !(indice >= 0 && indice < elenco.length - 1);
   $('btn-adatta').disabled = $('btn-cento').disabled = !c;
+  $('btn-griglia').disabled = $('btn-striscia').disabled = !tutte.length;
   document.title = c ? `${c.nome} · Velum` : 'Velum';
 }
 
@@ -110,7 +130,8 @@ async function mostra(i) {
   try {
     await salvaOra();                   // le modifiche della foto precedente non si perdono
     const file = await elenco[i].file();
-    const [dec, ricetta] = await Promise.all([decodifica(file), archivio.leggiRicetta(cartella, elenco[i].nome)]);
+    const voce = elenco[i];
+    const [dec, ricetta] = await Promise.all([decodifica(file), archivio.leggiRicetta(voce.cartella || cartella, voce.nome)]);
     if (mia !== richiesta) {            // l'utente è già passato a un'altra foto
       dec.intera.close(); if (dec.anteprima !== dec.intera) dec.anteprima.close();
       return;
@@ -119,9 +140,14 @@ async function mostra(i) {
     haRicetta = !!ricetta;
     if (varianti) {
       varianti.carica(ricetta, dec.w, dec.h);
+      // In una lezione ogni foto si apre con la variante scelta per quella lezione.
+      const vl = catalogo.varianteDiLezione(voce);
+      if (vl !== null && vl !== varianti.attiva && varianti.lista[vl]) varianti.seleziona(vl);
       editor.stato(ricetta ? 'Foto con modifiche salvate.' : '');
       if (aula) aula.fotoCambiata();
     }
+    miniature.chiedi(voce);            // fa leggere anche i dati di scatto
+    catalogo.costruisci(); griglia.segui();
     $('benvenuto').hidden = true;
   } catch (e) {
     if (mia === richiesta) mostraMessaggio(`Non riesco ad aprire «${elenco[i].nome}»: formato non supportato o file danneggiato.`, 6000);
@@ -137,11 +163,54 @@ function carica(esito) {
     mostraMessaggio(esito.cartella ? `Nella cartella «${esito.nome}» non ci sono immagini che so aprire.` : 'Nessuna immagine tra i file scelti.');
     return;
   }
-  elenco = esito.voci;
+  tutte = esito.voci;
   cartella = esito.cartella || null;
   $('btn-riapri').hidden = true;
-  mostra(0);
+  griglia.chiudiGriglia();
+  miniature.cambiaRadice(cartella ? cartella.name : '');
+  catalogo.apri(cartella).then(() => {
+    elenco = catalogo.elenco(tutte); indice = -1;
+    mostra(0);
+    griglia.aggiorna();
+    if (catalogo.ricostruito) mostraMessaggio('Voti e lezioni ritrovati nel file del catalogo dentro la cartella.', 4000);
+  });
   scena.focus();
+}
+
+// Ricalcola l'elenco mostrato dopo un cambio di filtri, di ordine o di lezione.
+function applicaFiltri(daLezione) {
+  const prima = elenco[indice] || null;
+  elenco = catalogo.elenco(tutte);
+  const i = prima ? elenco.indexOf(prima) : -1;
+  if (daLezione && elenco.length) { indice = -1; mostra(0); }
+  else if (i >= 0) { indice = i; aggiornaBarra(); }
+  else if (elenco.length) { indice = -1; mostra(0); }
+  else { indice = -1; aggiornaBarra(); mostraMessaggio('Nessuna foto passa i filtri.', 3000); }
+  catalogo.costruisci(); griglia.aggiorna(); griglia.segui();
+}
+
+async function riscansiona() {
+  if (!cartella) return;
+  try {
+    await salvaOra();
+    const percorso = elenco[indice] ? elenco[indice].percorso : null, quante = tutte.length;
+    const esito = await archivio.daCartella(cartella);
+    tutte = esito.voci;
+    const spostate = await catalogo.riconcilia(tutte);
+    elenco = catalogo.elenco(tutte);
+    const i = elenco.findIndex(v => v.percorso === percorso);
+    if (i >= 0) { indice = i; aggiornaBarra(); } else if (elenco.length) { indice = -1; mostra(0); } else { indice = -1; aggiornaBarra(); }
+    catalogo.costruisci(); griglia.aggiorna(); griglia.segui();
+    mostraMessaggio(`Cartella riletta: ${tutte.length} foto (prima ${quante})${spostate.length ? `, ${spostate.length} ritrovate dopo uno spostamento` : ''}.`, 4500);
+  } catch { mostraMessaggio('Non sono riuscito a rileggere la cartella.'); }
+}
+
+// Voti, etichette e bandiere da tastiera: valgono per la foto aperta o per quella scelta nella griglia.
+function segna(campo, valore, testo) {
+  const voce = griglia.aperta ? griglia.voceSel() : elenco[indice];
+  if (!voce) return;
+  catalogo.imposta(voce, campo, valore);
+  mostraMessaggio(testo, 1200);
 }
 
 async function apriCartella() {
@@ -173,6 +242,11 @@ $('btn-prec').addEventListener('click', () => mostra(indice - 1));
 $('btn-succ').addEventListener('click', () => mostra(indice + 1));
 $('btn-adatta').addEventListener('click', () => visore.adatta());
 $('btn-cento').addEventListener('click', () => visore.zoomA(1));
+function alternaGriglia() { griglia.alternaGriglia(); $('btn-griglia').setAttribute('aria-pressed', String(griglia.aperta)); catalogo.costruisci(); }
+function alternaStriscia() { griglia.alternaStriscia(); $('btn-striscia').setAttribute('aria-pressed', String(griglia.strisciaVisibile)); try { localStorage.setItem('velum.striscia', griglia.strisciaVisibile ? '1' : '0'); } catch { /* facoltativo */ } }
+$('btn-griglia').addEventListener('click', alternaGriglia);
+$('btn-striscia').addEventListener('click', alternaStriscia);
+try { if (localStorage.getItem('velum.striscia') === '1') alternaStriscia(); } catch { /* facoltativo */ }
 function pannelloGuide() {
   const p = $('pannello'); p.hidden = !p.hidden;
   $('btn-guide').setAttribute('aria-pressed', String(!p.hidden));
@@ -188,7 +262,7 @@ function scheda(nome) {
   try { localStorage.setItem('velum.scheda', nome); } catch { /* facoltativo */ }
 }
 document.querySelector('#pannello .schede').addEventListener('click', e => { const b = e.target.closest('button[data-scheda]'); if (b) scheda(b.dataset.scheda); });
-try { const s = localStorage.getItem('velum.scheda'); if (['modifica', 'guide', 'aula', 'esporta'].includes(s)) scheda(s); } catch { /* facoltativo */ }
+try { const s = localStorage.getItem('velum.scheda'); if (['catalogo', 'modifica', 'guide', 'aula'].includes(s)) scheda(s); } catch { /* facoltativo */ }
 try { if (localStorage.getItem('velum.pannello') === '0') pannelloGuide(); } catch { /* facoltativo */ }
 $('btn-info').addEventListener('click', () => $('finestra-info').showModal());
 
@@ -204,6 +278,9 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (varianti && varianti.inConfronto && (e.key === 'Enter' || e.key === 'Escape')) { varianti.alternaConfronto(); e.preventDefault(); return; }
   if (editor && editor.attivo && (e.key === 'Enter' || e.key === 'Escape')) { editor.alterna(false); e.preventDefault(); return; }
+  // Nella griglia frecce, Invio ed Esc muovono la selezione.
+  if (griglia.aperta && !e.target.closest('.pannello') && griglia.tasto(e)) { e.preventDefault(); $('btn-griglia').setAttribute('aria-pressed', String(griglia.aperta)); catalogo.costruisci(); return; }
+  if (griglia.aperta && !/^[0-9mMtTsSrRuUgG?]$/.test(e.key)) return;
   // Nel pannello frecce e barra spaziatrice servono ai comandi, non allo sfoglio.
   if (e.target.closest('.pannello') && /^(Arrow|Home|End| $)/.test(e.key)) return;
   switch (e.key) {
@@ -212,7 +289,14 @@ document.addEventListener('keydown', e => {
     case 'Home': mostra(0); break;
     case 'End': mostra(elenco.length - 1); break;
     case 'f': case 'F': visore && visore.adatta(); break;
-    case '1': visore && visore.zoomA(1); break;
+    case 'z': case 'Z': visore && visore.zoomA(1); break;
+    case 'm': case 'M': if (tutte.length) alternaGriglia(); break;
+    case 't': case 'T': if (tutte.length) alternaStriscia(); break;
+    case '0': case '1': case '2': case '3': case '4': case '5': segna('voto', +e.key, +e.key ? '★'.repeat(+e.key) : 'Nessun voto'); break;
+    case '6': case '7': case '8': case '9': { const k = Object.keys(COLORI)[+e.key - 6]; segna('colore', k, 'Etichetta ' + k); break; }
+    case 's': case 'S': segna('bandiera', 1, 'Scelta'); break;
+    case 'r': case 'R': segna('bandiera', -1, 'Scartata'); break;
+    case 'u': case 'U': segna('bandiera', 0, 'Nessuna bandiera'); break;
     case '+': case '=': visore && visore.zoomA(visore.zoom * 1.25); break;
     case '-': case '_': visore && visore.zoomA(visore.zoom / 1.25); break;
     case 'v': case 'V': varianti && varianti.alternaConfronto(); break;
@@ -291,5 +375,5 @@ aggiornaBarra();
 
 
 // Utile per le prove automatiche.
-window.velum = { get visore() { return visore; }, guide, editor, varianti, aula, scheda, aggiornamenti, carica, archivio, salvaOra, VERSIONE };
-window.addEventListener('pagehide', () => { salvaOra(); });
+window.velum = { get visore() { return visore; }, guide, editor, varianti, aula, catalogo, griglia, miniature, get elenco() { return elenco; }, get tutte() { return tutte; }, get indice() { return indice; }, riscansiona, scheda, aggiornamenti, carica, archivio, salvaOra, VERSIONE };
+window.addEventListener('pagehide', () => { salvaOra(); if (catalogo) catalogo.salvaOra(); });

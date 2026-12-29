@@ -6,12 +6,12 @@ const LATO_PROIEZIONE = 4096;     // lato lungo dell'immagine inviata al proiett
 const COLORI_PENNA = ['#ff3c28', '#ffcc00', '#33d6ff', '#ffffff'];
 
 export class Aula {
-  constructor({ visore, editor, guide, varianti, pannello, svg, scena, nomeFoto, indice, avviso, alCambio }) {
+  constructor({ visore, editor, guide, varianti, pannello, svg, scena, nomeFoto, indice, datiScatto, avviso, alCambio }) {
     Object.assign(this, { visore, editor, guide, varianti, pannello, svg, scena });
-    this.nomeFoto = nomeFoto || (() => ''); this.indice = indice || (() => ''); this.avviso = avviso || (() => {}); this.alCambio = alCambio || (() => {});
+    this.nomeFoto = nomeFoto || (() => ''); this.indice = indice || (() => ''); this.datiScatto = datiScatto || (() => ''); this.avviso = avviso || (() => {}); this.alCambio = alCambio || (() => {});
     this.finestra = null; this.connessa = false; this.bloccata = false; this.nero = false;
     this.penna = false; this.fotoId = 0; this.fotoInviata = null; this._tratto = null; this._inAttesa = false;
-    this.opz = { vista: 'singola', sfondo: 'nero', spessore: 1.5, puntatore: true, nome: false, anonimo: false, colore: COLORI_PENNA[0] };
+    this.opz = { vista: 'singola', sfondo: 'nero', spessore: 1.5, puntatore: true, nome: false, anonimo: false, dati: false, colore: COLORI_PENNA[0] };
     try { Object.assign(this.opz, JSON.parse(localStorage.getItem(CHIAVE) || '{}')); } catch { /* facoltativo */ }
     this.canale = 'BroadcastChannel' in window ? new BroadcastChannel('velum-proiezione') : null;
     if (this.canale) this.canale.onmessage = e => this._messaggio(e.data);
@@ -93,7 +93,7 @@ export class Aula {
       variante: corrente, guide: this.guide.elenco, guideVisibili: this.guide.visibili, alone: this.guide.alone,
       annotazioni: this.annotazioni,
       varianti: o.vista === 'varianti' ? this.varianti.lista.map((x, i) => (i === this.varianti.attiva ? { ...corrente, guide: this.guide.elenco } : x)) : null,
-      didascalia: o.nome ? (o.anonimo ? `Foto ${this.indice()}`.trim() : this.nomeFoto()) : '',
+      didascalia: [o.nome ? (o.anonimo ? `Foto ${this.indice()}`.trim() : this.nomeFoto()) : '', o.dati ? this.datiScatto() : ''].filter(Boolean).join('  ·  '),
     };
     try { this.canale.postMessage({ tipo: 'stato', stato: JSON.parse(JSON.stringify(stato)) }); } catch { /* si riproverà al prossimo cambiamento */ }
   }
@@ -192,7 +192,7 @@ export class Aula {
     });
     p.addEventListener('change', e => {
       const c = e.target.dataset.o;
-      if (c === 'puntatore' || c === 'nome' || c === 'anonimo') this._opzione(c, e.target.checked, true);
+      if (c === 'puntatore' || c === 'nome' || c === 'anonimo' || c === 'dati') this._opzione(c, e.target.checked, true);
     });
   }
   _opzione(chiave, valore, ricostruisci) {
@@ -233,6 +233,7 @@ export class Aula {
       <label class="campo spunta"><input type="checkbox" data-o="puntatore" ${o.puntatore ? 'checked' : ''}><span>Puntatore: il mouse compare in proiezione</span></label>
       <label class="campo spunta"><input type="checkbox" data-o="nome" ${o.nome ? 'checked' : ''}><span>Mostra il nome della foto</span></label>
       <label class="campo spunta"><input type="checkbox" data-o="anonimo" ${o.anonimo ? 'checked' : ''}${o.nome ? '' : ' disabled'}><span>Nome nascosto (foto degli studenti)</span></label>
+      <label class="campo spunta"><input type="checkbox" data-o="dati" ${o.dati ? 'checked' : ''}><span>Mostra i dati di scatto</span></label>
       <h3>Annotazioni</h3>
       <div class="bottoni">
         <button type="button" data-a="penna" title="Disegna sull'immagine (A)" aria-pressed="${this.penna}"${dis}>Penna</button>

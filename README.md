@@ -6,7 +6,13 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 
 ## Stato
 
-**Tappa 3, proiezione per l'aula** (versione 0.6.0)
+**Tappa 4, catalogo** (versione 0.7.0)
+
+- catalogo: griglia delle miniature (M) e striscia in basso (T), con le sottocartelle; le miniature si creano solo per le foto che si guardano e restano in copia nel browser
+- voti in stelle, bandiere scelta e scartata, etichette colore, parole chiave; filtri per voto, bandiera, etichetta, parola, formato, nome, foto modificate; ordinamento per nome, data di scatto, voto
+- dati di scatto letti dal file (fotocamera, obiettivo, focale, diaframma, tempo, ISO, data), mostrabili anche in proiezione
+- lezioni: sequenze ordinate di foto, ciascuna con la variante da mostrare; «Avvia la lezione» limita lo sfoglio a quella sequenza
+- coppie RAW e JPEG riconosciute: si lavora sul JPEG e la griglia segnala il RAW gemello
 
 - apertura di una cartella (Chrome ed Edge), ricordata tra le sessioni; trascinamento di cartelle e file; ripiego sui singoli file negli altri browser
 - scorrimento con le frecce
@@ -16,7 +22,7 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 - installabile e utilizzabile senza rete
 - aula: finestra di proiezione con solo immagine e guide, da portare sul secondo schermo, aggiornata in tempo reale; in diretta o bloccata, schermo nero, vista singola, prima e dopo, varianti affiancate; puntatore, annotazioni con la penna, note del docente, nome della foto mostrato o nascosto
 - guide interattive: punto di fuga (uno o due punti), orizzonte con livella, linee libere; i punti si trascinano sull'immagine e si agganciano a nodi e linee delle altre guide (Alt sospende l'aggancio)
-- pannello a schede: Modifica, Guide, Esporta
+- pannello a schede: Catalogo, Modifica (con l'esportazione), Guide, Aula
 - quindici guide geometriche sommabili: terzi, griglia phi, quinti, griglia libera, centro e assi, diagonali, metodo diagonale, triangoli aurei, spirale aurea, rettangoli aurei, armatura armonica, simmetria dinamica, rettangoli radice, ribaltamento del quadrato, formati sovrapposti
 - per ogni guida: colore, opacità, spessore, ribaltamenti, rotazione, proporzione adattata o vera; alone di contrasto per la proiezione
 - editing non distruttivo: ritaglio libero o a formato, rotazione fine ±45°, raddrizzamento tracciando una linea, passi di 90°, specchio, annulla e ripeti, ritorno all'originale
@@ -31,6 +37,10 @@ Le foto non lasciano mai il computer.
 
 L'originale non viene mai riscritto. Le modifiche di una foto sono una «ricetta» salvata in `nome.estensione.compo.json` accanto alla foto, quando la cartella è aperta con «Apri cartella»; una copia resta nel browser. La ricetta contiene orientamento, specchio, angolo, ritaglio in coordinate normalizzate, formato e le guide attive.
 
+## Catalogo
+
+Voti, bandiere, etichette, parole chiave e lezioni stanno nel file `velum-catalogo.json` nella cartella aperta, oltre che nel browser: se si cancellano i dati del browser, alla riapertura della cartella il catalogo si ricostruisce dal file. I dati di scatto e le miniature sono solo copie locali e si rigenerano. «Rileggi cartella» ritrova le foto aggiunte, tolte o spostate; una foto spostata o rinominata conserva voti e parole se dimensione e data del file non sono cambiate. Le cartelle il cui nome comincia con un punto o con `_` non vengono lette.
+
 ## Scorciatoie
 
 | Tasto | Azione |
@@ -39,7 +49,12 @@ L'originale non viene mai riscritto. Le modifiche di una foto sono una «ricetta
 | ← → | Foto precedente e successiva |
 | Home, Fine | Prima e ultima foto |
 | F | Adatta alla finestra |
-| 1 | Zoom al 100% |
+| Z | Zoom al 100% |
+| M | Griglia delle miniature |
+| T | Striscia delle miniature |
+| 0–5 | Voto in stelle |
+| 6–9 | Etichetta rossa, gialla, verde, blu |
+| S, R, U | Scelta, scartata, nessuna bandiera |
 | + − | Ingrandisci e riduci |
 | O | Guida successiva |
 | Maiusc+O | Orienta la guida |
@@ -78,6 +93,7 @@ Nessun passaggio di compilazione: file statici, moduli JavaScript.
 - `js/varianti.js` varianti, confronto, pannello di esportazione
 - `js/resa.js`, `js/esporta.js` resa su canvas e salvataggio dei file esportati
 - `js/aula.js`, `proiezione.html`, `js/proiezione.js` aula e finestra di proiezione (canale tra finestre della stessa app)
+- `js/catalogo.js`, `js/griglia.js`, `js/miniature.js`, `js/exif.js` catalogo, griglia e striscia, miniature, dati di scatto
 - `js/versione.js`, `js/aggiornamenti.js`, `version.json` versione e aggiornamenti
 - `tests/overlays.test.mjs` test: `node --test tests/*.test.mjs`
 - `sw.js`, `manifest.webmanifest` installazione e uso senza rete
