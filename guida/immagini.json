@@ -667,5 +667,20 @@
    "terzi",
    "diagonali"
   ]
+ },
+ "lange-migrant-mother": {
+  "autore": "Dorothea Lange",
+  "titolo": "Migrant Mother, Nipomo, California",
+  "anno": "1936",
+  "fonte": "Wikimedia Commons, «Migrant Mother (LOC fsa.8b29516).jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Migrant_Mother_(LOC_fsa.8b29516).jpg",
+  "diritti": "Opera del governo degli Stati Uniti: pubblico dominio negli Stati Uniti",
+  "file": "tavole/lange-migrant-mother.jpg",
+  "guide": [
+   "triangoli",
+   "centro",
+   "terzi"
+  ],
+  "verticale": true
  }
 }

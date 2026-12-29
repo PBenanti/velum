@@ -1,9 +1,12 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.22.1';
+export const VERSIONE = '0.22.2';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.22.2', data: '2026-12-29', voci: [
+    'Guida alla composizione: aggiunta all’Atlante «Migrant Mother» di Dorothea Lange. In tutto quarantotto tavole.',
+  ] },
   { v: '0.22.1', data: '2026-12-29', voci: [
     'Le fotografie della guida non vengono più scaricate tutte all’installazione dell’app (erano 28 MB): si caricano quando si apre la guida.',
   ] },
