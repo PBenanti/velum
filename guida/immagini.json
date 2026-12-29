@@ -128,5 +128,171 @@
    "simmetria"
   ],
   "provvisoria": true
+ },
+ "winogrand-los-angeles": {
+  "autore": "Garry Winogrand",
+  "titolo": "Los Angeles",
+  "anno": "1969",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (550 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/winogrand-los-angeles.jpg",
+  "guide": [
+   "diagonali",
+   "terzi",
+   "centro"
+  ],
+  "provvisoria": true
+ },
+ "winogrand-central-park-zoo": {
+  "autore": "Garry Winogrand",
+  "titolo": "Central Park Zoo, New York",
+  "anno": "1967",
+  "fonte": "File provvisorio fornito dall’autore della guida",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/winogrand-central-park-zoo.jpg",
+  "guide": [
+   "terzi",
+   "centro",
+   "diagonali"
+  ],
+  "provvisoria": true
+ },
+ "frank-trolley": {
+  "autore": "Robert Frank",
+  "titolo": "Trolley – New Orleans",
+  "anno": "1955",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (512 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/frank-trolley.jpg",
+  "guide": [
+   "quinti",
+   "terzi",
+   "centro"
+  ],
+  "provvisoria": true
+ },
+ "frank-parade": {
+  "autore": "Robert Frank",
+  "titolo": "Parade – Hoboken, New Jersey",
+  "anno": "1955",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (512 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/frank-parade.jpg",
+  "guide": [
+   "terzi",
+   "centro",
+   "diagonali"
+  ],
+  "provvisoria": true
+ },
+ "friedlander-new-york": {
+  "autore": "Lee Friedlander",
+  "titolo": "New York City",
+  "anno": "1966",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (547 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/friedlander-new-york.jpg",
+  "guide": [
+   "centro",
+   "terzi"
+  ],
+  "provvisoria": true
+ },
+ "giacomelli-pretini": {
+  "autore": "Mario Giacomelli",
+  "titolo": "Io non ho mani che mi accarezzino il volto",
+  "anno": "1961–63",
+  "fonte": "File provvisorio fornito dall’autore della guida. Scansione della stampa con il margine bianco e bassa risoluzione: da sostituire con il solo fotogramma",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/giacomelli-pretini.jpg",
+  "guide": [
+   "diagonali",
+   "spirale",
+   "terzi"
+  ],
+  "provvisoria": true
+ },
+ "giacomelli-scanno": {
+  "autore": "Mario Giacomelli",
+  "titolo": "Scanno",
+  "anno": "1957–59",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (800 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/giacomelli-scanno.jpg",
+  "guide": [
+   "centro",
+   "terzi",
+   "triangoli"
+  ],
+  "provvisoria": true
+ },
+ "eggleston-greenwood": {
+  "autore": "William Eggleston",
+  "titolo": "Greenwood, Mississippi",
+  "anno": "1973",
+  "fonte": "File provvisorio fornito dall’autore della guida. Scansione della stampa con un filo di margine bianco",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/eggleston-greenwood.jpg",
+  "guide": [
+   "diagonali",
+   "centro",
+   "terzi"
+  ],
+  "provvisoria": true
+ },
+ "eggleston-memphis": {
+  "autore": "William Eggleston",
+  "titolo": "Memphis",
+  "anno": "c. 1969",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (512 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/eggleston-memphis.jpg",
+  "guide": [
+   "terzi",
+   "centro"
+  ],
+  "provvisoria": true
+ },
+ "moriyama-stray-dog": {
+  "autore": "Daido Moriyama",
+  "titolo": "Stray Dog, Misawa",
+  "anno": "1971",
+  "fonte": "File provvisorio fornito dall’autore della guida",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/moriyama-stray-dog.jpg",
+  "guide": [
+   "diagonali",
+   "terzi",
+   "centro"
+  ],
+  "provvisoria": true
+ },
+ "salgado-serra-pelada": {
+  "autore": "Sebastião Salgado",
+  "titolo": "Serra Pelada, Brasile",
+  "anno": "1986",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (797 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/salgado-serra-pelada.jpg",
+  "guide": [
+   "diagonali",
+   "triangoli",
+   "terzi"
+  ],
+  "provvisoria": true,
+  "verticale": true
+ },
+ "robert-adams-new-west": {
+  "autore": "Robert Adams",
+  "titolo": "da The New West",
+  "anno": "1974",
+  "fonte": "File provvisorio fornito dall’autore della guida. Ritagliata dalla copertina del libro, 330 pixel: serve la fotografia, con il titolo della tavola",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/robert-adams-new-west.jpg",
+  "guide": [
+   "terzi",
+   "centro"
+  ],
+  "provvisoria": true
  }
 }
