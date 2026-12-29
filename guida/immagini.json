@@ -294,5 +294,49 @@
    "centro"
   ],
   "provvisoria": true
+ },
+ "sander-giovani-contadini": {
+  "autore": "August Sander",
+  "titolo": "Giovani contadini",
+  "anno": "1914",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (374 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/sander-giovani-contadini.jpg",
+  "guide": [
+   "terzi",
+   "diagonali",
+   "centro"
+  ],
+  "provvisoria": true,
+  "verticale": true
+ },
+ "avedon-dovima": {
+  "autore": "Richard Avedon",
+  "titolo": "Dovima with Elephants, Cirque d’Hiver, Parigi",
+  "anno": "1955",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (497 pixel) con il bordo nero del negativo",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/avedon-dovima.jpg",
+  "guide": [
+   "diagonali",
+   "spirale",
+   "terzi"
+  ],
+  "provvisoria": true,
+  "verticale": true
+ },
+ "arbus-identical-twins": {
+  "autore": "Diane Arbus",
+  "titolo": "Identical Twins, Roselle, N.J.",
+  "anno": "1966",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (440 pixel) con il margine della stampa: da sostituire con il solo fotogramma",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/arbus-identical-twins.jpg",
+  "guide": [
+   "centro",
+   "terzi"
+  ],
+  "provvisoria": true,
+  "verticale": true
  }
 }

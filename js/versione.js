@@ -1,9 +1,12 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.21.0';
+export const VERSIONE = '0.21.1';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.21.1', data: '2026-12-29', voci: [
+    'Guida alla composizione: tre ritratti nell’Atlante delle tavole. In tutto ventidue fotografie.',
+  ] },
   { v: '0.21.0', data: '2026-12-29', voci: [
     'Guida alla composizione: altre dodici fotografie nell’Atlante delle tavole, quelle della parte sullo scarto. In tutto diciannove.',
   ] },
