@@ -1,5 +1,7 @@
-{"larghezza": 1600, "candidati": 4, "voci": [
+{"larghezza": 1600, "candidati": 5, "voci": [
  {"id": "lange-migrant-mother", "cerca": "Lange Migrant Mother"},
+ {"id": "lange-migrant-mother-b", "cerca": "Migrant Mother Nipomo California"},
  {"id": "moholy-balconi", "cerca": "Moholy-Nagy Bauhaus"},
- {"id": "moholy-torre", "cerca": "Moholy-Nagy Funkturm"}
+ {"id": "moholy-balconi-b", "cerca": "Moholy-Nagy Balkone"},
+ {"id": "moholy-altro", "cerca": "László Moholy-Nagy photograph"}
 ]}

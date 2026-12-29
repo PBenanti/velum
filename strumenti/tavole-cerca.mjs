@@ -14,6 +14,7 @@ for (const voce of r.voci) {
   const riga = { id: voce.id, cerca: voce.cerca, candidati: [] };
   try {
     let j = await (await fetch(u, { headers: UA })).json();
+    for (let k = 0; k < 5 && j.error?.code === 'cirrussearch-too-busy-error'; k++) { await pausa(8000); j = await (await fetch(u, { headers: UA })).json(); }
     if (!j.query) { // nessun esito: si riprova senza il filtro sul tipo di file, e si annota che cosa ha risposto il servizio
       riga.nota = JSON.stringify(j).slice(0, 300); await pausa(1500);
       u.searchParams.set('gsrsearch', voce.cerca); j = await (await fetch(u, { headers: UA })).json();
