@@ -13,8 +13,13 @@ for (const voce of r.voci) {
     prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: String(r.larghezza) });
   const riga = { id: voce.id, cerca: voce.cerca, candidati: [] };
   try {
-    const j = await (await fetch(u, { headers: UA })).json();
-    const pagine = Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index);
+    let j = await (await fetch(u, { headers: UA })).json();
+    if (!j.query) { // nessun esito: si riprova senza il filtro sul tipo di file, e si annota che cosa ha risposto il servizio
+      riga.nota = JSON.stringify(j).slice(0, 300); await pausa(1500);
+      u.searchParams.set('gsrsearch', voce.cerca); j = await (await fetch(u, { headers: UA })).json();
+      if (!j.query) riga.nota2 = JSON.stringify(j).slice(0, 300);
+    }
+    const pagine = Object.values(j.query?.pages || {}).filter(p => /\.(jpe?g|png|tiff?)$/i.test(p.title)).sort((a, b) => a.index - b.index);
     let n = 0;
     for (const p of pagine) {
       const i = p.imageinfo?.[0]; if (!i) continue; n++;
