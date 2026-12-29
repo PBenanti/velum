@@ -249,3 +249,16 @@ button.icona.piccolo { width: 26px; }
 .costruzione { margin-top: 10px; }
 .titolo-costruzione { margin: 0 0 4px; color: var(--tenue, #b8aea4); font-size: 13px; }
 .costruzione .bottoni.terna button { padding: 4px 6px; }
+
+/* Tappa 7: tasti configurabili, dispensa in PDF */
+.tasti { width: 100%; border-collapse: collapse; }
+.tasti th { width: 1%; white-space: nowrap; text-align: left; padding: 2px 12px 2px 0; font-weight: 600; }
+.tasti td { padding: 2px 0; }
+.tasti .gruppo td { padding-top: 12px; color: #b8aea4; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+button.tasto { min-width: 44px; padding: 2px 8px; font: 600 13px ui-monospace, Consolas, monospace; }
+button.tasto.cambiato { border-color: var(--accento); }
+button.tasto.ascolta { background: #5a3d2a; border-color: var(--accento); }
+.nota-tasti { min-height: 2.6em; margin: 10px 0 8px; }
+.pdf-lezione { margin-top: 12px; }
+.pdf-lezione .spunte { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 4px 0 8px; }
+.pdf-lezione .spunte label { display: flex; align-items: center; gap: 6px; }

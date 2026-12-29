@@ -5,6 +5,7 @@ export const TIPI_FILE = {
   jpeg: { nome: 'JPEG', mime: 'image/jpeg', est: 'jpg' },
   png: { nome: 'PNG', mime: 'image/png', est: 'png' },
   webp: { nome: 'WebP', mime: 'image/webp', est: 'webp' },
+  pdf: { nome: 'Documento PDF', mime: 'application/pdf', est: 'pdf' },
 };
 const LATO_MASSIMO = 16000;   // oltre questa misura i browser rifiutano il canvas
 

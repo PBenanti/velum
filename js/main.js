@@ -8,6 +8,9 @@ import { Aggiornamenti } from './aggiornamenti.js';
 import { Aula } from './aula.js';
 import { VISTE, vistaValida, FILTRI_SVG } from './aspetto.js';
 import * as importate from './importate.js';
+import { AZIONI, FISSI, mappa as mappaTasti, assegna as assegnaTasto, pulisci as pulisciTasti, tastoDi, etichetta as etichettaTasto } from './tasti.js';
+import { esportaLezione } from './lezione-pdf.js';
+import { salvaUno } from './esporta.js';
 import { disegnaVariante } from './resa.js';
 import { Miniature } from './miniature.js';
 import { Catalogo, filtriAttivi, COLORI } from './catalogo.js';
@@ -63,7 +66,7 @@ catalogo = new Catalogo({
   pannello: $('pannello-catalogo'), archivio, avviso: (t, ms = 2500) => mostraMessaggio(t, ms),
   corrente: () => (griglia && griglia.aperta ? griglia.voceSel() : elenco[indice]) || null, voci: () => tutte,
   alFiltro: daLezione => applicaFiltri(daLezione), alMeta: () => { if (filtriAttivi(catalogo.filtri) && !catalogo.inLezione) applicaFiltri(); else griglia.aggiorna(); },
-  riscansiona: () => riscansiona(), ricarica: () => ricaricaDati(), vaiA: percorso => { const i = elenco.findIndex(v => v.percorso === percorso); if (i >= 0) { griglia.chiudiGriglia(); mostra(i); } else mostraMessaggio('Questa foto non è tra quelle mostrate ora: azzera i filtri o rileggi la cartella.', 4000); },
+  riscansiona: () => riscansiona(), ricarica: () => ricaricaDati(), esportaPdf: (lezione, opzioni) => lezioneInPdf(lezione, opzioni), vaiA: percorso => { const i = elenco.findIndex(v => v.percorso === percorso); if (i >= 0) { griglia.chiudiGriglia(); mostra(i); } else mostraMessaggio('Questa foto non è tra quelle mostrate ora: azzera i filtri o rileggi la cartella.', 4000); },
 });
 catalogo.varianteAttiva = () => (varianti ? varianti.attiva : 0);
 griglia = new Griglia({ griglia: $('griglia'), striscia: $('striscia'), miniature, catalogo, voci: () => elenco, indice: () => indice, apri: i => mostra(i) });
@@ -264,6 +267,28 @@ async function ricaricaDati() {
   griglia.aggiorna();
 }
 
+// Esporta in PDF la lezione scelta: una pagina per foto, con la variante, le guide e le annotazioni della lezione.
+let pdfInCorso = false;
+async function lezioneInPdf(lezione, opzioni) {
+  if (pdfInCorso || !lezione || !lezione.voci.length) return;
+  pdfInCorso = true;
+  try {
+    await salvaOra();
+    const esito = await esportaLezione({
+      lezione, voci: tutte, opzioni,
+      leggiRicetta: voce => archivio.leggiRicetta(voce.cartella || cartella, voce.nome, cartella ? { radice: cartella, percorso: voce.percorso } : null),
+      rigaScatto: voce => catalogo.rigaScatto(voce),
+      avanzamento: (i, n) => mostraMessaggio(`Preparo il PDF: foto ${i} di ${n}…`, 60000),
+    });
+    if (esito.pagine < 2) { mostraMessaggio('Nessuna foto della lezione è stata trovata nella cartella aperta.', 5000); return; }
+    const nome = (lezione.nome || 'lezione').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) + '.pdf';
+    const salvato = await salvaUno(esito.blob, nome, 'pdf');
+    mostraMessaggio(salvato ? `PDF salvato: ${esito.pagine} pagine${esito.mancanti.length ? `. ${esito.mancanti.length} foto non trovate o non apribili sono state saltate` : ''}.` : 'Esportazione annullata.', 6000);
+    return esito;
+  } catch { mostraMessaggio('Non sono riuscito a preparare il PDF.', 5000); }
+  finally { pdfInCorso = false; }
+}
+
 async function riscansiona() {
   if (!cartella) return;
   try {
@@ -341,21 +366,60 @@ try { const s = localStorage.getItem('velum.scheda'); if (['catalogo', 'modifica
 try { if (localStorage.getItem('velum.pannello') === '0') pannelloGuide(); } catch { /* facoltativo */ }
 $('btn-info').addEventListener('click', () => $('finestra-info').showModal());
 
+// ---------- Tasti ----------
+// Ogni azione ha un tasto, che si può cambiare dalla finestra delle informazioni; la scelta resta in questo browser.
+let tastiPersonali = {};
+try { tastiPersonali = pulisciTasti(JSON.parse(localStorage.getItem('velum.tasti') || '{}')); } catch { tastiPersonali = {}; }
+let tasti = mappaTasti(tastiPersonali);
+const ESEGUI = {
+  adatta: () => visore && visore.adatta(),
+  cento: () => visore && visore.zoomA(1),
+  pannello: () => pannelloGuide(),
+  diagnostica: () => { $('diagnostica').hidden = !$('diagnostica').hidden; aggiornaStato(); },
+  griglia: () => { if (tutte.length) alternaGriglia(); },
+  striscia: () => { if (tutte.length) alternaStriscia(); },
+  scelta: () => segna('bandiera', 1, 'Scelta'),
+  scartata: () => segna('bandiera', -1, 'Scartata'),
+  'senza-bandiera': () => segna('bandiera', 0, 'Nessuna bandiera'),
+  guida: e => { if (e.shiftKey) guide.orienta(); else { guide.ciclo(1); scheda('guide'); } },
+  nascondi: () => guide.mostraNascondi(),
+  'passo-indietro': () => guide.passo(-1),
+  'passo-avanti': () => guide.passo(1),
+  analisi: e => { const k = VISTE.findIndex(x => x.id === analisi); impostaAnalisi(VISTE[(k + (e.shiftKey ? VISTE.length - 1 : 1)) % VISTE.length].id, true); },
+  ritaglio: () => { if (editor) { if (aula && aula.penna) aula.alternaPenna(false); editor.alterna(); if (editor.attivo) scheda('modifica'); } },
+  scambia: () => editor && editor.scambia(),
+  raddrizza: () => { if (editor) { editor.raddrizza(); scheda('modifica'); } },
+  'ruota-sx': () => editor && editor.ruota(-1),
+  'ruota-dx': () => editor && editor.ruota(1),
+  confronto: () => varianti && varianti.alternaConfronto(),
+  proiezione: () => { if (aula) { aula.apri(); scheda('aula'); } },
+  blocca: () => { if (aula && aula.connessa) aula.blocca(); },
+  nero: () => { if (aula && aula.connessa) aula.schermoNero(); },
+  penna: () => { if (aula) { aula.alternaPenna(); scheda('aula'); } },
+};
+const IN_GRIGLIA = new Set(['griglia', 'striscia', 'scelta', 'scartata', 'senza-bandiera', 'pannello']);
+function apriManuale() { window.open('manuale.html', 'velum-manuale'); }
+
 document.addEventListener('keydown', e => {
+  if (e.key === 'F1') { e.preventDefault(); apriManuale(); return; }
+  if (!e.target || !e.target.closest) return;
   if (e.target.closest('dialog, textarea, select, input:not([type=checkbox]):not([type=range])')) return;
-  if (varianti && varianti.inConfronto && !['v', 'V', 'Enter', 'Escape', '?'].includes(e.key)) return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); apriCartella(); return; }
-  if ((e.ctrlKey || e.metaKey) && editor && ['z', 'y'].includes(e.key.toLowerCase())) {
+  // AltGr (tastiere italiane: parentesi quadre) arriva come Ctrl+Alt: non va scambiato per una combinazione.
+  const altGr = e.getModifierState && e.getModifierState('AltGraph');
+  const azione = e.key.length === 1 ? tasti.get(e.key.toLowerCase()) : undefined;
+  if (varianti && varianti.inConfronto && azione !== 'confronto' && !['Enter', 'Escape', '?'].includes(e.key)) return;
+  if (!altGr && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') { e.preventDefault(); apriCartella(); return; }
+  if (!altGr && (e.ctrlKey || e.metaKey) && editor && ['z', 'y'].includes(e.key.toLowerCase())) {
     e.preventDefault();
     if (e.key.toLowerCase() === 'y' || e.shiftKey) editor.ripeti(); else editor.annulla();
     return;
   }
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!altGr && (e.ctrlKey || e.metaKey || e.altKey)) return;
   if (varianti && varianti.inConfronto && (e.key === 'Enter' || e.key === 'Escape')) { varianti.alternaConfronto(); e.preventDefault(); return; }
   if (editor && editor.attivo && (e.key === 'Enter' || e.key === 'Escape')) { editor.alterna(false); e.preventDefault(); return; }
   // Nella griglia frecce, Invio ed Esc muovono la selezione.
   if (griglia.aperta && !e.target.closest('.pannello') && griglia.tasto(e)) { e.preventDefault(); $('btn-griglia').setAttribute('aria-pressed', String(griglia.aperta)); catalogo.costruisci(); return; }
-  if (griglia.aperta && !/^[0-9mMtTsSrRuUgG?]$/.test(e.key)) return;
+  if (griglia.aperta && !/^[0-9?]$/.test(e.key) && !IN_GRIGLIA.has(azione)) return;
   // Nel pannello frecce e barra spaziatrice servono ai comandi, non allo sfoglio.
   if (e.target.closest('.pannello') && /^(Arrow|Home|End| $)/.test(e.key)) return;
   switch (e.key) {
@@ -363,40 +427,57 @@ document.addEventListener('keydown', e => {
     case 'ArrowRight': case ' ': mostra(indice + 1); break;
     case 'Home': mostra(0); break;
     case 'End': mostra(elenco.length - 1); break;
-    case 'f': case 'F': visore && visore.adatta(); break;
-    case 'z': case 'Z': visore && visore.zoomA(1); break;
-    case 'm': case 'M': if (tutte.length) alternaGriglia(); break;
-    case 't': case 'T': if (tutte.length) alternaStriscia(); break;
     case '0': case '1': case '2': case '3': case '4': case '5': segna('voto', +e.key, +e.key ? '★'.repeat(+e.key) : 'Nessun voto'); break;
     case '6': case '7': case '8': case '9': { const k = Object.keys(COLORI)[+e.key - 6]; segna('colore', k, 'Etichetta ' + k); break; }
-    case 's': case 'S': segna('bandiera', 1, 'Scelta'); break;
-    case 'r': case 'R': segna('bandiera', -1, 'Scartata'); break;
-    case 'u': case 'U': segna('bandiera', 0, 'Nessuna bandiera'); break;
     case '+': case '=': visore && visore.zoomA(visore.zoom * 1.25); break;
     case '-': case '_': visore && visore.zoomA(visore.zoom / 1.25); break;
-    case 'v': case 'V': varianti && varianti.alternaConfronto(); break;
-    case 'p': case 'P': if (aula) { aula.apri(); scheda('aula'); } break;
-    case 'b': case 'B': if (aula && aula.connessa) aula.blocca(); break;
-    case 'n': case 'N': if (aula && aula.connessa) aula.schermoNero(); break;
-    case 'a': case 'A': if (aula) { aula.alternaPenna(); scheda('aula'); } break;
-    case 'c': case 'C': if (editor) { if (aula && aula.penna) aula.alternaPenna(false); editor.alterna(); if (editor.attivo) scheda('modifica'); } break;
-    case 'x': case 'X': editor && editor.scambia(); break;
-    case 'l': case 'L': if (editor) { editor.raddrizza(); scheda('modifica'); } break;
-    case '[': editor && editor.ruota(-1); break;
-    case ']': editor && editor.ruota(1); break;
-    case 'o': guide.ciclo(1); scheda('guide'); break;
-    case 'O': guide.orienta(); break;
-    case 'h': case 'H': guide.mostraNascondi(); break;
-    case 'i': case 'I': { const k = VISTE.findIndex(x => x.id === analisi); impostaAnalisi(VISTE[(k + (e.shiftKey ? VISTE.length - 1 : 1)) % VISTE.length].id, true); break; }
-    case ',': guide.passo(-1); break;
-    case '.': guide.passo(1); break;
-    case 'g': case 'G': pannelloGuide(); break;
-    case 'd': case 'D': $('diagnostica').hidden = !$('diagnostica').hidden; aggiornaStato(); break;
     case '?': $('finestra-info').showModal(); break;
-    default: return;
+    default:
+      if (!azione || !ESEGUI[azione]) return;
+      ESEGUI[azione](e);
   }
   e.preventDefault();
 });
+
+// Tabella delle scorciatoie nella finestra delle informazioni: i tasti delle azioni si cambiano con un clic.
+let inAscolto = null;
+function costruisciTasti(nota = '') {
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let h = '<table class="tasti">', gruppo = '';
+  for (const a of AZIONI) {
+    if (a.gruppo !== gruppo) { gruppo = a.gruppo; h += `<tr class="gruppo"><td colspan="2">${esc(gruppo)}</td></tr>`; }
+    const t = tastoDi(tastiPersonali, a.id), cambiato = a.id in tastiPersonali;
+    h += `<tr><th><button type="button" class="tasto${cambiato ? ' cambiato' : ''}${inAscolto === a.id ? ' ascolta' : ''}" data-tasto="${a.id}" title="Clic per cambiare il tasto" aria-label="${esc(a.nome)}: tasto ${esc(etichettaTasto(t))}. Clic per cambiarlo">${inAscolto === a.id ? 'premi…' : esc(etichettaTasto(t))}</button></th><td>${esc(a.nome)}</td></tr>`;
+  }
+  h += '<tr class="gruppo"><td colspan="2">Tasti fissi</td></tr>' + FISSI.map(([t, n]) => `<tr><th>${esc(t)}</th><td>${esc(n)}</td></tr>`).join('') + '</table>';
+  h += `<p class="tenue nota-tasti" role="status">${esc(nota || 'Per cambiare un tasto: clic sul tasto, poi premi quello nuovo (Esc annulla, Canc lo toglie).')}</p>
+    <div class="bottoni"><button type="button" data-a="tasti-predefiniti"${Object.keys(tastiPersonali).length ? '' : ' disabled'}>Ripristina i tasti predefiniti</button><button type="button" data-a="manuale">Apri il manuale (F1)</button></div>`;
+  $('tabella-tasti').innerHTML = h;
+}
+function salvaTasti(nota) {
+  tasti = mappaTasti(tastiPersonali);
+  try { localStorage.setItem('velum.tasti', JSON.stringify(tastiPersonali)); } catch { /* facoltativo */ }
+  costruisciTasti(nota);
+}
+$('tabella-tasti').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tasto) { inAscolto = inAscolto === b.dataset.tasto ? null : b.dataset.tasto; costruisciTasti(inAscolto ? 'Premi il nuovo tasto.' : ''); const n = $('tabella-tasti').querySelector('.ascolta'); if (n) n.focus(); }
+  else if (b.dataset.a === 'tasti-predefiniti') { tastiPersonali = {}; inAscolto = null; salvaTasti('Tasti predefiniti ripristinati.'); }
+  else if (b.dataset.a === 'manuale') apriManuale();
+});
+$('finestra-info').addEventListener('keydown', e => {
+  if (!inAscolto) return;
+  if (['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'Tab'].includes(e.key)) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = inAscolto; inAscolto = null;
+  if (e.key === 'Escape') { costruisciTasti(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { tastiPersonali = { ...tastiPersonali, [id]: '' }; salvaTasti('Tasto tolto: l\'azione resta disponibile dai pulsanti.'); return; }
+  const r = assegnaTasto(tastiPersonali, id, e.key);
+  if (r.errore) { costruisciTasti(r.errore); return; }
+  tastiPersonali = r.personali; salvaTasti('Tasto cambiato.');
+}, true);
+$('finestra-info').addEventListener('close', () => { if (inAscolto) { inAscolto = null; costruisciTasti(); } });
+costruisciTasti();
 
 scena.addEventListener('wheel', e => {
   if (!visore || !visore.img) return;

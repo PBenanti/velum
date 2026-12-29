@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velum · Manuale</title>
+<link rel="icon" href="icons/velum.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; --fondo: #1c1917; --carta: #252120; --testo: #ece6df; --tenue: #b8aea4; --accento: #e8873a; --riga: #3a3331; }
+  @media (prefers-color-scheme: light) { :root { color-scheme: light; --fondo: #f6f2ed; --carta: #fff; --testo: #24201d; --tenue: #6b625a; --accento: #b5551a; --riga: #ddd3c9; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--testo); font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
+  .pagina { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; }
+  nav { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav strong { display: block; font: 600 22px Georgia, serif; margin-bottom: 12px; }
+  nav a { display: block; padding: 3px 0; color: var(--tenue); text-decoration: none; }
+  nav a:hover, nav a:focus-visible { color: var(--accento); }
+  main { min-width: 0; }
+  h1 { font: 400 40px/1.15 Georgia, serif; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font: 400 26px/1.2 Georgia, serif; margin: 48px 0 10px; padding-top: 16px; border-top: 1px solid var(--riga); }
+  h3 { font-size: 16px; margin: 22px 0 4px; }
+  p, li { max-width: 68ch; }
+  .sommario { color: var(--tenue); font-size: 18px; }
+  kbd { font: 600 13px ui-monospace, Consolas, monospace; padding: 1px 6px; border: 1px solid var(--riga); border-radius: 4px; background: var(--carta); white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; max-width: 68ch; }
+  th, td { text-align: left; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--riga); vertical-align: top; }
+  th { white-space: nowrap; font-weight: 600; }
+  .nota { border-left: 3px solid var(--accento); padding: 6px 14px; background: var(--carta); margin: 14px 0; max-width: 68ch; }
+  @media (max-width: 760px) { th { white-space: normal; } th, td, p, li { overflow-wrap: anywhere; } h1 { font-size: 32px; } .pagina { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 20px 16px 60px; } nav { position: static; columns: 2; margin-bottom: 16px; } nav strong { column-span: all; } }
+  @media print { nav { display: none; } .pagina { display: block; } body { background: #fff; color: #000; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+<nav aria-label="Indice">
+  <strong>Velum</strong>
+  <a href="#inizio">Per cominciare</a>
+  <a href="#visore">Guardare una foto</a>
+  <a href="#guide">Guide di composizione</a>
+  <a href="#analisi">Viste di analisi</a>
+  <a href="#modifica">Ritaglio e modifiche</a>
+  <a href="#varianti">Varianti ed esportazione</a>
+  <a href="#catalogo">Catalogo</a>
+  <a href="#lezioni">Lezioni e dispensa</a>
+  <a href="#aula">Aula e proiezione</a>
+  <a href="#archivio">Dove stanno i dati</a>
+  <a href="#formati">Formati</a>
+  <a href="#tasti">Tasti</a>
+  <a href="#problemi">Se qualcosa non va</a>
+</nav>
+<main>
+<h1>Manuale di Velum</h1>
+<p class="sommario">Velum serve a studiare la composizione di una fotografia: sovrappone le guide, permette di ritagliare e raddrizzare senza toccare l'originale, e mostra il lavoro agli studenti su un secondo schermo.</p>
+
+<h2 id="inizio">Per cominciare</h2>
+<p>Con <strong>Apri cartella</strong> (<kbd>Ctrl</kbd>+<kbd>O</kbd>) si sceglie una cartella di foto; Velum legge anche le sottocartelle. Funziona in Chrome e in Edge. Negli altri browser si aprono singoli file con <strong>Apri file</strong> o trascinandoli nella finestra, ma le modifiche restano nel browser.</p>
+<p>Le foto non lasciano mai il computer e gli originali non vengono mai riscritti.</p>
+<div class="nota">Alla riapertura il browser può chiedere di riconfermare il permesso sulla cartella. Installando Velum come app, oppure scegliendo «Consenti a ogni visita», la richiesta non compare più e l'ultima cartella si riapre da sola.</div>
+<p>Accanto al nome, in alto a sinistra, c'è sempre la versione in uso. Quando ne esiste una nuova compare un avviso con il pulsante <strong>Aggiorna ora</strong>.</p>
+
+<h2 id="visore">Guardare una foto</h2>
+<p>Le frecce passano da una foto all'altra. La rotella ingrandisce sul punto del cursore, il trascinamento sposta l'immagine, il doppio clic alterna tra immagine adattata e 100%. <kbd>F</kbd> adatta alla finestra, <kbd>Z</kbd> porta al 100%.</p>
+<p>Il pannello a destra ha quattro schede: Catalogo, Modifica, Guide, Aula. <kbd>G</kbd> lo nasconde e lo mostra.</p>
+
+<h2 id="guide">Guide di composizione</h2>
+<p>Nella scheda <strong>Guide</strong> si attivano una o più guide; ognuna ha colore, opacità e spessore propri. Le guide si disegnano sul ritaglio, non sull'intera foto, e seguono la cornice mentre la si sposta.</p>
+<table>
+  <tr><th>Griglie</th><td>Terzi, griglia phi, quinti, griglia libera, centro e assi.</td></tr>
+  <tr><th>Diagonali</th><td>Diagonali, metodo diagonale, triangoli aurei.</td></tr>
+  <tr><th>Aurea</th><td>Spirale aurea, rettangoli aurei.</td></tr>
+  <tr><th>Armature</th><td>Armatura armonica, simmetria dinamica, rettangoli radice, ribaltamento del quadrato.</td></tr>
+  <tr><th>Prospettiva</th><td>Punto di fuga, orizzonte e livella, linee libere: i punti si trascinano sull'immagine e si agganciano ai nodi delle altre guide (<kbd>Alt</kbd> sospende l'aggancio).</td></tr>
+  <tr><th>Formati</th><td>Formati sovrapposti, per vedere come cadrebbe un altro rapporto.</td></tr>
+  <tr><th>Importate</th><td>Un proprio disegno in PNG con trasparenza, SVG o WebP.</td></tr>
+</table>
+<p><kbd>O</kbd> passa alla guida successiva, <kbd>Maiusc</kbd>+<kbd>O</kbd> la ribalta o la ruota, <kbd>H</kbd> nasconde e mostra tutte le guide.</p>
+<h3>Proporzione adattata o vera</h3>
+<p>Spirale, rettangoli aurei e rettangoli radice hanno una proporzione propria. «Adattata al ritaglio» li stira sul formato della foto; «Vera, iscritta» li disegna nella loro proporzione, al centro.</p>
+<h3>Costruzione passo per passo</h3>
+<p>Sotto la guida scelta, i pulsanti ◀ e ▶ (tasti <kbd>,</kbd> e <kbd>.</kbd>) la montano un passo alla volta, con il nome di ciascun passo. Serve a mostrare in aula come nasce una figura invece di farla comparire già fatta.</p>
+
+<h2 id="analisi">Viste di analisi</h2>
+<p>In cima alla scheda Guide, oppure con <kbd>I</kbd>, si cambia il modo di guardare la foto: bianco e nero, tre toni, due toni, masse sfocate, masse a tre toni, contorni. Sono viste, non modifiche: non si salvano, non entrano nell'esportazione e arrivano anche in proiezione. Un'etichetta in alto a sinistra ricorda quale vista è attiva.</p>
+
+<h2 id="modifica">Ritaglio e modifiche</h2>
+<p><kbd>C</kbd> apre il ritaglio: si trascinano i lati e gli angoli della cornice, oppure la cornice intera. <kbd>Invio</kbd> o <kbd>Esc</kbd> chiudono. Il formato si sceglie dal menu; <kbd>X</kbd> scambia verticale e orizzontale.</p>
+<table>
+  <tr><th>Angolo</th><td>Rotazione fine fino a 45°. Con <kbd>L</kbd> si traccia una linea che dovrebbe essere orizzontale o verticale e Velum raddrizza di conseguenza.</td></tr>
+  <tr><th>Prospettiva</th><td>Due cursori, verticale e orizzontale, per le linee che convergono.</td></tr>
+  <tr><th>Rotazioni</th><td>Passi di 90° e specchio, in orizzontale e in verticale.</td></tr>
+  <tr><th>Luce e colore</th><td>Luminosità, contrasto, saturazione, bianco e nero.</td></tr>
+</table>
+<p>Il doppio clic su un cursore lo riporta a zero. <kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla, <strong>Originale</strong> toglie tutte le modifiche.</p>
+<p>Ogni modifica è una descrizione, non un'immagine nuova: sta in un file <code>.compo.json</code> che Velum chiama ricetta.</p>
+
+<h2 id="varianti">Varianti ed esportazione</h2>
+<p>Una foto può avere più varianti, ciascuna con il suo ritaglio, le sue regolazioni e le sue guide. <kbd>V</kbd> le mostra affiancate; un clic ne sceglie una.</p>
+<p>In fondo alla scheda Modifica si esporta in JPEG, PNG o WebP, a piena risoluzione o con un lato lungo a scelta, con o senza guide impresse. Velum non sovrascrive mai un file esistente.</p>
+
+<h2 id="catalogo">Catalogo</h2>
+<p><kbd>M</kbd> apre la griglia delle miniature, <kbd>T</kbd> la striscia in basso. Voti, bandiere, etichette e parole chiave valgono per la foto aperta o per quella selezionata in griglia.</p>
+<table>
+  <tr><th><kbd>0</kbd>–<kbd>5</kbd></th><td>Voto in stelle.</td></tr>
+  <tr><th><kbd>6</kbd>–<kbd>9</kbd></th><td>Etichetta rossa, gialla, verde, blu.</td></tr>
+  <tr><th><kbd>S</kbd> <kbd>R</kbd> <kbd>U</kbd></th><td>Scelta, scartata, nessuna bandiera.</td></tr>
+</table>
+<p>I filtri restringono l'elenco per voto, bandiera, etichetta, parola, formato, nome o alle sole foto modificate. <strong>Rileggi cartella</strong> ritrova le foto aggiunte, tolte o spostate.</p>
+<p>Voti, etichette e parole chiave dati in Lightroom, Capture One o Bridge vengono letti dai file <code>.xmp</code> o dai dati dentro la foto, una volta sola e solo dove Velum non ha già un valore. Velum non scrive mai in quei file.</p>
+
+<h2 id="lezioni">Lezioni e dispensa</h2>
+<p>Una lezione è una sequenza ordinata di foto. <strong>Aggiungi questa foto</strong> la inserisce con la variante attiva in quel momento. <strong>Avvia la lezione</strong> limita lo sfoglio a quella sequenza, nell'ordine scelto, e ogni foto si apre con la sua variante.</p>
+<p><strong>Esporta la lezione in PDF</strong> prepara una dispensa: una copertina e una pagina per foto, con variante, annotazioni e, a scelta, guide, note del docente, nomi dei file e dati di scatto.</p>
+
+<h2 id="aula">Aula e proiezione</h2>
+<p><kbd>P</kbd> apre la finestra di proiezione, da portare sul secondo schermo: mostra solo l'immagine e le guide, e segue in tempo reale ciò che si fa nella finestra principale. Un clic nella finestra, o <kbd>F</kbd>, la porta a tutto schermo.</p>
+<table>
+  <tr><th><kbd>B</kbd></th><td>Blocca la proiezione: gli studenti continuano a vedere l'ultima immagine mentre si prepara la successiva.</td></tr>
+  <tr><th><kbd>N</kbd></th><td>Schermo nero.</td></tr>
+  <tr><th><kbd>A</kbd></th><td>Penna per annotare sull'immagine.</td></tr>
+  <tr><th>Vista</th><td>Singola, prima e dopo, varianti affiancate.</td></tr>
+  <tr><th>Didascalia</th><td>Nome della foto, mostrato o sostituito da un numero, e dati di scatto.</td></tr>
+</table>
+<p>Le note del docente restano nella finestra principale e non vanno mai in proiezione.</p>
+
+<h2 id="archivio">Dove stanno i dati</h2>
+<p>Di norma ogni foto modificata ha accanto il suo file <code>.compo.json</code> e la cartella contiene <code>velum-catalogo.json</code> con voti, parole e lezioni.</p>
+<p>Dalla scheda Catalogo, sezione <strong>Archivio</strong>, si può scegliere una cartella a parte, per esempio dentro OneDrive o Google Drive sincronizzati sul computer. Velum scrive lì; la copia nel cloud la fa il programma di sincronizzazione. Per ogni cartella di foto si crea una sottocartella con lo stesso nome: due cartelle di foto con lo stesso nome vanno quindi evitate.</p>
+<p>Restano solo nel browser, e si perdono cancellandone i dati: le miniature (che si rigenerano), i disegni delle guide importate, i tasti personalizzati.</p>
+
+<h2 id="formati">Formati</h2>
+<table>
+  <tr><th>JPEG, PNG, WebP, AVIF, GIF, BMP, TIFF</th><td>Aperti direttamente.</td></tr>
+  <tr><th>DNG</th><td>Velum mostra l'anteprima che la fotocamera ha già sviluppato e messo nel file. Un'etichetta in alto a destra ne dice la misura; se è arancione, l'anteprima è più piccola del sensore, e zoom ed esportazione si fermano a quella misura.</td></tr>
+  <tr><th>HEIC</th><td>Aperti anche in Chrome ed Edge; senza dati di scatto.</td></tr>
+  <tr><th>DNG con JPEG accanto</th><td>Si lavora sul JPEG; la griglia segna «RAW».</td></tr>
+</table>
+
+<h2 id="tasti">Tasti</h2>
+<p>La finestra delle informazioni (<kbd>?</kbd>) elenca tutti i tasti. Quelli delle azioni si cambiano: un clic sul tasto, poi il tasto nuovo. <kbd>Esc</kbd> annulla, <kbd>Canc</kbd> toglie il tasto all'azione. Non si possono assegnare cifre, più, meno, frecce e tasti funzione.</p>
+<p>Questo manuale cita i tasti predefiniti.</p>
+
+<h2 id="problemi">Se qualcosa non va</h2>
+<table>
+  <tr><th>La versione non cambia</th><td>Se l'avviso di aggiornamento non compare, chiudere tutte le finestre di Velum e riaprirlo.</td></tr>
+  <tr><th>Una foto non si apre</th><td>Velum lo dice a tutto schermo. Per un DNG senza anteprima sviluppata serve lo sviluppo del dato grezzo, che Velum non fa.</td></tr>
+  <tr><th>«Cartella dei dati non raggiungibile»</th><td>Il disco o la sincronizzazione non sono attivi. Velum salva intanto accanto alle foto; «Ricollega la cartella» nella sezione Archivio ripristina.</td></tr>
+  <tr><th>La proiezione non si apre</th><td>Il browser può bloccare la nuova finestra: consentire le finestre a comparsa per Velum.</td></tr>
+  <tr><th>Lentezza con foto molto grandi</th><td><kbd>D</kbd> mostra la memoria usata e i tasselli caricati.</td></tr>
+</table>
+</main>
+</div>
+</body>
+</html>

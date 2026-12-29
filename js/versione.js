@@ -1,9 +1,14 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.11.0';
+export const VERSIONE = '0.12.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.12.0', data: '2026-12-29', voci: [
+    'Manuale d\'uso dentro l\'app: tasto F1, oppure dalla finestra delle informazioni.',
+    'Scorciatoie configurabili: nella finestra delle informazioni un clic su un tasto permette di cambiarlo. Con le tastiere italiane ora funzionano anche i tasti che richiedono AltGr.',
+    'Dispensa in PDF: dalla sezione Lezioni si esporta la lezione, una pagina per foto con variante, guide, annotazioni e, a richiesta, note del docente.',
+  ] },
   { v: '0.11.0', data: '2026-12-29', voci: [
     'Correzione prospettica nella scheda Modifica: due cursori, verticale e orizzontale, per raddrizzare le linee che convergono. Non distruttiva, con ritaglio, confronto, proiezione ed esportazione.',
     'Guide importate: un proprio disegno (PNG con trasparenza, SVG, WebP) si sovrappone alle foto come le altre guide, anche in proiezione e in esportazione.',

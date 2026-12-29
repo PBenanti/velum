@@ -6,6 +6,12 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 
 ## Stato
 
+**Tappa 7, rifinitura** (versione 0.12.0)
+
+- manuale d'uso (`manuale.html`, tasto F1), disponibile anche senza rete
+- scorciatoie configurabili dalla finestra delle informazioni; le scelte restano nel browser
+- dispensa in PDF di una lezione: copertina e una pagina A4 orizzontale per foto, con variante, guide, annotazioni e, a richiesta, note del docente; il PDF è scritto dall'app, senza librerie
+
 **Tappa 6, seconda parte: prospettiva e guide importate** (versione 0.11.0)
 
 - correzione prospettica verticale e orizzontale, non distruttiva; il ritaglio resta sempre dentro l'immagine deformata; su canvas 2D (confronto, proiezione, esportazione) la deformazione è resa con una maglia di triangoli
@@ -63,6 +69,8 @@ Voti, bandiere, etichette, parole chiave e lezioni stanno nel file `velum-catalo
 
 ## Scorciatoie
 
+Sono i tasti predefiniti: quelli delle azioni si cambiano dalla finestra delle informazioni (`?`).
+
 | Tasto | Azione |
 | --- | --- |
 | Ctrl+O | Apri una cartella |
@@ -116,6 +124,9 @@ Nessun passaggio di compilazione: file statici, moduli JavaScript.
 - `js/resa.js`, `js/esporta.js` resa su canvas e salvataggio dei file esportati
 - `js/aula.js`, `proiezione.html`, `js/proiezione.js` aula e finestra di proiezione (canale tra finestre della stessa app)
 - `js/catalogo.js`, `js/griglia.js`, `js/miniature.js`, `js/exif.js` catalogo, griglia e striscia, miniature, dati di scatto
+- `js/tasti.js` scorciatoie configurabili (modulo puro)
+- `js/pdf.js`, `js/lezione-pdf.js` scrittura del PDF e dispensa di una lezione
+- `manuale.html` manuale d'uso
 - `js/importate.js` guide importate (archivio nel browser)
 - `js/aspetto.js` regolazioni di luce e colore e viste di analisi (modulo puro)
 - `js/dng.js`, `js/xmp.js` lettura dei DNG e dei metadati XMP (moduli puri)

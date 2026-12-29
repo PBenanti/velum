@@ -55,7 +55,8 @@ export function riconcilia(foto, percorsiPresenti, impronteNuove) {
 }
 
 export class Catalogo {
-  constructor({ pannello, archivio, avviso, alFiltro, alMeta, corrente, voci, riscansiona, vaiA, ricarica }) {
+  constructor({ pannello, archivio, avviso, alFiltro, alMeta, corrente, voci, riscansiona, vaiA, ricarica, esportaPdf }) {
+    this.esportaPdf = esportaPdf || (() => {}); this.pdf = { guide: true, note: false, nomi: true, dati: true };
     this.ricarica = ricarica || (() => {});
     Object.assign(this, { pannello, archivio });
     this.avviso = avviso || (() => {}); this.alFiltro = alFiltro || (() => {}); this.alMeta = alMeta || (() => {});
@@ -184,7 +185,10 @@ export class Catalogo {
       ${lez ? `<label class="campo"><span>Nome</span><input type="text" data-c="nome-lezione" maxlength="60" value="${esc(lez.nome)}"></label>` : ''}
       <div class="bottoni"><button type="button" data-a="nuova-lezione">Nuova</button><button type="button" data-a="aggiungi"${lez && voce ? '' : ' disabled'} title="Aggiunge la foto che stai guardando, con la variante attiva">Aggiungi questa foto</button></div>
       ${lez ? `<ol class="voci-lezione">${lez.voci.map((x, i) => `<li><button type="button" class="collegamento" data-vai="${i}" title="${esc(x.percorso)}">${esc(x.percorso.split('/').pop())}</button><span class="bottoni"><button type="button" class="icona piccolo" data-su="${i}" aria-label="Sposta su"${i ? '' : ' disabled'}>↑</button><button type="button" class="icona piccolo" data-giu="${i}" aria-label="Sposta giù"${i < lez.voci.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="icona piccolo" data-togli="${i}" aria-label="Togli dalla lezione">✕</button></span></li>`).join('')}</ol>
-      <div class="bottoni"><button type="button" data-a="avvia" class="${this.inLezione ? '' : 'primario'}" aria-pressed="${this.inLezione}"${lez.voci.length ? '' : ' disabled'}>${this.inLezione ? 'Esci dalla lezione' : 'Avvia la lezione'}</button><button type="button" data-a="elimina-lezione">Elimina</button></div>` : '<p class="tenue">Una lezione è una sequenza ordinata di foto, ciascuna con la sua variante e le sue guide.</p>'}
+      <div class="bottoni"><button type="button" data-a="avvia" class="${this.inLezione ? '' : 'primario'}" aria-pressed="${this.inLezione}"${lez.voci.length ? '' : ' disabled'}>${this.inLezione ? 'Esci dalla lezione' : 'Avvia la lezione'}</button><button type="button" data-a="elimina-lezione">Elimina</button></div>
+      <div class="pdf-lezione"><p class="titolo-costruzione">Dispensa in PDF</p>
+        <div class="spunte">${[['guide', 'Guide'], ['note', 'Note del docente'], ['nomi', 'Nomi dei file'], ['dati', 'Dati di scatto']].map(([k, t]) => `<label><input type="checkbox" data-pdf="${k}" ${this.pdf[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>
+        <div class="bottoni"><button type="button" data-a="pdf-lezione"${lez.voci.length ? '' : ' disabled'} title="Una pagina per foto, con la variante scelta per la lezione">Esporta la lezione in PDF…</button></div></div>` : '<p class="tenue">Una lezione è una sequenza ordinata di foto, ciascuna con la sua variante e le sue guide.</p>'}
       <h2>Archivio</h2>${this._archivio()}`;
     this.pannello.innerHTML = h;
   }
@@ -236,6 +240,7 @@ export class Catalogo {
       const b = e.target.closest('button'); if (!b) return;
       const voce = this.corrente(), d = b.dataset, lez = this.lezioni[this.lezione];
       if (['scegli-dati', 'ricollega-dati', 'accanto-foto', 'copia-dati'].includes(d.a)) { this._cambiaArchivio(d.a); return; }
+      if (d.a === 'pdf-lezione' && lez) { this.esportaPdf(lez, { ...this.pdf }); return; }
       if (d.voto) { const n = +d.voto; this.imposta(voce, 'voto', this.meta(voce).voto === n ? 0 : n); }
       else if (d.bandiera !== undefined) this.imposta(voce, 'bandiera', +d.bandiera);
       else if (d.etichetta !== undefined) this.imposta(voce, 'colore', this.meta(voce).colore === d.etichetta ? '' : d.etichetta);
@@ -258,6 +263,7 @@ export class Catalogo {
     });
     p.addEventListener('change', e => {
       const el = e.target, voce = this.corrente();
+      if (el.dataset.pdf) { this.pdf[el.dataset.pdf] = el.checked; return; }
       if (el.dataset.f) this._filtro(el.dataset.f, el.type === 'checkbox' ? el.checked : el.dataset.f === 'voto' ? +el.value : el.value);
       else if (el.dataset.c === 'ordine') { this.ordine = el.value; this.alFiltro(); }
       else if (el.dataset.c === 'lezione') { this.lezione = +el.value; this.costruisci(); if (this.inLezione) this.alFiltro(true); }
