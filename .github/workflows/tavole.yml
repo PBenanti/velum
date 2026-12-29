@@ -1,0 +1,23 @@
+name: Tavole della guida
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['strumenti/tavole-richieste.json']
+permissions:
+  contents: write
+jobs:
+  cerca:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node strumenti/tavole-cerca.mjs
+      - name: Pubblica sul ramo candidati
+        run: |
+          mkdir /tmp/esito && cp -r candidati /tmp/esito/
+          cd /tmp/esito && git init -q -b candidati
+          git config user.name "velum-tavole" && git config user.email "noreply@github.com"
+          git add -A && git commit -qm "Candidati per le tavole"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" candidati
