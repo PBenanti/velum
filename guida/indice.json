@@ -122,13 +122,15 @@
      "n": 15,
      "id": "15",
      "titolo": "Da dove vengono le regole",
-     "sommario": "Dalla pittura alla fotografia: chi le ha scritte e quando."
+     "sommario": "Dalla pittura alla fotografia: chi le ha scritte e quando.",
+     "pronto": true
     },
     {
      "n": 16,
      "id": "16",
      "titolo": "Chi le ha contestate",
-     "sommario": "Avanguardie, strada, colore; e la verifica sperimentale."
+     "sommario": "Avanguardie, strada, colore; e la verifica sperimentale.",
+     "pronto": true
     }
    ]
   },

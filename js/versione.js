@@ -1,9 +1,12 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.25.0';
+export const VERSIONE = '0.26.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.26.0', data: '2026-12-29', voci: [
+    'Guida alla composizione: la parte quarta, «La storia», è completa. Capitolo 15 (Da dove vengono le regole), con una cronologia dal 1435 al 2006, e capitolo 16 (Chi le ha contestate).',
+  ] },
   { v: '0.25.0', data: '2026-12-29', voci: [
     'Guida alla composizione: la parte terza, «Lo scarto», è completa. Capitoli 11 (Rompere la griglia), 12 (Tensione e squilibrio), 13 (Contro la prospettiva) e 14 (Il caso e l’istante), con tredici tavole commentate.',
   ] },
