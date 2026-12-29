@@ -1,7 +1,6 @@
-{"larghezza": 1600, "candidati": 5, "voci": [
- {"id": "lange-migrant-mother", "cerca": "Lange Migrant Mother"},
- {"id": "lange-migrant-mother-b", "cerca": "Migrant Mother Nipomo California"},
- {"id": "moholy-balconi", "cerca": "Moholy-Nagy Bauhaus"},
- {"id": "moholy-balconi-b", "cerca": "Moholy-Nagy Balkone"},
- {"id": "moholy-altro", "cerca": "László Moholy-Nagy photograph"}
+{"larghezza": 1600, "candidati": 4, "voci": [
+ {"id": "blossfeldt", "cerca": "Karl Blossfeldt Urformen der Kunst"},
+ {"id": "blossfeldt-b", "cerca": "Blossfeldt Adiantum pedatum"},
+ {"id": "muybridge", "cerca": "Muybridge The Horse in Motion 1878"},
+ {"id": "modotti", "cerca": "Tina Modotti Roses 1924"}
 ]}
