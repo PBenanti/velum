@@ -696,5 +696,18 @@
    "terzi"
   ],
   "verticale": true
+ },
+ "capa-omaha-beach": {
+  "autore": "Robert Capa",
+  "titolo": "Omaha Beach, Normandia, 6 giugno 1944",
+  "anno": "1944",
+  "fonte": "File fornito dall’autore della guida",
+  "diritti": "Pubblico dominio in Italia: autore morto nel 1954. Negli Stati Uniti: International Center of Photography / Magnum Photos",
+  "file": "tavole/capa-omaha-beach.jpg",
+  "guide": [
+   "terzi",
+   "diagonali",
+   "centro"
+  ]
  }
 }
