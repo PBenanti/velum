@@ -6,7 +6,7 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 
 ## Stato
 
-**Nuovo aspetto «Grafite neutra»** (versione 0.15.0: prima configurazione con la cartella dei dati, anche in una cartella condivisa di OneDrive o Google Drive)
+**Nuovo aspetto «Grafite neutra»** (versione 0.16.0: prima tappa delle icone, su barra in alto, proiezione e lezione)
 
 - manuale d'uso (`manuale.html`, tasto F1), disponibile anche senza rete
 - scorciatoie configurabili dalla finestra delle informazioni; le scelte restano nel browser

@@ -1,0 +1,86 @@
+// Icone di Velum: un solo set, disegnato su griglia 24 × 24 a solo contorno (tratto 1,75, terminazioni arrotondate).
+// Il pieno (classe «p») è riservato agli stati; «v» è un velo, «d» un tratteggio per ciò che è riferimento o guida.
+// Il colore viene dal testo del pulsante, così l'icona segue da sola tema, stato attivo e disattivato.
+export const ICONE = {
+  'catalogo': '<rect x="3.5" y="4.5" width="7" height="6" rx="1"/><rect x="13.5" y="4.5" width="7" height="6" rx="1"/><rect x="3.5" y="13.5" width="7" height="6" rx="1"/><rect x="13.5" y="13.5" width="7" height="6" rx="1"/>',
+  'studio': '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 10v4M10 12h4"/>',
+  'foto-prec': '<path d="M14.5 6l-6 6 6 6"/>',
+  'foto-succ': '<path d="M9.5 6l6 6-6 6"/>',
+  'annulla': '<path d="M8 5L3.5 9.5 8 14"/><path d="M3.5 9.5H14a5.25 5.25 0 0 1 0 10.5h-3.5"/>',
+  'ripeti': '<path d="M16 5l4.5 4.5L16 14"/><path d="M20.5 9.5H10A5.25 5.25 0 0 0 10 20h3.5"/>',
+  'menu': '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  'chiudi': '<path d="M6 6l12 12M18 6L6 18"/>',
+  'proiezione': '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v2.5M8 21l4-2.5 4 2.5"/>',
+  'diretta': '<circle class="p" cx="12" cy="12" r="3.5"/><path d="M6.8 6.8a7.4 7.4 0 0 0 0 10.4M17.2 6.8a7.4 7.4 0 0 1 0 10.4"/>',
+  'bloccata': '<rect x="2.5" y="3.5" width="19" height="14" rx="1.5"/><path d="M12 17.5V21M8 21h8"/><rect x="8.75" y="10" width="6.5" height="4.5" rx="1"/><path d="M10.2 10V8.4a1.8 1.8 0 0 1 3.6 0V10"/>',
+  'nero': '<rect x="2.5" y="3.5" width="19" height="14" rx="1.5"/><rect class="p" x="5" y="6" width="14" height="9" rx=".5"/><path d="M12 17.5V21M8 21h8"/>',
+  'puntatore': '<path d="M5 3.5l13 7.2-5.6 1.4 3.4 6.2-2.4 1.3-3.4-6.2-4 4.1z"/>',
+  'penna': '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8.5 19z"/><path d="M14.5 6l3 3"/>',
+  'gomma': '<path d="M4.5 15l8.6-8.6a2 2 0 0 1 2.8 0l2.7 2.7a2 2 0 0 1 0 2.8L12 18.5H8z"/><path d="M9.5 10l5 5M4 21h16"/>',
+  'cartella': '<path d="M3.5 18.5V6.5A1.5 1.5 0 0 1 5 5h4l2 2.5h7A1.5 1.5 0 0 1 19.5 9v1.5"/><path d="M3.5 18.5l2.3-7a1.5 1.5 0 0 1 1.4-1H20a1 1 0 0 1 1 1.3l-2 6a1 1 0 0 1-1 .7z"/>',
+  'file': '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4"/>',
+  'dati': '<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4L11 8h8a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/><ellipse cx="12" cy="12" rx="3" ry="1.2"/><path d="M9 12v3.4c0 .7 1.3 1.2 3 1.2s3-.5 3-1.2V12"/>',
+  'sole': '<circle cx="12" cy="12" r="3.75"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  'luna': '<path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/>',
+  'manuale': '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+  'info': '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle class="p" cx="12" cy="7.8" r="1"/>',
+  'striscia': '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 14.5h18M9 14.5V20M15 14.5V20"/>',
+  'pannello': '<rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M14.5 4.5v15"/><path class="v" d="M14.5 4.5h5A1.5 1.5 0 0 1 21 6v12a1.5 1.5 0 0 1-1.5 1.5h-5z"/>',
+  'adatta': '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  'scena': '<path class="v" fill-rule="evenodd" d="M4.5 3.5h15a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM7 8v8h10V8z"/><rect x="2.5" y="3.5" width="19" height="17" rx="2"/><rect x="7" y="8" width="10" height="8" rx="1"/>',
+  'guide': '<rect x="3" y="4.5" width="18" height="15" rx="1"/><path d="M9 4.5v15M15 4.5v15M3 9.5h18M3 14.5h18"/>',
+  'occhio': '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  'alone': '<path d="M5 19L19 5"/><path class="d" d="M4 15L15 4M9 20L20 9"/>',
+  'calamita': '<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/><path d="M6 8h4M14 8h4"/>',
+  'cursori': '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/>',
+  'togli': '<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  'ribalta-o': '<path class="d" d="M12 3v18"/><path d="M9 7v10l-5.5-5zM15 7v10l5.5-5z"/>',
+  'ribalta-v': '<path class="d" d="M3 12h18"/><path d="M7 9h10l-5-5.5zM7 15h10l-5 5.5z"/>',
+  'ruota-guida': '<rect class="d" x="4" y="10" width="10" height="10" rx="1"/><path d="M9 5.5h5.5a4 4 0 0 1 4 4V14M16 11.5l2.5 2.5 2.5-2.5"/>',
+  'passo-indietro': '<path d="M6.5 6v12M18 6v12l-8-6z"/>',
+  'passo-avanti': '<path d="M17.5 6v12M6 6v12l8-6z"/>',
+  'passo-tutta': '<path d="M20 6v12M4 7v10l6-5zM11 7v10l6-5z"/>',
+  'piu': '<path d="M12 5v14M5 12h14"/>',
+  'analisi': '<path class="p" d="M4 4h5.3v16H4z"/><path class="v" d="M9.3 4h5.4v16H9.3z" style="fill-opacity:.45"/><rect x="4" y="4" width="16" height="16" rx="1"/>',
+  'ritaglio': '<path d="M7 3v14h14M3 7h14v14"/>',
+  'raddrizza': '<path class="d" d="M3 12h18"/><circle cx="5.5" cy="15.5" r="2"/><circle cx="18.5" cy="8.5" r="2"/><path d="M7.25 14.55l9.5-5.1"/>',
+  'convergenti': '<circle cx="8" cy="5" r="1.5"/><circle cx="16" cy="5" r="1.5"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="19" r="1.5"/><path d="M5.3 17.5l2.4-11M18.7 17.5l-2.4-11"/>',
+  'scambia': '<rect x="3" y="6" width="9" height="14" rx="1.5"/><rect x="3" y="11" width="14" height="9" rx="1.5"/><path d="M15 4.5a5 5 0 0 1 5 5M18.5 8l1.5 2 1.5-2"/>',
+  'ruota-sx': '<rect x="10" y="10" width="10" height="10" rx="1"/><path d="M15 5.5H9.5a4 4 0 0 0-4 4V14M8 11.5L5.5 14 3 11.5"/>',
+  'ruota-dx': '<rect x="4" y="10" width="10" height="10" rx="1"/><path d="M9 5.5h5.5a4 4 0 0 1 4 4V14M16 11.5l2.5 2.5 2.5-2.5"/>',
+  'specchia-o': '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14M8.5 10l-2 2 2 2M15.5 10l2 2-2 2"/>',
+  'specchia-v': '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 12h18M10 9l2-2 2 2M10 15l2 2 2-2"/>',
+  'originale': '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/><circle class="p" cx="12" cy="12" r="1.2"/>',
+  'luce': '<circle cx="12" cy="12" r="3.75"/><path class="p" d="M12 8.25a3.75 3.75 0 0 1 0 7.5z"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  'varianti': '<rect x="8" y="8" width="12.5" height="12.5" rx="1.5"/><path d="M5 16V5.5A1.5 1.5 0 0 1 6.5 4H16"/>',
+  'variante-nuova': '<rect x="8" y="8" width="12.5" height="12.5" rx="1.5"/><path d="M5 16V5.5A1.5 1.5 0 0 1 6.5 4H16M14.25 11.5v5.5M11.5 14.25H17"/>',
+  'confronta': '<rect x="3" y="5" width="7.5" height="14" rx="1"/><rect x="13.5" y="5" width="7.5" height="14" rx="1"/>',
+  'cestino': '<path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.5 10.5v6M13.5 10.5v6"/>',
+  'esporta': '<path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15M12 15V4M8 8l4-4 4 4"/>',
+  'pdf': '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M12 10.5v6M9.5 14l2.5 2.5 2.5-2.5"/>',
+  'lezione': '<rect x="3" y="8" width="5" height="6" rx=".75"/><rect x="9.5" y="8" width="5" height="6" rx=".75"/><rect x="16" y="8" width="5" height="6" rx=".75"/><path d="M3 18h11.5"/>',
+  'lezione-aggiungi': '<path d="M4 6h11M4 11h11M4 16h6M17.5 13v7M14 16.5h7"/>',
+  'avvia': '<circle cx="12" cy="12" r="8.5"/><path d="M10 8.2v7.6l6-3.8z"/>',
+  'esci': '<path d="M13 4.5H6.5v15H13M10.5 12h10M17.5 9l3 3-3 3"/>',
+  'freccia-sx': '<path d="M20 12H4M10 6l-6 6 6 6"/>',
+  'freccia-dx': '<path d="M4 12h16M14 6l6 6-6 6"/>',
+  'stella': '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8 6.9 19.5l1-5.7-4.1-4 5.7-.8z"/>',
+  'stella-piena': '<path class="p" d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8 6.9 19.5l1-5.7-4.1-4 5.7-.8z"/><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8 6.9 19.5l1-5.7-4.1-4 5.7-.8z"/>',
+  'bandiera-piena': '<path class="p" d="M6 5h11l-2 3.5 2 3.5H6z"/><path d="M6 21V4M6 5h11l-2 3.5 2 3.5H6"/>',
+  'bandiera': '<path d="M6 21V4M6 5h11l-2 3.5 2 3.5H6"/>',
+  'bandiera-no': '<path d="M6 21V4M6 5h6M6 12h5M15 5l5 5M20 5l-5 5"/>',
+  'imbuto': '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
+  'lente': '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+  'rileggi': '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>',
+};
+
+// Codice SVG di un'icona. Accanto a un testo è decorativa, quindi nascosta ai lettori di schermo:
+// un pulsante di sola icona deve avere il suo aria-label.
+export function icona(nome, misura = 18) {
+  const d = ICONE[nome]; if (!d) return '';
+  return `<svg class="ico" width="${misura}" height="${misura}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
+}
+// Mette le icone nei segnaposto della pagina: <span data-ico="nome" data-misura="16"></span>.
+export function vestiIcone(radice = document) {
+  for (const el of radice.querySelectorAll('[data-ico]')) { el.outerHTML = icona(el.dataset.ico, +el.dataset.misura || 18); }
+}

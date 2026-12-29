@@ -1,9 +1,15 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.15.0';
+export const VERSIONE = '0.16.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.16.0', data: '2026-12-29', voci: [
+    'Icone, prima tappa: barra in alto, proiezione, lavagna e barra della lezione. Un solo set disegnato per Velum, a contorno, che segue da solo tema e stato.',
+    'Proiezione: onde per «In diretta», schermo con lucchetto per «Bloccata», schermo oscurato per «Nero»; «Chiudi» ha il testo ed è staccato dai tre stati.',
+    'Barra della lezione: frecce con l’asta per le foto, triangolo con barretta per i passi della costruzione, e un pulsante nuovo per mostrare la guida intera.',
+    'Catalogo/Studio e i tre stati della proiezione sono ora dichiarati come scelte tra alternative: con il fuoco su una, le frecce passano alla vicina.',
+  ] },
   { v: '0.15.0', data: '2026-12-29', voci: [
     'Prima configurazione: al primo avvio la schermata iniziale chiede dove tenere i dati, in una cartella a parte (per esempio dentro OneDrive o Google Drive sincronizzati) oppure accanto alle foto.',
     'Alla scelta della cartella Velum controlla di poterci scrivere e riconosce i dati già presenti: cataloghi e guide importate arrivati da un altro computer o da una cartella condivisa.',

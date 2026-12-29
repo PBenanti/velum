@@ -17,6 +17,8 @@ import { Miniature } from './miniature.js';
 import { Catalogo, filtriAttivi, COLORI } from './catalogo.js';
 import { Griglia } from './griglia.js';
 import { VERSIONE } from './versione.js';
+import { icona, vestiIcone } from './icone.js';
+vestiIcone();
 
 export { VERSIONE };
 const $ = id => document.getElementById(id);
@@ -413,7 +415,8 @@ $('btn-guide').addEventListener('click', pannelloGuide);
 function sincronizzaAmbiente() {
   const inCatalogo = griglia.aperta;
   document.body.dataset.ambiente = inCatalogo ? 'catalogo' : 'studio';
-  $('btn-griglia').setAttribute('aria-pressed', String(inCatalogo)); $('btn-studio').setAttribute('aria-pressed', String(!inCatalogo));
+  $('btn-griglia').setAttribute('aria-checked', String(inCatalogo)); $('btn-studio').setAttribute('aria-checked', String(!inCatalogo));
+  $('btn-griglia').tabIndex = inCatalogo ? 0 : -1; $('btn-studio').tabIndex = inCatalogo ? -1 : 0;
   $('colonna-catalogo').hidden = !inCatalogo; $('pannello-catalogo').hidden = !inCatalogo;
   aggiornaBarra(); catalogo.costruisci(); aggiornaLezione(); sincronizzaProiezione();
   if (visore) visore.ridisegna();
@@ -523,6 +526,18 @@ async function azioneSetup(az) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-setup]'); if (b) azioneSetup(b.dataset.setup); });
 
+// Scelte tra alternative (Catalogo o Studio; In diretta, Bloccata o Nero): con il fuoco su una, le frecce passano alla vicina.
+document.addEventListener('keydown', e => {
+  const r = e.target && e.target.closest ? e.target.closest('[role=radio]') : null;
+  if (!r || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  const tutti = [...r.parentElement.querySelectorAll('[role=radio]:not(:disabled)')], i = tutti.indexOf(r);
+  const gruppo = r.parentElement, verso = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1, altro = tutti[(i + verso + tutti.length) % tutti.length];
+  e.preventDefault(); e.stopPropagation();
+  if (!altro || altro === r) return;
+  const chi = altro.id || altro.dataset.p; altro.click();
+  requestAnimationFrame(() => { const el = altro.isConnected ? altro : (gruppo.isConnected ? gruppo : $('proiezione')).querySelector(`[data-p="${chi}"]`); if (el) el.focus(); });
+}, true);
+
 // Comandi che compaiono in più punti (menu, schermata di benvenuto).
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b) return;
@@ -537,11 +552,6 @@ document.addEventListener('click', e => {
 try { impostaTema(localStorage.getItem('velum.tema') || 'scuro'); impostaScena(localStorage.getItem('velum.scena') || 'scuro'); } catch { impostaTema('scuro'); impostaScena('scuro'); }
 
 // ---------- Proiezione: comando sempre in alto, cornice ambra quando è bloccata, strumenti di lavagna ----------
-const ICONE = {
-  diretta: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="currentColor"/></svg>',
-  bloccata: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" width="3" height="10" fill="currentColor"/><rect x="6" width="3" height="10" fill="currentColor"/></svg>',
-  nero: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" fill="currentColor"/></svg>',
-};
 function sincronizzaProiezione() {
   if (!aula || !griglia) return;
   const connessa = !!aula.connessa, stato = !connessa ? 'spenta' : aula.nero ? 'nero' : aula.bloccata ? 'bloccata' : 'diretta';
@@ -549,12 +559,10 @@ function sincronizzaProiezione() {
   if (chiave !== statoProiezione) {
     statoProiezione = chiave;
     $('proiezione').innerHTML = !connessa
-      ? `<button type="button" data-p="apri" title="Apre la finestra da portare sul secondo schermo (P)"${aula.canale ? '' : ' disabled'}>Apri la proiezione</button>`
-      : `<div class="segmenti" role="group" aria-label="Proiezione sul secondo schermo">
-          <button type="button" class="diretta" data-p="diretta" aria-pressed="${stato === 'diretta'}" title="Gli studenti vedono ciò che fai">${ICONE.diretta}In diretta</button>
-          <button type="button" class="bloccata" data-p="bloccata" aria-pressed="${stato === 'bloccata'}" title="Gli studenti restano sull'ultima immagine (B)">${ICONE.bloccata}Bloccata</button>
-          <button type="button" class="nero" data-p="nero" aria-pressed="${stato === 'nero'}" title="Schermo nero (N)">${ICONE.nero}Nero</button>
-        </div><button type="button" class="icona nudo" data-p="chiudi" aria-label="Chiudi la proiezione" title="Chiudi la proiezione">✕</button>`;
+      ? `<button type="button" data-p="apri" title="Apre la finestra da portare sul secondo schermo (P)"${aula.canale ? '' : ' disabled'}>${icona('proiezione')}Apri la proiezione</button>`
+      : `<div class="segmenti" role="radiogroup" aria-label="Proiezione sul secondo schermo">
+          ${[['diretta', 'In diretta', 'Gli studenti vedono ciò che fai'], ['bloccata', 'Bloccata', 'Gli studenti restano sull\'ultima immagine (B)'], ['nero', 'Nero', 'Schermo nero (N)']].map(([k, t, d]) => `<button type="button" role="radio" class="${k}" data-p="${k}" aria-checked="${stato === k}" tabindex="${stato === k ? 0 : -1}" title="${d}">${icona(k)}${t}</button>`).join('')}
+        </div><span class="divisore" aria-hidden="true"></span><button type="button" class="nudo" data-p="chiudi" title="Chiude la finestra di proiezione">${icona('chiudi', 16)}Chiudi</button>`;
   }
   const fermo = connessa && aula.bloccata && !aula.nero;
   $('cornice-blocco').hidden = !fermo || griglia.aperta;
@@ -588,10 +596,11 @@ function aggiornaLezione() {
   $('barra-lezione').hidden = !(lez && inStudio && elenco.length);
   if (lez && inStudio) {
     const g = guide && guide.guidaCorrente, r = editor ? editor.riquadroGuide() : null;
-    let passo = '';
-    if (g && r) { const e = guide.statoPassi(); if (e) passo = e.tutta ? `${e.nome}: guida intera` : e.mostrati === 0 ? `${e.nome}: pronta a cominciare` : `Passo ${e.mostrati} di ${e.totale} · ${e.passo}`; }
+    let passo = '', st = null;
+    if (g && r) { const e = st = guide.statoPassi(); if (e) passo = e.tutta ? `${e.nome}: guida intera` : e.mostrati === 0 ? `${e.nome}: pronta a cominciare` : `Passo ${e.mostrati} di ${e.totale} · ${e.passo}`; }
     $('passo-lezione').textContent = passo || 'Nessuna costruzione';
-    for (const b of $('barra-lezione').querySelectorAll('[data-z^=passo]')) b.disabled = !passo;
+    const bz = k => $('barra-lezione').querySelector(`[data-z=${k}]`);
+    bz('passo-indietro').disabled = !st || (!st.tutta && st.mostrati <= 0); bz('passo-avanti').disabled = !st || st.tutta; bz('passo-tutta').disabled = !st || st.tutta;
     $('barra-lezione').querySelector('[data-z=prec]').disabled = !(indice > 0);
     $('barra-lezione').querySelector('[data-z=succ]').disabled = !(indice < elenco.length - 1);
   }
@@ -616,7 +625,7 @@ $('pannello-lezione').addEventListener('click', e => {
 });
 $('barra-lezione').addEventListener('click', e => {
   const b = e.target.closest('[data-z]'); if (!b) return;
-  ({ prec: () => mostra(indice - 1), succ: () => mostra(indice + 1), 'passo-indietro': () => guide.passo(-1), 'passo-avanti': () => guide.passo(1) })[b.dataset.z]();
+  ({ prec: () => mostra(indice - 1), succ: () => mostra(indice + 1), 'passo-indietro': () => guide.passo(-1), 'passo-avanti': () => guide.passo(1), 'passo-tutta': () => guide.passo(0) })[b.dataset.z]();
   scena.focus();
 });
 function aggiornaSalvataggio() {

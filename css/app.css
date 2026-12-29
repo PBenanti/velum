@@ -61,10 +61,10 @@ textarea { width: 100%; resize: vertical; }
 .segmenti { display: inline-flex; background: var(--sup2); border: 1px solid var(--ctl); border-radius: 8px; padding: 2px; gap: 2px; }
 .segmenti button { min-height: 28px; padding: 3px 14px; border: 0; background: transparent; color: var(--tenue); font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
 .segmenti button:hover:not(:disabled) { color: var(--testo); }
-.segmenti button[aria-pressed=true]:not(.campione) { background: var(--sup3); color: var(--testo); box-shadow: inset 0 -2px 0 var(--acc); font-weight: 600; }
-.segmenti button.diretta[aria-pressed=true] { background: var(--ok); color: var(--su-ok); box-shadow: none; }
-.segmenti button.bloccata[aria-pressed=true] { background: var(--blocco); color: var(--su-blocco); box-shadow: none; }
-.segmenti button.nero[aria-pressed=true] { background: #000; color: #fff; box-shadow: inset 0 0 0 1px var(--ctl); }
+.segmenti button[aria-pressed=true]:not(.campione), .segmenti button[aria-checked=true] { background: var(--sup3); color: var(--testo); box-shadow: inset 0 -2px 0 var(--acc); font-weight: 600; }
+.segmenti button.diretta[aria-checked=true] { background: var(--ok); color: var(--su-ok); box-shadow: none; }
+.segmenti button.bloccata[aria-checked=true] { background: var(--blocco); color: var(--su-blocco); box-shadow: none; }
+.segmenti button.nero[aria-checked=true] { background: #000; color: #fff; box-shadow: inset 0 0 0 1px var(--ctl); }
 .proiezione { display: flex; align-items: center; gap: 6px; }
 .menu { position: absolute; right: 12px; top: calc(100% + 4px); z-index: 20; min-width: 250px; display: flex; flex-direction: column; padding: 6px; background: var(--sup1); border: 1px solid var(--ctl); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
 .menu button { display: flex; justify-content: space-between; align-items: center; text-align: left; background: transparent; border-color: transparent; }
@@ -326,3 +326,13 @@ img.glifo-importata { width: 34px; height: 22px; object-fit: contain; background
 .benvenuto { overflow-y: auto; justify-content: safe center; }
 .setup-avvio p { max-width: none; }
 .setup-avvio .bottoni { justify-content: flex-start; margin: 0 0 8px; }
+
+/* Icone: un solo set a contorno; il colore viene dal testo del pulsante */
+svg.ico { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; pointer-events: none; }
+svg.ico .p { fill: currentColor; stroke: none; }
+svg.ico .v { fill: currentColor; fill-opacity: .2; stroke: none; }
+svg.ico .d { stroke-dasharray: 2 2.5; stroke-opacity: .6; }
+button:has(> svg.ico) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+button.icona:has(> svg.ico) { padding: 0; }
+.proiezione .divisore { width: 1px; height: 22px; background: var(--bordo); margin: 0 2px; }
+.segmenti button { gap: 7px; }

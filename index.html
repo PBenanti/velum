@@ -16,21 +16,21 @@
 <body>
 <header class="barra">
   <div class="marchio"><img src="icons/velum.svg" alt="" width="26" height="26"><span>Velum</span></div>
-  <nav class="segmenti" aria-label="Ambiente di lavoro">
-    <button id="btn-griglia" type="button" title="Catalogo: griglia delle miniature (M)" aria-pressed="false" disabled>Catalogo</button>
-    <button id="btn-studio" type="button" title="Studio: una foto alla volta (M)" aria-pressed="true">Studio</button>
-  </nav>
+  <div class="segmenti" role="radiogroup" aria-label="Ambiente di lavoro">
+    <button id="btn-griglia" type="button" role="radio" title="Catalogo: griglia delle miniature (M)" aria-checked="false" tabindex="-1" disabled><span data-ico="catalogo"></span>Catalogo</button>
+    <button id="btn-studio" type="button" role="radio" title="Studio: una foto alla volta (M)" aria-checked="true"><span data-ico="studio"></span>Studio</button>
+  </div>
   <div class="gruppo centro">
-    <button id="btn-prec" class="icona nudo" type="button" title="Foto precedente (freccia sinistra)" aria-label="Foto precedente" disabled>&#x2039;</button>
+    <button id="btn-prec" class="icona nudo" type="button" title="Foto precedente (freccia sinistra)" aria-label="Foto precedente" disabled><span data-ico="foto-prec"></span></button>
     <span id="nome-file" class="nome">Nessuna foto</span>
     <span id="contatore" class="tenue numeri"></span>
-    <button id="btn-succ" class="icona nudo" type="button" title="Foto successiva (freccia destra)" aria-label="Foto successiva" disabled>&#x203A;</button>
+    <button id="btn-succ" class="icona nudo" type="button" title="Foto successiva (freccia destra)" aria-label="Foto successiva" disabled><span data-ico="foto-succ"></span></button>
   </div>
   <div class="gruppo">
     <div id="proiezione" class="proiezione"></div>
-    <button id="btn-annulla" class="icona nudo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla" disabled>&#x21B6;</button>
-    <button id="btn-ripeti" class="icona nudo" type="button" title="Ripeti (Ctrl+Maiusc+Z)" aria-label="Ripeti" disabled>&#x21B7;</button>
-    <button id="btn-menu" class="icona" type="button" title="Menu" aria-label="Menu: apri cartella, tema, manuale, informazioni" aria-haspopup="true" aria-expanded="false">&#x2261;</button>
+    <button id="btn-annulla" class="icona nudo" type="button" title="Annulla (Ctrl+Z)" aria-label="Annulla" disabled><span data-ico="annulla"></span></button>
+    <button id="btn-ripeti" class="icona nudo" type="button" title="Ripeti (Ctrl+Maiusc+Z)" aria-label="Ripeti" disabled><span data-ico="ripeti"></span></button>
+    <button id="btn-menu" class="icona" type="button" title="Menu" aria-label="Menu: apri cartella, tema, manuale, informazioni" aria-haspopup="true" aria-expanded="false"><span data-ico="menu"></span></button>
   </div>
   <div id="menu" class="menu" role="menu" hidden>
     <button type="button" role="menuitem" data-m="cartella">Apri cartella… <kbd>Ctrl+O</kbd></button>
@@ -74,9 +74,9 @@
     <p id="avviso-browser" class="avviso" hidden>Questo browser non permette di aprire cartelle. Usa Chrome o Edge su PC per tutte le funzioni; qui puoi aprire singoli file.</p>
   </div>
   <div id="lavagna" class="lavagna" role="toolbar" aria-label="Strumenti di lavagna" hidden>
-    <button type="button" data-l="puntatore" aria-pressed="false" title="Il mouse compare in proiezione">Puntatore</button>
-    <button type="button" data-l="penna" aria-pressed="false" title="Disegna sull'immagine">Penna</button>
-    <button type="button" data-l="cancella" class="nudo" title="Toglie tutti i tratti di penna">Cancella i tratti</button>
+    <button type="button" data-l="puntatore" aria-pressed="false" title="Il mouse compare in proiezione"><span data-ico="puntatore"></span>Puntatore</button>
+    <button type="button" data-l="penna" aria-pressed="false" title="Disegna sull'immagine (A)"><span data-ico="penna"></span>Penna</button>
+    <button type="button" data-l="cancella" class="nudo" title="Toglie tutti i tratti di penna"><span data-ico="gomma"></span>Cancella i tratti</button>
   </div>
   <div id="attesa" class="attesa" hidden>Apro la foto…</div>
   <div id="messaggio" class="messaggio" role="status" aria-live="polite" hidden></div>
@@ -84,9 +84,9 @@
   <div id="diagnostica" class="diagnostica" hidden></div>
 </main>
 <div id="barra-lezione" class="barra-lezione" hidden>
-  <button type="button" data-z="prec" title="Foto precedente della lezione">&#x2039; Precedente</button>
-  <span class="passi"><button type="button" class="icona" data-z="passo-indietro" aria-label="Passo precedente della costruzione">&#x25C0;</button><span id="passo-lezione" class="numeri"></span><button type="button" class="icona" data-z="passo-avanti" aria-label="Passo successivo della costruzione">&#x25B6;</button></span>
-  <button type="button" class="primario" data-z="succ" title="Foto successiva della lezione">Successiva &#x203A;</button>
+  <button type="button" data-z="prec" title="Foto precedente della lezione"><span data-ico="freccia-sx"></span>Precedente</button>
+  <span class="passi"><button type="button" class="icona" data-z="passo-indietro" title="Passo precedente della costruzione (,)" aria-label="Passo precedente della costruzione"><span data-ico="passo-indietro"></span></button><span id="passo-lezione" class="numeri"></span><button type="button" class="icona" data-z="passo-avanti" title="Passo successivo della costruzione (.)" aria-label="Passo successivo della costruzione"><span data-ico="passo-avanti"></span></button><button type="button" class="icona" data-z="passo-tutta" title="Mostra la guida intera" aria-label="Guida intera"><span data-ico="passo-tutta"></span></button></span>
+  <button type="button" class="primario" data-z="succ" title="Foto successiva della lezione">Successiva<span data-ico="freccia-dx"></span></button>
 </div>
 <div id="striscia" class="striscia" aria-label="Striscia delle foto" hidden></div>
 <footer id="stato" class="stato">
