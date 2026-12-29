@@ -3,12 +3,12 @@
 // sottofondo e aspetta: entra in uso solo quando l'utente preme «Aggiorna ora» (o chiude
 // tutte le finestre dell'app), così il codice in esecuzione corrisponde sempre alla
 // versione mostrata nella barra.
-const VERSIONE = '0.13.0';
+const VERSIONE = '0.13.1';
 const CACHE = 'velum-' + VERSIONE;
 const GUSCIO = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/main.js', 'js/viewer.js', 'js/decode.js', 'js/files.js', 'js/guide.js', 'js/overlays.js',
-  'js/geometria.js', 'js/ritaglio.js', 'js/versione.js', 'js/aggiornamenti.js', 'js/resa.js', 'js/varianti.js', 'js/esporta.js', 'js/aula.js', 'js/proiezione.js', 'proiezione.html', 'js/dng.js', 'js/xmp.js', 'js/aspetto.js', 'js/importate.js', 'js/tasti.js', 'js/pdf.js', 'js/lezione-pdf.js', 'manuale.html', 'vendor/libheif-bundle.js', 'js/exif.js', 'js/miniature.js', 'js/catalogo.js', 'js/griglia.js',
+  'js/geometria.js', 'js/ritaglio.js', 'js/versione.js', 'js/aggiornamenti.js', 'js/resa.js', 'js/varianti.js', 'js/esporta.js', 'js/aula.js', 'js/proiezione.js', 'proiezione.html', 'js/dng.js', 'js/xmp.js', 'js/aspetto.js', 'js/importate.js', 'js/tasti.js', 'js/pdf.js', 'js/lezione-pdf.js', 'manuale.html', 'manuale/analisi.jpg', 'manuale/benvenuto.jpg', 'manuale/bloccata.jpg', 'manuale/catalogo.jpg', 'manuale/costruzione.jpg', 'manuale/esporta.jpg', 'manuale/lezione.jpg', 'manuale/menu.jpg', 'manuale/proiezione.jpg', 'manuale/ritaglio.jpg', 'manuale/studio.jpg', 'manuale/tasti.jpg', 'manuale/tema-chiaro.jpg', 'manuale/varianti.jpg', 'vendor/libheif-bundle.js', 'js/exif.js', 'js/miniature.js', 'js/catalogo.js', 'js/griglia.js',
   'vendor/UTIF.js', 'vendor/pako_inflate.min.js',
   'icons/velum.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png',
 ];

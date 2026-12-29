@@ -50,7 +50,7 @@ guide = new Guide({
   interattivo: () => !(editor && editor.attivo) && !(varianti && varianti.inConfronto) && !(aula && aula.penna),
   avviso: (t, ms = 1500) => mostraMessaggio(t, ms),
 });
-guide.alModifica = () => { if (editor && (haRicetta || editor.modificata || (varianti && varianti.lista.length > 1))) programmaSalvataggio(); if (aula) aula.invia(); };
+guide.alModifica = () => { if (editor && (haRicetta || editor.modificata || (varianti && varianti.lista.length > 1))) programmaSalvataggio(); if (aula) aula.invia(); aggiornaStato(); };
 if (editor) varianti = new Varianti({
   editor, guide, visore, pannello: $('pannello-varianti'), pannelloEsporta: $('pannello-esporta'), confronto: $('confronto'),
   alCambio: () => { programmaSalvataggio(); if (aula) aula.variantiCambiate(); }, avviso: (t, ms = 2500) => mostraMessaggio(t, ms),

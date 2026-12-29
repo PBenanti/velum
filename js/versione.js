@@ -1,9 +1,14 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.13.0';
+export const VERSIONE = '0.13.1';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.13.1', data: '2026-12-29', voci: [
+    'Manuale riscritto sui due ambienti, con tredici schermate dell’app: Catalogo, Studio, guide, viste, ritaglio, varianti, lezione, proiezione in diretta e bloccata, tema chiaro.',
+    'La barra di stato e il titolo della sezione Guide seguono subito le guide attivate o tolte.',
+    'Nello Studio, sezione Lezione e proiezione, i pulsanti per aggiungere la foto alla lezione scelta e per avviarla.',
+  ] },
   { v: '0.13.0', data: '2026-12-29', voci: [
     'Nuovo aspetto «Grafite neutra»: grigi senza dominante attorno alla foto, accento blu, tema chiaro a scelta dal menu, sfondo della scena a scelta dalla barra di stato.',
     'Due ambienti al posto delle quattro schede: Catalogo (griglia, filtri, foto scelta, lezioni) e Studio (una foto alla volta, con sezioni richiudibili).',
