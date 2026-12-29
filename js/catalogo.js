@@ -55,7 +55,8 @@ export function riconcilia(foto, percorsiPresenti, impronteNuove) {
 }
 
 export class Catalogo {
-  constructor({ pannello, archivio, avviso, alFiltro, alMeta, corrente, voci, riscansiona, vaiA }) {
+  constructor({ pannello, archivio, avviso, alFiltro, alMeta, corrente, voci, riscansiona, vaiA, ricarica }) {
+    this.ricarica = ricarica || (() => {});
     Object.assign(this, { pannello, archivio });
     this.avviso = avviso || (() => {}); this.alFiltro = alFiltro || (() => {}); this.alMeta = alMeta || (() => {});
     this.corrente = corrente || (() => null); this.voci = voci || (() => []); this.riscansiona = riscansiona || (() => {}); this.vaiA = vaiA || (() => {});
@@ -184,8 +185,46 @@ export class Catalogo {
       <div class="bottoni"><button type="button" data-a="nuova-lezione">Nuova</button><button type="button" data-a="aggiungi"${lez && voce ? '' : ' disabled'} title="Aggiunge la foto che stai guardando, con la variante attiva">Aggiungi questa foto</button></div>
       ${lez ? `<ol class="voci-lezione">${lez.voci.map((x, i) => `<li><button type="button" class="collegamento" data-vai="${i}" title="${esc(x.percorso)}">${esc(x.percorso.split('/').pop())}</button><span class="bottoni"><button type="button" class="icona piccolo" data-su="${i}" aria-label="Sposta su"${i ? '' : ' disabled'}>↑</button><button type="button" class="icona piccolo" data-giu="${i}" aria-label="Sposta giù"${i < lez.voci.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="icona piccolo" data-togli="${i}" aria-label="Togli dalla lezione">✕</button></span></li>`).join('')}</ol>
       <div class="bottoni"><button type="button" data-a="avvia" class="${this.inLezione ? '' : 'primario'}" aria-pressed="${this.inLezione}"${lez.voci.length ? '' : ' disabled'}>${this.inLezione ? 'Esci dalla lezione' : 'Avvia la lezione'}</button><button type="button" data-a="elimina-lezione">Elimina</button></div>` : '<p class="tenue">Una lezione è una sequenza ordinata di foto, ciascuna con la sua variante e le sue guide.</p>'}
-      <p class="tenue stato-catalogo">${this.radice ? (this.dove === 'browser' ? 'Catalogo salvato solo nel browser: la cartella non è aperta in scrittura.' : `Voti e lezioni stanno anche nel file «${this.archivio.FILE_CATALOGO}» della cartella.`) : 'Apri una cartella per conservare voti e lezioni.'}</p>`;
+      <h2>Archivio</h2>${this._archivio()}`;
     this.pannello.innerHTML = h;
+  }
+
+  // Dove finiscono catalogo, ricette e annotazioni: accanto alle foto o in una cartella a parte.
+  _archivio() {
+    const A = this.archivio, st = A.statoDati ? A.statoDati() : { modo: 'accanto' };
+    if (!A.cartelleDisponibili) return '<p class="tenue">Questo browser non può scrivere nelle cartelle: voti e modifiche restano nel browser. Con Chrome o Edge si possono salvare su disco.</p>';
+    let h = '';
+    if (st.modo === 'cartella') h += `<p class="dove-dati"><b>Cartella dei dati:</b> «${esc(st.nome)}»${this.radice ? `, sottocartella «${esc(this.radice.name)}»` : ''}.</p><p class="tenue">Catalogo, modifiche e annotazioni si salvano lì, non accanto alle foto.</p>`;
+    else if (st.modo === 'irraggiungibile') h += `<p class="dove-dati avviso-dati"><b>Cartella dei dati «${esc(st.nome)}» non raggiungibile.</b></p><p class="tenue">Finché non la ricolleghi, salvo accanto alle foto. Quando torna, vale per ogni foto la versione più recente.</p>`;
+    else h += `<p class="dove-dati"><b>Accanto alle foto.</b></p><p class="tenue">${this.radice ? (this.dove === 'browser' ? 'La cartella non è aperta in scrittura: per ora tutto resta nel browser.' : `Il catalogo è il file «${A.FILE_CATALOGO}» nella cartella delle foto; ogni foto modificata ha accanto il suo file «.compo.json».`) : 'Apri una cartella per conservare voti, lezioni e modifiche.'}</p>`;
+    h += '<div class="bottoni colonna-bottoni">';
+    if (st.modo === 'irraggiungibile') h += '<button type="button" class="primario" data-a="ricollega-dati">Ricollega la cartella</button>';
+    h += `<button type="button" data-a="scegli-dati">${st.modo === 'accanto' ? 'Scegli una cartella per i dati…' : 'Cambia cartella…'}</button>`;
+    if (st.modo === 'cartella') h += `<button type="button" data-a="copia-dati"${this.radice ? '' : ' disabled'} title="Copia nella cartella dei dati le modifiche che stanno accanto alle foto di questa cartella">Porta qui le modifiche esistenti</button>`;
+    if (st.modo !== 'accanto') h += '<button type="button" data-a="accanto-foto">Torna a salvare accanto alle foto</button>';
+    h += '</div><p class="tenue">Per OneDrive o Google Drive scegli la cartella sincronizzata sul computer: la copia nel cloud la fa il loro programma.</p>';
+    return h;
+  }
+  async _cambiaArchivio(azione, cartellaScelta) {
+    const A = this.archivio;
+    try {
+      if (azione === 'scegli-dati') { await this.salvaOra(); if (cartellaScelta) await A.impostaCartellaDati(cartellaScelta); else await A.scegliCartellaDati(); }
+      else if (azione === 'ricollega-dati') { const st = await A.preparaCartellaDati(true); if (st.modo !== 'cartella') { this.avviso('La cartella non risponde: controlla che il disco o la sincronizzazione siano attivi, oppure sceglila di nuovo.', 6000); this.costruisci(); return; } }
+      else if (azione === 'accanto-foto') { await this.salvaOra(); await A.togliCartellaDati(); }
+      else if (azione === 'copia-dati') {
+        await this.salvaOra();
+        const n = await A.copiaNeiDati(this.radice, this.voci());
+        this.avviso(n ? `${n} ${n === 1 ? 'modifica copiata' : 'modifiche copiate'} nella cartella dei dati. I file accanto alle foto restano dove sono.` : 'Niente da copiare: la cartella dei dati è già aggiornata.', 5000);
+        return;
+      }
+    } catch (e) { if (!e || e.name !== 'AbortError') this.avviso('Non sono riuscito a usare quella cartella.', 5000); return; }
+    // Dal posto nuovo si rilegge; se lì non c'è ancora nulla, ci si scrive subito ciò che si ha.
+    const foto = this.foto, lezioni = this.lezioni;
+    await this.ricarica();
+    if (this.radice && !Object.keys(this.foto).length && !this.lezioni.length && (Object.keys(foto).length || lezioni.length)) { this.foto = foto; this.lezioni = lezioni; this.lezione = lezioni.length ? 0 : -1; }
+    await this.salvaOra(); this.costruisci();
+    const st = A.statoDati();
+    this.avviso(st.modo === 'cartella' ? `Da ora salvo nella cartella «${st.nome}».` : 'Da ora salvo accanto alle foto.', 4000);
   }
 
   _filtro(campo, valore) { this.filtri[campo] = valore; this.costruisci(); this.alFiltro(); }
@@ -196,6 +235,7 @@ export class Catalogo {
     p.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const voce = this.corrente(), d = b.dataset, lez = this.lezioni[this.lezione];
+      if (['scegli-dati', 'ricollega-dati', 'accanto-foto', 'copia-dati'].includes(d.a)) { this._cambiaArchivio(d.a); return; }
       if (d.voto) { const n = +d.voto; this.imposta(voce, 'voto', this.meta(voce).voto === n ? 0 : n); }
       else if (d.bandiera !== undefined) this.imposta(voce, 'bandiera', +d.bandiera);
       else if (d.etichetta !== undefined) this.imposta(voce, 'colore', this.meta(voce).colore === d.etichetta ? '' : d.etichetta);

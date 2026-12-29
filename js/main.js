@@ -59,7 +59,7 @@ catalogo = new Catalogo({
   pannello: $('pannello-catalogo'), archivio, avviso: (t, ms = 2500) => mostraMessaggio(t, ms),
   corrente: () => (griglia && griglia.aperta ? griglia.voceSel() : elenco[indice]) || null, voci: () => tutte,
   alFiltro: daLezione => applicaFiltri(daLezione), alMeta: () => { if (filtriAttivi(catalogo.filtri) && !catalogo.inLezione) applicaFiltri(); else griglia.aggiorna(); },
-  riscansiona: () => riscansiona(), vaiA: percorso => { const i = elenco.findIndex(v => v.percorso === percorso); if (i >= 0) { griglia.chiudiGriglia(); mostra(i); } else mostraMessaggio('Questa foto non è tra quelle mostrate ora: azzera i filtri o rileggi la cartella.', 4000); },
+  riscansiona: () => riscansiona(), ricarica: () => ricaricaDati(), vaiA: percorso => { const i = elenco.findIndex(v => v.percorso === percorso); if (i >= 0) { griglia.chiudiGriglia(); mostra(i); } else mostraMessaggio('Questa foto non è tra quelle mostrate ora: azzera i filtri o rileggi la cartella.', 4000); },
 });
 catalogo.varianteAttiva = () => (varianti ? varianti.attiva : 0);
 griglia = new Griglia({ griglia: $('griglia'), striscia: $('striscia'), miniature, catalogo, voci: () => elenco, indice: () => indice, apri: i => mostra(i) });
@@ -70,7 +70,7 @@ function programmaSalvataggio() {
   if (!fotoValida) return;
   if (!editor || !editor.pronta || indice < 0) return;
   const voce = elenco[indice];
-  daSalvare = { cartella: voce.cartella || cartella, nome: voce.nome, voce, ricetta: varianti.ricetta() };
+  daSalvare = { cartella: voce.cartella || cartella, nome: voce.nome, voce, dove: cartella ? { radice: cartella, percorso: voce.percorso } : null, ricetta: varianti.ricetta() };
   clearTimeout(timerSalva);
   timerSalva = setTimeout(salvaOra, 400);
 }
@@ -78,11 +78,11 @@ async function salvaOra() {
   clearTimeout(timerSalva);
   const s = daSalvare; daSalvare = null;
   if (!s) return;
-  const dove = await archivio.salvaRicetta(s.cartella, s.nome, s.ricetta);
+  const dove = await archivio.salvaRicetta(s.cartella, s.nome, s.ricetta, s.dove);
   haRicetta = true;
   if (catalogo && s.voce) { const prima = catalogo.meta(s.voce).ricetta; catalogo.imposta(s.voce, 'ricetta', true, true); if (!prima && griglia) griglia.aggiorna(); }
   if (editor && elenco[indice] && elenco[indice].nome === s.nome)
-    editor.stato(dove === 'file' ? 'Modifiche salvate accanto alla foto.' : 'Modifiche salvate nel browser: apri la cartella con «Apri cartella» per salvarle accanto alle foto.');
+    editor.stato(dove === 'dati' ? `Modifiche salvate nella cartella dei dati «${archivio.statoDati().nome}».` : dove === 'file' ? (archivio.statoDati().modo === 'irraggiungibile' ? 'Cartella dei dati non raggiungibile: modifiche salvate accanto alla foto.' : 'Modifiche salvate accanto alla foto.') : 'Modifiche salvate nel browser: apri la cartella con «Apri cartella» per salvarle accanto alle foto.');
 }
 
 
@@ -133,7 +133,7 @@ async function mostra(i) {
     await salvaOra();                   // le modifiche della foto precedente non si perdono
     const file = await elenco[i].file();
     const voce = elenco[i];
-    const [dec, ricetta] = await Promise.all([decodifica(file), archivio.leggiRicetta(voce.cartella || cartella, voce.nome)]);
+    const [dec, ricetta] = await Promise.all([decodifica(file), archivio.leggiRicetta(voce.cartella || cartella, voce.nome, cartella ? { radice: cartella, percorso: voce.percorso } : null)]);
     if (mia !== richiesta) {            // l'utente è già passato a un'altra foto
       dec.intera.close(); if (dec.anteprima !== dec.intera) dec.anteprima.close();
       return;
@@ -189,7 +189,10 @@ function carica(esito) {
   $('btn-riapri').hidden = true;
   griglia.chiudiGriglia();
   miniature.cambiaRadice(cartella ? cartella.name : '');
-  catalogo.apri(cartella).then(() => {
+  archivio.preparaCartellaDati(true).then(st => {
+    if (st.modo === 'irraggiungibile') mostraMessaggio(`La cartella dei dati «${st.nome}» non è raggiungibile: per ora salvo accanto alle foto. Si ricollega dalla scheda Catalogo.`, 7000);
+    return catalogo.apri(cartella);
+  }).then(() => {
     elenco = catalogo.elenco(tutte); indice = -1;
     mostra(0);
     griglia.aggiorna();
@@ -208,6 +211,18 @@ function applicaFiltri(daLezione) {
   else if (elenco.length) { indice = -1; mostra(0); }
   else { indice = -1; aggiornaBarra(); mostraMessaggio('Nessuna foto passa i filtri.', 3000); }
   catalogo.costruisci(); griglia.aggiorna(); griglia.segui();
+}
+
+// Dopo aver cambiato il posto in cui si salvano i dati: si rileggono catalogo e ricetta dal posto nuovo.
+async function ricaricaDati() {
+  if (!cartella) { catalogo.costruisci(); return; }
+  await salvaOra();
+  const percorso = elenco[indice] ? elenco[indice].percorso : null;
+  await catalogo.apri(cartella);
+  elenco = catalogo.elenco(tutte);
+  const i = elenco.findIndex(v => v.percorso === percorso);
+  indice = -1; if (elenco.length) await mostra(Math.max(0, i));
+  griglia.aggiorna();
 }
 
 async function riscansiona() {
@@ -386,6 +401,7 @@ if (!archivio.cartelleDisponibili) {
   $('btn-cartella').textContent = 'Apri foto';
   $('btn-file').hidden = true;
 }
+archivio.preparaCartellaDati(false).then(() => catalogo.costruisci());
 archivio.cartellaRicordata().then(c => {
   if (!c) return;
   ricordata = c;

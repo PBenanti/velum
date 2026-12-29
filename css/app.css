@@ -232,3 +232,9 @@ button.icona.piccolo { width: 26px; }
 .non-apribile[hidden] { display: none; }
 .non-apribile strong { display: block; font-size: 16px; margin-bottom: 8px; overflow-wrap: anywhere; }
 .non-apribile p { max-width: 46ch; margin: 0 auto; color: #b8aea4; line-height: 1.5; }
+
+/* Archivio: dove si salvano catalogo e modifiche */
+.dove-dati { margin: 6px 0 2px; overflow-wrap: anywhere; }
+.avviso-dati { color: #ffb27a; }
+.bottoni.colonna-bottoni { flex-direction: column; align-items: stretch; }
+.bottoni.colonna-bottoni button { text-align: left; white-space: normal; }

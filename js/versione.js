@@ -1,9 +1,14 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.8.0';
+export const VERSIONE = '0.9.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.9.0', data: '2026-12-29', voci: [
+    'Cartella dei dati: nella scheda Catalogo, sezione Archivio, si sceglie dove salvare catalogo, modifiche e annotazioni, per esempio una cartella di OneDrive o Google Drive sincronizzata sul computer.',
+    'Le modifiche già salvate accanto alle foto continuano a essere lette e si possono copiare nella cartella dei dati con un pulsante.',
+    'Se la cartella dei dati non è raggiungibile, Velum lo dice, salva accanto alle foto e alla riconnessione usa per ogni foto la versione più recente.',
+  ] },
   { v: '0.8.0', data: '2026-12-29', voci: [
     'DNG (Leica, Ricoh e altri): si apre l\'anteprima già sviluppata dalla fotocamera; un\'etichetta sulla foto ne dice la misura e avverte se è più piccola del sensore.',
     'HEIC: le foto del telefono si aprono anche in Chrome ed Edge.',

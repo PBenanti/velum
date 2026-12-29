@@ -127,57 +127,133 @@ async function scrivibile(cartella) {
   catch { return false; }
 }
 
-export async function leggiRicetta(cartella, nome) {
-  if (cartella) {
-    try {
-      const h = await cartella.getFileHandle(nome + SUFFISSO_RICETTA);
-      const r = JSON.parse(await (await h.getFile()).text());
-      if (r && typeof r === 'object') return r;
-    } catch { /* nessun file accanto alla foto, o file illeggibile: si prova il browser */ }
+// ---------- Cartella dei dati ----------
+// Di norma ricette e catalogo stanno accanto alle foto. Si può scegliere invece una cartella a parte
+// (per esempio dentro OneDrive o Google Drive sincronizzati sul computer): lì ogni cartella di foto
+// ha una sottocartella con il suo nome, che contiene il catalogo e le ricette con gli stessi percorsi delle foto.
+let dati = null, datiNome = '', datiStato = 'accanto';        // 'accanto' | 'cartella' | 'irraggiungibile'
+const librerie = new WeakMap();
+
+export function statoDati() { return { modo: datiStato, nome: datiNome }; }
+export async function impostaCartellaDati(handle) {
+  dati = handle; datiNome = handle.name; datiStato = 'cartella';
+  await scrivi('cartellaDati', handle).catch(() => {});
+  return statoDati();
+}
+export async function scegliCartellaDati() {
+  return impostaCartellaDati(await window.showDirectoryPicker({ id: 'velum-dati', mode: 'readwrite' }));
+}
+export async function togliCartellaDati() {
+  dati = null; datiNome = ''; datiStato = 'accanto';
+  await scrivi('cartellaDati', null).catch(() => {});
+  return statoDati();
+}
+// Da chiamare all'avvio e a ogni apertura di cartella. «chiedi» va usato solo dopo un gesto dell'utente:
+// il browser può voler riconfermare il permesso sulla cartella a ogni sessione.
+export async function preparaCartellaDati(chiedi = false) {
+  if (datiStato === 'cartella' && dati) return statoDati();
+  let h = dati;
+  if (!h) { try { h = await leggi('cartellaDati'); } catch { h = null; } }
+  if (!h) { datiStato = 'accanto'; datiNome = ''; return statoDati(); }
+  datiNome = h.name; datiStato = 'irraggiungibile';
+  try {
+    let p = h.queryPermission ? await h.queryPermission({ mode: 'readwrite' }) : 'granted';
+    if (p !== 'granted' && chiedi && h.requestPermission) p = await h.requestPermission({ mode: 'readwrite' });
+    if (p === 'granted') { for await (const _ of h.keys()) break; dati = h; datiStato = 'cartella'; }      // la lettura di prova scopre un disco scollegato
+  } catch { /* resta irraggiungibile */ }
+  return statoDati();
+}
+async function libreria(radice, crea) {
+  if (datiStato !== 'cartella' || !dati || !radice) return null;
+  let p = librerie.get(radice);
+  if (!p || p.dati !== dati) {
+    try { p = { dati, dir: await dati.getDirectoryHandle(radice.name, { create: crea }) }; librerie.set(radice, p); } catch { return null; }
   }
+  return p.dir;
+}
+async function fileNeiDati(radice, percorso, crea) {
+  let dir = await libreria(radice, crea); if (!dir) return null;
+  const parti = percorso.split('/'), nome = parti.pop();
+  try {
+    for (const parte of parti) dir = await dir.getDirectoryHandle(parte, { create: crea });
+    return await dir.getFileHandle(nome, { create: crea });
+  } catch { return null; }
+}
+async function leggiJson(h) {
+  try { const o = JSON.parse(await (await h.getFile()).text()); return o && typeof o === 'object' ? o : null; } catch { return null; }
+}
+async function scriviJson(h, oggetto, rientro) {
+  const w = await h.createWritable(); await w.write(JSON.stringify(oggetto, null, rientro)); await w.close();
+}
+const quando = o => (o ? Date.parse(o.modificata || o.aggiornato || '') || 0 : -1);
+const piuRecente = (a, b) => (quando(b) > quando(a) ? b : a);       // a parità vince il primo
+
+// «dove» è facoltativo: { radice, percorso } dice a quale cartella di foto appartiene il file e con che percorso.
+export async function leggiRicetta(cartella, nome, dove) {
+  let neiDati = null, accanto = null;
+  if (dove && dove.radice) { const h = await fileNeiDati(dove.radice, dove.percorso + SUFFISSO_RICETTA, false); if (h) neiDati = await leggiJson(h); }
+  if (cartella) { try { accanto = await leggiJson(await cartella.getFileHandle(nome + SUFFISSO_RICETTA)); } catch { /* nessun file accanto alla foto */ } }
+  const trovata = piuRecente(neiDati, accanto);
+  if (trovata) return trovata;
   try { return (await leggi(chiaveRicetta(cartella, nome), 'ricette')) || null; } catch { return null; }
 }
 
-// Restituisce 'file' se la ricetta è stata scritta accanto alla foto, altrimenti 'browser'.
-export async function salvaRicetta(cartella, nome, ricetta) {
+// Restituisce 'dati' (cartella dei dati), 'file' (accanto alla foto) oppure 'browser'.
+export async function salvaRicetta(cartella, nome, ricetta, dove) {
   await scrivi(chiaveRicetta(cartella, nome), ricetta, 'ricette').catch(() => {});
+  if (dove && dove.radice && datiStato === 'cartella') {
+    const h = await fileNeiDati(dove.radice, dove.percorso + SUFFISSO_RICETTA, true);
+    if (h) { try { await scriviJson(h, ricetta, 2); return 'dati'; } catch { /* si prova accanto alla foto */ } }
+  }
   if (await scrivibile(cartella)) {
-    try {
-      const h = await cartella.getFileHandle(nome + SUFFISSO_RICETTA, { create: true });
-      const w = await h.createWritable();
-      await w.write(JSON.stringify(ricetta, null, 2));
-      await w.close();
-      return 'file';
-    } catch { /* si resta sulla copia nel browser */ }
+    try { await scriviJson(await cartella.getFileHandle(nome + SUFFISSO_RICETTA, { create: true }), ricetta, 2); return 'file'; }
+    catch { /* si resta sulla copia nel browser */ }
   }
   return 'browser';
 }
 
 // ---------- Catalogo ----------
-// Voti, etichette, parole chiave e lezioni stanno in «velum-catalogo.json» nella cartella aperta,
-// così sopravvivono alla pulizia dei dati del browser e viaggiano con la cartella. Una copia resta nel browser.
+// Voti, etichette, parole chiave e lezioni stanno in «velum-catalogo.json», nella cartella dei dati se scelta,
+// altrimenti nella cartella delle foto. Una copia resta nel browser.
 export const FILE_CATALOGO = 'velum-catalogo.json';
 
 export async function leggiCatalogo(radice) {
-  let daFile = null, locale = null;
+  let neiDati = null, accanto = null, locale = null;
   if (radice) {
-    try { daFile = JSON.parse(await (await (await radice.getFileHandle(FILE_CATALOGO)).getFile()).text()); } catch { /* non c'è ancora */ }
+    const h = await fileNeiDati(radice, FILE_CATALOGO, false); if (h) neiDati = await leggiJson(h);
+    try { accanto = await leggiJson(await radice.getFileHandle(FILE_CATALOGO)); } catch { /* non c'è ancora */ }
   }
   try { locale = (await leggi(radice ? radice.name : '', 'cataloghi')) || null; } catch { /* facoltativo */ }
-  return { daFile: daFile && typeof daFile === 'object' ? daFile : null, locale: locale && typeof locale === 'object' ? locale : null };
+  return { daFile: piuRecente(neiDati, accanto), locale: locale && typeof locale === 'object' ? locale : null };
 }
 
 // dati: ciò che l'utente ha scelto (va anche su file); cache: dati di scatto e proporzioni (solo nel browser).
-export async function salvaCatalogo(radice, dati, cache) {
-  await scrivi(radice ? radice.name : '', { dati, cache }, 'cataloghi').catch(() => {});
+export async function salvaCatalogo(radice, contenuto, cache) {
+  await scrivi(radice ? radice.name : '', { dati: contenuto, cache }, 'cataloghi').catch(() => {});
+  if (radice && datiStato === 'cartella') {
+    const h = await fileNeiDati(radice, FILE_CATALOGO, true);
+    if (h) { try { await scriviJson(h, contenuto, 1); return 'dati'; } catch { /* si prova nella cartella delle foto */ } }
+  }
   if (await scrivibile(radice)) {
-    try {
-      const h = await radice.getFileHandle(FILE_CATALOGO, { create: true });
-      const w = await h.createWritable();
-      await w.write(JSON.stringify(dati, null, 1));
-      await w.close();
-      return 'file';
-    } catch { /* si resta sulla copia nel browser */ }
+    try { await scriviJson(await radice.getFileHandle(FILE_CATALOGO, { create: true }), contenuto, 1); return 'file'; }
+    catch { /* si resta sulla copia nel browser */ }
   }
   return 'browser';
+}
+
+// Copia nella cartella dei dati le ricette che stanno accanto alle foto (senza toglierle da lì e senza
+// sostituire quelle più recenti già presenti). Restituisce quante ne ha copiate.
+export async function copiaNeiDati(radice, voci) {
+  if (datiStato !== 'cartella' || !radice) return 0;
+  let copiate = 0;
+  for (const v of voci) {
+    let accanto = null;
+    try { accanto = await leggiJson(await (v.cartella || radice).getFileHandle(v.nome + SUFFISSO_RICETTA)); } catch { continue; }
+    if (!accanto) continue;
+    const esistente = await fileNeiDati(radice, v.percorso + SUFFISSO_RICETTA, false);
+    if (esistente && quando(await leggiJson(esistente)) >= quando(accanto)) continue;
+    const h = await fileNeiDati(radice, v.percorso + SUFFISSO_RICETTA, true);
+    if (h) { try { await scriviJson(h, accanto, 2); copiate++; } catch { /* si prosegue con le altre */ } }
+  }
+  return copiate;
 }

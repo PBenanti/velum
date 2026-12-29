@@ -41,6 +41,10 @@ Le foto non lasciano mai il computer.
 
 L'originale non viene mai riscritto. Le modifiche di una foto sono una «ricetta» salvata in `nome.estensione.compo.json` accanto alla foto, quando la cartella è aperta con «Apri cartella»; una copia resta nel browser. La ricetta contiene orientamento, specchio, angolo, ritaglio in coordinate normalizzate, formato e le guide attive.
 
+## Cartella dei dati
+
+Di norma catalogo e ricette stanno accanto alle foto. Dalla scheda Catalogo, sezione Archivio, si può scegliere una cartella a parte, per esempio dentro OneDrive o Google Drive sincronizzati sul computer: Velum scrive in quella cartella e la copia nel cloud la fa il programma di sincronizzazione. Per ogni cartella di foto si crea una sottocartella con lo stesso nome, con dentro `velum-catalogo.json` e le ricette, negli stessi percorsi delle foto. Due cartelle di foto con lo stesso nome condividerebbero la sottocartella: vanno tenute con nomi diversi. In lettura Velum guarda sia la cartella dei dati sia accanto alla foto e usa la versione più recente; in scrittura usa la cartella dei dati, e solo se non è raggiungibile ripiega accanto alle foto. Le miniature restano una copia locale del browser.
+
 ## Catalogo
 
 Voti, bandiere, etichette, parole chiave e lezioni stanno nel file `velum-catalogo.json` nella cartella aperta, oltre che nel browser: se si cancellano i dati del browser, alla riapertura della cartella il catalogo si ricostruisce dal file. I dati di scatto e le miniature sono solo copie locali e si rigenerano. «Rileggi cartella» ritrova le foto aggiunte, tolte o spostate; una foto spostata o rinominata conserva voti e parole se dimensione e data del file non sono cambiate. Le cartelle il cui nome comincia con un punto o con `_` non vengono lette.
