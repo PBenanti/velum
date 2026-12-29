@@ -1,0 +1,91 @@
+[
+ {
+  "id": "rodcenko",
+  "cerca": "Rodchenko photograph 1928",
+  "candidati": [],
+  "nota": "{\"batchcomplete\":\"\"}"
+ },
+ {
+  "id": "rodcenko-b",
+  "cerca": "Alexander Rodchenko photography",
+  "candidati": [
+   {
+    "n": 1,
+    "file": "candidati/rodcenko-b-1.jpg",
+    "titolo": "File:Primer plano mensaje mural Polideportivo Municipal la Concepción 3.jpg",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Primer_plano_mensaje_mural_Polideportivo_Municipal_la_Concepci%C3%B3n_3.jpg",
+    "larghezza": 4000,
+    "altezza": 3000,
+    "autore": "DLV",
+    "data": "2021-01-22 12:11:19",
+    "licenza": "CC BY-SA 4.0",
+    "uso": "Creative Commons Attribution-Share Alike 4.0",
+    "credito": "Own work",
+    "descrizione": "Representa un mural para visibilizar algunos logros de las mujeres. Pretende concienciar sobre la igualdad."
+   },
+   {
+    "n": 2,
+    "file": "candidati/rodcenko-b-2.jpg",
+    "titolo": "File:Mensaje Mural Feminista de la Conce.jpg",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Mensaje_Mural_Feminista_de_la_Conce.jpg",
+    "larghezza": 4000,
+    "altezza": 3000,
+    "autore": "DLV",
+    "data": "2021-01-24 13:58:59",
+    "licenza": "CC BY-SA 4.0",
+    "uso": "Creative Commons Attribution-Share Alike 4.0",
+    "credito": "Own work",
+    "descrizione": "Mensaje del mural feminista del polideportivo municipal de la Conce"
+   },
+   {
+    "n": 3,
+    "file": "candidati/rodcenko-b-3.jpg",
+    "titolo": "File:Mural ciudad lineal (7).jpg",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Mural_ciudad_lineal_(7).jpg",
+    "larghezza": 3502,
+    "altezza": 1970,
+    "autore": "David Alonso",
+    "data": "2021-01-22 12:58:21",
+    "licenza": "CC BY-SA 4.0",
+    "uso": "Creative Commons Attribution-Share Alike 4.0",
+    "credito": "Own work",
+    "descrizione": "Wall mural with the text \"capacities do not depend on your gender\" in \"La Concepción\" Municipal Sport Center, Madrid."
+   },
+   {
+    "n": 4,
+    "file": "candidati/rodcenko-b-4.jpg",
+    "titolo": "File:Primer plano mensaje mural Polideportivo Municipal la Concepción.jpg",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Primer_plano_mensaje_mural_Polideportivo_Municipal_la_Concepci%C3%B3n.jpg",
+    "larghezza": 4000,
+    "altezza": 3000,
+    "autore": "DLV",
+    "data": "2021-01-22 12:11:52",
+    "licenza": "CC BY-SA 4.0",
+    "uso": "Creative Commons Attribution-Share Alike 4.0",
+    "credito": "Own work",
+    "descrizione": "Representa un mural para visibilizar algunos logros de las mujeres. Pretende concienciar sobre la igualdad."
+   },
+   {
+    "n": 5,
+    "file": "candidati/rodcenko-b-5.jpg",
+    "titolo": "File:Primer plano mensaje mural Polideportivo Municipal la Concepción 2.jpg",
+    "pagina": "https://commons.wikimedia.org/wiki/File:Primer_plano_mensaje_mural_Polideportivo_Municipal_la_Concepci%C3%B3n_2.jpg",
+    "larghezza": 4000,
+    "altezza": 3000,
+    "autore": "DLV",
+    "data": "2021-01-22 12:11:35",
+    "licenza": "CC BY-SA 4.0",
+    "uso": "Creative Commons Attribution-Share Alike 4.0",
+    "credito": "Own work",
+    "descrizione": "Representa un mural para visibilizar algunos logros de las mujeres. Pretende concienciar sobre la igualdad."
+   }
+  ]
+ },
+ {
+  "id": "rodcenko-c",
+  "cerca": "Родченко фотография",
+  "candidati": [],
+  "nota": "{\"error\":{\"code\":\"cirrussearch-too-busy-error\",\"info\":\"Search is currently too busy. Please try again later.\",\"*\":\"See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api-announce mailing list at &lt;https://lists.wikimedia.org/postorius/lists/mediawiki-api-announce",
+  "nota2": "{\"error\":{\"code\":\"cirrussearch-too-busy-error\",\"info\":\"Search is currently too busy. Please try again later.\",\"*\":\"See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api-announce mailing list at &lt;https://lists.wikimedia.org/postorius/lists/mediawiki-api-announce"
+ }
+]
