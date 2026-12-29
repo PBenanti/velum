@@ -353,5 +353,18 @@
   ],
   "provvisoria": true,
   "verticale": true
+ },
+ "becher-castelletti": {
+  "autore": "Bernd e Hilla Becher",
+  "titolo": "Castelletti di estrazione (Fördertürme), tipologia di dodici fotografie",
+  "anno": "data da verificare",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (567 pixel), da sostituire; titolo e anno della tipologia da verificare",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/becher-castelletti.jpg",
+  "guide": [
+   "centro",
+   "terzi"
+  ],
+  "provvisoria": true
  }
 }
