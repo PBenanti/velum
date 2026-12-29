@@ -570,14 +570,14 @@
  },
  "moholy-torre": {
   "autore": "László Moholy-Nagy",
-  "titolo": "Torre della radio di Berlino (stampa in negativo)",
-  "anno": "c. 1928",
-  "fonte": "Wikimedia Commons, «László Moholy-Nagy Berliner Funkturm Staircase.jpg»",
-  "pagina": "https://commons.wikimedia.org/wiki/File:L%C3%A1szl%C3%B3_Moholy-Nagy_Berliner_Funkturm_Staircase.jpg",
-  "diritti": "Pubblico dominio",
+  "titolo": "Torre della radio di Berlino",
+  "anno": "1928",
+  "fonte": "File fornito dall’autore della guida",
+  "diritti": "Pubblico dominio in Italia: autore morto nel 1946",
   "file": "tavole/moholy-torre.jpg",
   "guide": [
    "diagonali",
+   "triangoli",
    "terzi"
   ],
   "verticale": true

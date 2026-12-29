@@ -1,9 +1,12 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.22.4';
+export const VERSIONE = '0.22.5';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.22.5', data: '2026-12-29', voci: [
+    'Guida alla composizione: la «Torre della radio di Berlino» di Moholy-Nagy ora è la veduta a piombo in positivo, al posto della stampa in negativo.',
+  ] },
   { v: '0.22.4', data: '2026-12-29', voci: [
     'Guida alla composizione: aggiunta all’Atlante la fotografia di Robert Capa a Omaha Beach, per il mosso. In tutto cinquanta tavole.',
   ] },
