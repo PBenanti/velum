@@ -1,9 +1,14 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.14.0';
+export const VERSIONE = '0.15.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.15.0', data: '2026-12-29', voci: [
+    'Prima configurazione: al primo avvio la schermata iniziale chiede dove tenere i dati, in una cartella a parte (per esempio dentro OneDrive o Google Drive sincronizzati) oppure accanto alle foto.',
+    'Alla scelta della cartella Velum controlla di poterci scrivere e riconosce i dati già presenti: cataloghi e guide importate arrivati da un altro computer o da una cartella condivisa.',
+    'Menu ≡, «Cartella dei dati»: lo stato attuale, come usarla con più computer e in condivisione, e i comandi per cambiarla o ricollegarla. La schermata iniziale mostra sempre dove stanno i dati.',
+  ] },
   { v: '0.14.0', data: '2026-12-29', voci: [
     'Catalogo: albero delle cartelle nella colonna di sinistra. Un clic mostra le foto di quella cartella, con o senza le sottocartelle.',
     'Miniature fedeli: griglia, striscia e sequenza della lezione mostrano la foto com’è ora, con ritaglio, rotazione, prospettiva, luce e colore.',

@@ -459,6 +459,70 @@ function impostaScena(nome) {
   try { localStorage.setItem('velum.scena', id); } catch { /* facoltativo */ }
 }
 $('scelta-scena').addEventListener('click', e => { const b = e.target.closest('[data-scena]'); if (b) impostaScena(b.dataset.scena); });
+// ---------- Configurazione iniziale: dove stanno i dati ----------
+// Al primo avvio la schermata iniziale chiede dove tenere catalogo, modifiche, lezioni e guide importate.
+// La scelta consigliata è una cartella a parte dentro OneDrive o Google Drive sincronizzati sul computer.
+const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const setupFatto = () => { try { return localStorage.getItem('velum.setup') === '1'; } catch { return true; } };
+function segnaSetup() { try { localStorage.setItem('velum.setup', '1'); } catch { /* facoltativo */ } aggiornaSetupAvvio(); }
+function aggiornaSetupAvvio() {
+  const el = $('setup-avvio'); if (!el) return;
+  if (!archivio.cartelleDisponibili) { el.hidden = true; return; }
+  const st = archivio.statoDati();
+  el.hidden = false;
+  if (st.modo === 'irraggiungibile') el.innerHTML = `<p><b class="ambra-testo">La cartella dei dati «${escH(st.nome)}» va ricollegata.</b> Il browser chiede di confermare il permesso, oppure il disco o la sincronizzazione non sono attivi.</p><div class="bottoni"><button type="button" class="primario" data-setup="ricollega">Ricollega</button><button type="button" data-setup="apri">Cambia…</button></div>`;
+  else if (st.modo === 'cartella') el.innerHTML = `<p>Dati nella cartella <b>«${escH(st.nome)}»</b>: catalogo, modifiche, lezioni e guide importate.</p><div class="bottoni"><button type="button" data-setup="apri">Cambia…</button></div>`;
+  else if (!setupFatto()) el.innerHTML = `<h2>Prima di cominciare: dove tengo i tuoi dati?</h2>
+    <p>Voti, lezioni, modifiche e guide importate possono stare in una cartella a parte. Se la scegli dentro OneDrive o Google Drive, li ritrovi su ogni computer e puoi condividerli.</p>
+    <div class="bottoni"><button type="button" class="primario" data-setup="scegli">Scegli la cartella dei dati…</button><button type="button" data-setup="accanto">Tienili accanto alle foto</button></div>
+    <p class="tenue">Si può cambiare in ogni momento dal menu ≡, «Cartella dei dati».</p>`;
+  else el.innerHTML = `<p>Dati salvati accanto alle foto.</p><div class="bottoni"><button type="button" data-setup="apri">Scegli una cartella dei dati…</button></div>`;
+}
+// Passo di conferma: che cosa c'è nella cartella scelta e che cosa succederà.
+let setupScelta = null;
+function disegnaSetup(esame) {
+  const st = archivio.statoDati(), corpo = $('corpo-setup');
+  if (esame) {
+    const n = esame.librerie.length;
+    corpo.innerHTML = `<p>Hai scelto la cartella <b>«${escH(esame.nome)}»</b>.</p>
+      ${!esame.scrivibile ? '<p class="avviso-setup"><b>In questa cartella non riesco a scrivere.</b> Scegline un\'altra, oppure controlla i permessi della condivisione: serve poter modificare, non solo leggere.</p>'
+        : n || esame.guide ? `<p class="trovati"><b>Ci sono già dati di Velum:</b> ${n ? `${n} ${n === 1 ? 'catalogo' : 'cataloghi'} (${esame.librerie.slice(0, 6).map(x => '«' + escH(x) + '»').join(', ')}${n > 6 ? '…' : ''})` : ''}${n && esame.guide ? ' e ' : ''}${esame.guide ? `${esame.guide} ${esame.guide === 1 ? 'guida importata' : 'guide importate'}` : ''}. Li userò così come sono.</p>`
+        : `<p>La cartella non contiene ancora dati di Velum: comincerò da qui.${esame.altro ? ' Contiene altri file: non li tocco, ma una cartella dedicata, per esempio «Velum», tiene le cose in ordine.' : ''}</p>`}
+      <p class="tenue">Per ogni cartella di foto creo qui una sottocartella con lo stesso nome; le foto non vengono copiate e gli originali non vengono mai modificati.</p>
+      <div class="bottoni"><button type="button" class="primario" data-setup="conferma"${esame.scrivibile ? '' : ' disabled'}>Usa questa cartella</button><button type="button" data-setup="scegli">Scegline un'altra…</button></div>`;
+    return;
+  }
+  corpo.innerHTML = `<p>${st.modo === 'cartella' ? `Ora i dati stanno nella cartella <b>«${escH(st.nome)}»</b>.` : st.modo === 'irraggiungibile' ? `La cartella dei dati <b>«${escH(st.nome)}»</b> non è raggiungibile: per ora salvo accanto alle foto.` : 'Ora i dati stanno <b>accanto alle foto</b>: un file per ogni foto modificata e il catalogo nella cartella.'}</p>
+    <p>La cartella dei dati raccoglie in un posto solo catalogo, voti, lezioni, modifiche e guide importate.</p>
+    <ul class="punti-setup">
+      <li><b>OneDrive o Google Drive.</b> Scegli una cartella dentro quella che il loro programma sincronizza sul computer, per esempio «OneDrive › Velum». La copia nel cloud la fa quel programma.</li>
+      <li><b>Altri computer.</b> Su ognuno si sceglie la stessa cartella, una volta. Le foto devono esserci anche lì, in una cartella con lo stesso nome.</li>
+      <li><b>Cartella condivisa.</b> Chi ha accesso in modifica vede e cambia gli stessi dati. Conviene non lavorare in due sulle stesse foto nello stesso momento: di ogni file resta l'ultimo salvataggio.</li>
+    </ul>
+    <div class="bottoni colonna-bottoni">
+      ${st.modo === 'irraggiungibile' ? '<button type="button" class="primario" data-setup="ricollega">Ricollega la cartella</button>' : ''}
+      <button type="button" class="${st.modo === 'irraggiungibile' ? '' : 'primario'}" data-setup="scegli">${st.modo === 'accanto' ? 'Scegli la cartella dei dati…' : 'Cambia cartella…'}</button>
+      ${st.modo !== 'accanto' ? '<button type="button" data-setup="accanto">Torna a salvare accanto alle foto</button>' : ''}
+    </div>`;
+}
+function apriSetup() { setupScelta = null; disegnaSetup(null); const d = $('finestra-setup'); if (!d.open) d.showModal(); }
+// Esamina la cartella indicata e mostra il passo di conferma (usata anche dalle prove automatiche).
+async function setupConCartella(h) {
+  setupScelta = h; disegnaSetup(await archivio.esaminaCartellaDati(h));
+  const d = $('finestra-setup'); if (!d.open) d.showModal();
+}
+async function azioneSetup(az) {
+  try {
+    if (az === 'apri') apriSetup();
+    else if (az === 'scegli') await setupConCartella(await window.showDirectoryPicker({ id: 'velum-dati', mode: 'readwrite' }));
+    else if (az === 'conferma' && setupScelta) { const h = setupScelta; setupScelta = null; $('finestra-setup').close(); await catalogo._cambiaArchivio('scegli-dati', h); segnaSetup(); sincronizzaGuide(true); }
+    else if (az === 'accanto') { if ($('finestra-setup').open) $('finestra-setup').close(); if (archivio.statoDati().modo !== 'accanto') await catalogo._cambiaArchivio('accanto-foto'); segnaSetup(); }
+    else if (az === 'ricollega') { if ($('finestra-setup').open) $('finestra-setup').close(); await catalogo._cambiaArchivio('ricollega-dati'); aggiornaSetupAvvio(); sincronizzaGuide(true); }
+  } catch (e) { if (!e || e.name !== 'AbortError') mostraMessaggio('Non sono riuscito a usare quella cartella.', 5000); }
+  aggiornaSetupAvvio();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-setup]'); if (b) azioneSetup(b.dataset.setup); });
+
 // Comandi che compaiono in più punti (menu, schermata di benvenuto).
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b) return;
@@ -468,6 +532,7 @@ document.addEventListener('click', e => {
   else if (az === 'riapri') $('btn-riapri').click();
   else if (az === 'tema') impostaTema(document.documentElement.dataset.tema === 'chiaro' ? 'scuro' : 'chiaro');
   else if (az === 'manuale') apriManuale();
+  else if (az === 'setup') apriSetup();
 });
 try { impostaTema(localStorage.getItem('velum.tema') || 'scuro'); impostaScena(localStorage.getItem('velum.scena') || 'scuro'); } catch { impostaTema('scuro'); impostaScena('scuro'); }
 
@@ -725,7 +790,7 @@ if (!archivio.cartelleDisponibili) {
   $('btn-cartella').textContent = 'Apri foto';
   $('btn-file').hidden = true;
 }
-archivio.preparaCartellaDati(false).then(() => { catalogo.costruisci(); sincronizzaGuide(false); });
+archivio.preparaCartellaDati(false).then(() => { catalogo.costruisci(); sincronizzaGuide(false); aggiornaSetupAvvio(); });
 if (guide) guide.alImportate = () => sincronizzaGuide(false);
 archivio.cartellaRicordata().then(async c => {
   if (!c) return;
@@ -746,5 +811,5 @@ sincronizzaAmbiente();
 
 
 // Utile per le prove automatiche.
-window.velum = { get visore() { return visore; }, guide, editor, varianti, aula, catalogo, griglia, miniature, get elenco() { return elenco; }, get tutte() { return tutte; }, get indice() { return indice; }, riscansiona, scheda, aggiornamenti, carica, archivio, salvaOra, VERSIONE };
+window.velum = { get visore() { return visore; }, guide, editor, varianti, aula, catalogo, griglia, miniature, get elenco() { return elenco; }, get tutte() { return tutte; }, get indice() { return indice; }, riscansiona, scheda, aggiornamenti, carica, setupConCartella, apriSetup, archivio, salvaOra, VERSIONE };
 window.addEventListener('pagehide', () => { salvaOra(); if (catalogo) catalogo.salvaOra(); });

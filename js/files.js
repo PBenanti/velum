@@ -163,6 +163,20 @@ export async function preparaCartellaDati(chiedi = false) {
   } catch { /* resta irraggiungibile */ }
   return statoDati();
 }
+// Che cosa c'è in una cartella candidata a ospitare i dati: cataloghi già presenti, guide importate, e se ci si può scrivere.
+export async function esaminaCartellaDati(h) {
+  const esito = { nome: h.name, librerie: [], guide: 0, altro: 0, scrivibile: false };
+  try {
+    for await (const [nome, voce] of h.entries()) {
+      if (voce.kind !== 'directory') { if (!nome.startsWith('.')) esito.altro++; continue; }
+      if (nome === 'velum-guide') { try { const o = JSON.parse(await (await (await voce.getFileHandle('indice.json')).getFile()).text()); esito.guide = Array.isArray(o.guide) ? o.guide.length : 0; } catch { /* vuota */ } continue; }
+      try { await voce.getFileHandle(FILE_CATALOGO); esito.librerie.push(nome); } catch { esito.altro++; }
+    }
+  } catch { return esito; }
+  try { const p = await h.getFileHandle('velum-prova.tmp', { create: true }); const w = await p.createWritable(); await w.write('ok'); await w.close(); await h.removeEntry('velum-prova.tmp'); esito.scrivibile = true; } catch { /* sola lettura */ }
+  esito.librerie.sort((a, b) => confronta(a, b));
+  return esito;
+}
 // Sottocartella dei dati con i disegni delle guide importate.
 export async function cartellaGuide(crea = true) {
   if (datiStato !== 'cartella' || !dati) return null;

@@ -310,3 +310,19 @@ body[data-ambiente=catalogo] #striscia, body[data-ambiente=catalogo] #stato-guid
 .albero .conta { flex: none; color: var(--tenue); font-weight: 400; }
 .indice-foto { margin: 0 0 8px; }
 img.glifo-importata { width: 34px; height: 22px; object-fit: contain; background: repeating-conic-gradient(#8884 0 25%, #0000 0 50%) 0 0 / 8px 8px; border-radius: 2px; }
+
+/* Configurazione iniziale: dove stanno i dati */
+.setup-avvio { margin-top: 22px; padding: 14px 18px; max-width: 520px; border: 1px solid var(--bordo); border-radius: 10px; background: var(--sup1); text-align: left; }
+.setup-avvio h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.setup-avvio p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; }
+.setup-avvio p:last-child, .setup-avvio .bottoni:last-child { margin-bottom: 0; }
+.setup-avvio .bottoni { margin-bottom: 8px; }
+.ambra-testo { color: var(--blocco); }
+#finestra-setup p { margin: 0 0 12px; line-height: 1.5; }
+#finestra-setup .punti-setup { margin: 0 0 16px; padding-left: 18px; }
+#finestra-setup .punti-setup li { margin-bottom: 8px; line-height: 1.45; }
+#finestra-setup .trovati, #finestra-setup .avviso-setup { padding: 8px 12px; border-radius: 6px; background: var(--sup2); border-left: 3px solid var(--ok); }
+#finestra-setup .avviso-setup { border-left-color: var(--allarme); }
+.benvenuto { overflow-y: auto; justify-content: safe center; }
+.setup-avvio p { max-width: none; }
+.setup-avvio .bottoni { justify-content: flex-start; margin: 0 0 8px; }

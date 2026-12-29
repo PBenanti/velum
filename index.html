@@ -35,6 +35,7 @@
   <div id="menu" class="menu" role="menu" hidden>
     <button type="button" role="menuitem" data-m="cartella">Apri cartella… <kbd>Ctrl+O</kbd></button>
     <button type="button" role="menuitem" data-m="file">Apri file…</button>
+    <button type="button" role="menuitem" data-m="setup">Cartella dei dati…</button>
     <button type="button" role="menuitem" data-m="tema">Tema chiaro</button>
     <button type="button" role="menuitem" data-m="manuale">Manuale <kbd>F1</kbd></button>
     <button id="btn-info" type="button" role="menuitem" title="Informazioni e scorciatoie (?)">Informazioni e scorciatoie <kbd>?</kbd></button>
@@ -69,6 +70,7 @@
     <p>Apri una cartella di fotografie, oppure trascina qui una cartella o dei file.</p>
     <div class="bottoni"><button type="button" class="primario" data-m="cartella">Apri cartella</button><button type="button" data-m="riapri" hidden>Riapri</button><button type="button" data-m="file">Apri file</button></div>
     <p class="tenue">Le foto restano sul tuo disco: nulla viene caricato in rete.</p>
+    <div id="setup-avvio" class="setup-avvio" hidden></div>
     <p id="avviso-browser" class="avviso" hidden>Questo browser non permette di aprire cartelle. Usa Chrome o Edge su PC per tutte le funzioni; qui puoi aprire singoli file.</p>
   </div>
   <div id="lavagna" class="lavagna" role="toolbar" aria-label="Strumenti di lavagna" hidden>
@@ -116,6 +118,11 @@
 </aside>
 </div>
 
+<dialog id="finestra-setup" aria-labelledby="titolo-setup">
+  <form method="dialog" class="chiudi-alto"><button type="submit" aria-label="Chiudi" title="Chiudi (Esc)">&#x2715;</button></form>
+  <h2 id="titolo-setup">Cartella dei dati</h2>
+  <div id="corpo-setup"></div>
+</dialog>
 <dialog id="finestra-info">
   <form method="dialog" class="chiudi-alto"><button type="submit" aria-label="Chiudi" title="Chiudi (Esc)">&#x2715;</button></form>
   <h2>Velum</h2>

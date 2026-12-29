@@ -62,9 +62,17 @@
 <p>Le schermate di questo manuale sono prese dalla versione 0.14 con fotografie di prova disegnate apposta.</p>
 
 <h2 id="inizio">Per cominciare</h2>
-<figure><img src="manuale/benvenuto.jpg" width="1366" height="768" loading="lazy" alt="Schermata iniziale di Velum con i pulsanti Apri cartella e Apri file"><figcaption>All’avvio: si apre una cartella oppure si trascinano foto nella finestra.</figcaption></figure>
+<figure><img src="manuale/setup.jpg" width="1366" height="768" loading="lazy" alt="Schermata iniziale: sotto i pulsanti di apertura, il riquadro che chiede dove tenere i dati"><figcaption>Al primo avvio Velum chiede dove tenere i dati; poi si apre una cartella di foto.</figcaption></figure>
 <p>Con <strong>Apri cartella</strong> (<kbd>Ctrl</kbd>+<kbd>O</kbd>) si sceglie una cartella di foto; Velum legge anche le sottocartelle. Funziona in Chrome e in Edge. Negli altri browser si aprono singoli file con <strong>Apri file</strong> o trascinandoli nella finestra, ma le modifiche restano nel browser.</p>
 <p>Le foto non lasciano mai il computer e gli originali non vengono mai riscritti.</p>
+<h3>La prima volta: dove tenere i dati</h3>
+<p>Al primo avvio la schermata iniziale chiede dove conservare voti, lezioni, modifiche e guide importate. Le risposte sono due.</p>
+<table>
+  <tr><th>Una cartella dei dati</th><td>Tutto in un posto solo. Scegliendola dentro la cartella che OneDrive o Google Drive sincronizzano sul computer, per esempio «OneDrive › Velum», i dati si ritrovano su ogni computer e si possono condividere.</td></tr>
+  <tr><th>Accanto alle foto</th><td>Un file per ogni foto modificata e il catalogo dentro la cartella delle foto. Non serve altro, ma i dati seguono le foto e basta.</td></tr>
+</table>
+<figure class="stretta"><img src="manuale/setup-trovati.jpg" width="560" height="288" loading="lazy" alt="Finestra di conferma: nella cartella scelta ci sono già un catalogo e una guida importata"><figcaption>Su un secondo computer Velum riconosce i dati già presenti nella cartella.</figcaption></figure>
+<p>Scelta la cartella, Velum controlla di poterci scrivere e dice che cosa vi trova: se ci sono già cataloghi e guide, perché la cartella viene da un altro computer o da un collega, li usa così come sono. La scelta si cambia in ogni momento dal menu <strong>≡</strong>, <strong>Cartella dei dati</strong>.</p>
 <div class="nota">Alla riapertura il browser può chiedere di riconfermare il permesso sulla cartella. Installando Velum come app, oppure scegliendo «Consenti a ogni visita», la richiesta non compare più e l'ultima cartella si riapre da sola.</div>
 <p>La versione in uso è sempre scritta in basso, nella barra di stato, accanto a un punto verde. Quando ne esiste una nuova compare un avviso con il pulsante <strong>Aggiorna ora</strong>.</p>
 
@@ -169,7 +177,10 @@
 
 <h2 id="archivio">Dove stanno i dati</h2>
 <p>Di norma ogni foto modificata ha accanto il suo file <code>.compo.json</code> e la cartella contiene <code>velum-catalogo.json</code> con voti, parole e lezioni.</p>
-<p>Nel Catalogo, colonna di sinistra, sezione <strong>Archivio</strong>, si può scegliere una cartella a parte, per esempio dentro OneDrive o Google Drive sincronizzati sul computer. Velum scrive lì; la copia nel cloud la fa il programma di sincronizzazione. Per ogni cartella di foto si crea una sottocartella con lo stesso nome: due cartelle di foto con lo stesso nome vanno quindi evitate.</p>
+<p>Dal menu <strong>≡</strong>, <strong>Cartella dei dati</strong>, oppure nel Catalogo, sezione <strong>Archivio</strong>, si può scegliere una cartella a parte, per esempio dentro OneDrive o Google Drive sincronizzati sul computer. Velum scrive lì; la copia nel cloud la fa il programma di sincronizzazione. Per ogni cartella di foto si crea una sottocartella con lo stesso nome: due cartelle di foto con lo stesso nome vanno quindi evitate.</p>
+<h3>Più computer e cartelle condivise</h3>
+<p>Su ogni computer si sceglie la stessa cartella dei dati, una volta sola. Le foto non viaggiano con i dati: devono esserci anche lì, in una cartella con lo stesso nome.</p>
+<p>Se la cartella è condivisa con altre persone, chi ha accesso in modifica vede e cambia gli stessi voti, le stesse lezioni e le stesse modifiche; chi ha accesso in sola lettura non può usarla come cartella dei dati. Conviene non lavorare in due sulle stesse foto nello stesso momento: di ogni file resta l'ultimo salvataggio.</p>
 <p>Quando c'è una cartella dei dati, i disegni delle guide importate vi sono copiati nella sottocartella <code>velum-guide</code>: aprendo Velum su un altro computer con la stessa cartella dei dati, i disegni tornano da soli. Senza cartella dei dati restano nel browser.</p>
 <p>Restano solo nel browser, e si perdono cancellandone i dati: le miniature (che si rigenerano), i tasti personalizzati, il tema e lo sfondo scelti.</p>
 
