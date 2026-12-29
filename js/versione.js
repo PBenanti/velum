@@ -1,9 +1,12 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.28.0';
+export const VERSIONE = '0.28.1';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.28.1', data: '2026-12-29', voci: [
+    'Guida alla composizione: il PDF si scarica anche dal frontespizio, con un pulsante in evidenza, oltre che dalla barra in alto.',
+  ] },
   { v: '0.28.0', data: '2026-12-29', voci: [
     'Guida alla composizione in PDF: 148 pagine in formato libro, con copertina, colophon, indice con i numeri di pagina, aperture di parte ed elenco delle tavole. Si scarica dal pulsante «Scarica il PDF» nella guida.',
     'Nel PDF ogni tavola compare due volte, senza linee e con la guida sovrapposta; il carattere è EB Garamond.',

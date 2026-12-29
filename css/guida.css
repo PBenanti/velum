@@ -124,3 +124,9 @@ dl.cronologia dd { margin: 0; }
 a.nudo { display: inline-flex; align-items: center; border: 1px solid transparent; border-radius: 6px; min-height: 32px; padding: 4px 10px; color: var(--tenue); font: 13px/1.2 var(--sans); text-decoration: none; }
 a.nudo:hover { border-color: var(--filo); color: var(--inchiostro); }
 @media (max-width: 560px) { #btn-stampa { display: none; } .testata { gap: 6px; padding: 8px 12px; } }
+
+/* Scaricamento del PDF dal frontespizio */
+.frontespizio .scarica { margin: 5vh 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; font: 14px/1.4 var(--sans); color: var(--tenue); }
+.frontespizio .scarica a { display: inline-block; padding: 9px 18px; border: 1px solid var(--inchiostro); border-radius: 999px; color: var(--inchiostro); text-decoration: none; font: 500 15px/1.2 var(--sans); }
+.frontespizio .scarica a:hover { background: var(--inchiostro); color: var(--carta); }
+@media print { .frontespizio .scarica { display: none; } }

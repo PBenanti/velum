@@ -94,7 +94,8 @@ function atlante() {
 function frontespizio() {
   document.title = `${indice.titolo} · ${indice.sottotitolo}`;
   $('contenuto').innerHTML = `<header class="frontespizio"><h1>L'ordine<br>e <em>lo scarto</em></h1><p class="sotto">${esc(indice.sottotitolo)}</p>
-    <p class="tesi">Le regole di composizione non sono leggi ma descrizioni di abitudini dello sguardo. Si imparano per vedere che cosa fa una fotografia, e si rompono con cognizione quando lo squilibrio dice più dell'equilibrio.</p></header>
+    <p class="tesi">Le regole di composizione non sono leggi ma descrizioni di abitudini dello sguardo. Si imparano per vedere che cosa fa una fotografia, e si rompono con cognizione quando lo squilibrio dice più dell'equilibrio.</p>
+    <p class="scarica"><a href="guida/L-ordine-e-lo-scarto.pdf" download>Scarica la guida in PDF</a><span>150 pagine in formato libro, 11 MB · per la stampa e per la lettura senza rete</span></p></header>
     <section class="sommario-generale"><ol><li><span class="n">❖</span><span><a href="#/tavole">Atlante delle tavole</a><small>Le fotografie già montate, con le guide da sovrapporre.</small></span></li></ol>${indice.parti.map(p => `<h2>${esc(p.nome)}</h2><ol>${p.capitoli.map(c => `<li><span class="n">${c.n}</span><span>${c.pronto ? `<a href="#/${c.id}">${esc(c.titolo)}</a>` : `<span class="inarrivo">${esc(c.titolo)}</span><span class="stato">in preparazione</span>`}<small>${esc(c.sommario)}</small></span></li>`).join('')}</ol>`).join('')}</section>`;
   $('cap-prec').hidden = $('cap-succ').hidden = true; $('indice').innerHTML = vociIndice('');
 }
