@@ -1,9 +1,12 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.24.0';
+export const VERSIONE = '0.25.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.25.0', data: '2026-12-29', voci: [
+    'Guida alla composizione: la parte terza, «Lo scarto», è completa. Capitoli 11 (Rompere la griglia), 12 (Tensione e squilibrio), 13 (Contro la prospettiva) e 14 (Il caso e l’istante), con tredici tavole commentate.',
+  ] },
   { v: '0.24.0', data: '2026-12-29', voci: [
     'Guida alla composizione: la parte seconda, «L’armonia», è completa. Capitoli 5 (Le diagonali), 6 (La sezione aurea), 7 (Le armature), 8 (Equilibrio e ritmo), 9 (Profondità) e 10 (Luce, tono, colore), con diciannove tavole commentate.',
     'I primi dieci capitoli della guida si leggono di seguito, dal frontespizio.',

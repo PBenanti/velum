@@ -89,25 +89,29 @@
      "n": 11,
      "id": "11",
      "titolo": "Rompere la griglia",
-     "sommario": "Centro ostinato, soggetto al bordo, taglio, orizzonte storto."
+     "sommario": "Centro ostinato, soggetto al bordo, taglio, orizzonte storto.",
+     "pronto": true
     },
     {
      "n": 12,
      "id": "12",
      "titolo": "Tensione e squilibrio",
-     "sommario": "Peso non compensato, vuoto estremo, affollamento, tangenze volute."
+     "sommario": "Peso non compensato, vuoto estremo, affollamento, tangenze volute.",
+     "pronto": true
     },
     {
      "n": 13,
      "id": "13",
      "titolo": "Contro la prospettiva",
-     "sommario": "Verticali cadenti, punti di vista estremi, appiattimento."
+     "sommario": "Verticali cadenti, punti di vista estremi, appiattimento.",
+     "pronto": true
     },
     {
      "n": 14,
      "id": "14",
      "titolo": "Il caso e l'istante",
-     "sommario": "Mosso, sfocato, sovrapposizioni accidentali."
+     "sommario": "Mosso, sfocato, sovrapposizioni accidentali.",
+     "pronto": true
     }
    ]
   },
