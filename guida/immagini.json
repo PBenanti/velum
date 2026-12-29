@@ -709,5 +709,33 @@
    "diagonali",
    "centro"
   ]
+ },
+ "blossfeldt-felce": {
+  "autore": "Karl Blossfeldt",
+  "titolo": "Adiantum pedatum (capelvenere), germoglio ingrandito",
+  "anno": "1928",
+  "fonte": "Wikimedia Commons, «Blossfeldt - Adiantum pedatum, 16170.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Blossfeldt_-_Adiantum_pedatum,_16170.jpg",
+  "diritti": "Pubblico dominio: autore morto nel 1932",
+  "file": "tavole/blossfeldt-felce.jpg",
+  "guide": [
+   "spirale",
+   "centro",
+   "terzi"
+  ],
+  "verticale": true
+ },
+ "muybridge-cavallo": {
+  "autore": "Eadweard Muybridge",
+  "titolo": "The Horse in Motion («Sallie Gardner»)",
+  "anno": "1878",
+  "fonte": "Wikimedia Commons, «The Horse in Motion high res.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg",
+  "diritti": "Pubblico dominio: autore morto nel 1904",
+  "file": "tavole/muybridge-cavallo.jpg",
+  "guide": [
+   "terzi",
+   "centro"
+  ]
  }
 }

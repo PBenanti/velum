@@ -1,9 +1,13 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.26.0';
+export const VERSIONE = '0.27.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.27.0', data: '2026-12-29', voci: [
+    'Guida alla composizione «L’ordine e lo scarto»: completa, venti capitoli in cinque parti. Si aggiunge la parte quinta, «I generi»: capitoli 17 (Paesaggio), 18 (Ritratto), 19 (Strada e reportage) e 20 (Architettura, natura morta, movimento).',
+    'Due nuove tavole di pubblico dominio: Blossfeldt e Muybridge. In tutto cinquantadue.',
+  ] },
   { v: '0.26.0', data: '2026-12-29', voci: [
     'Guida alla composizione: la parte quarta, «La storia», è completa. Capitolo 15 (Da dove vengono le regole), con una cronologia dal 1435 al 2006, e capitolo 16 (Chi le ha contestate).',
   ] },

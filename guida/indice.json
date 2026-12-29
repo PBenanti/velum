@@ -141,25 +141,29 @@
      "n": 17,
      "id": "17",
      "titolo": "Paesaggio",
-     "sommario": "Orizzonte, piani, masse."
+     "sommario": "Orizzonte, piani, masse.",
+     "pronto": true
     },
     {
      "n": 18,
      "id": "18",
      "titolo": "Ritratto",
-     "sommario": "Lo sguardo, lo spazio, la luce."
+     "sommario": "Lo sguardo, lo spazio, la luce.",
+     "pronto": true
     },
     {
      "n": 19,
      "id": "19",
      "titolo": "Strada e reportage",
-     "sommario": "Diagonali, ritmo, istante."
+     "sommario": "Diagonali, ritmo, istante.",
+     "pronto": true
     },
     {
      "n": 20,
      "id": "20",
      "titolo": "Architettura, natura morta, movimento",
-     "sommario": "Tre generi, tre modi di usare la geometria."
+     "sommario": "Tre generi, tre modi di usare la geometria.",
+     "pronto": true
     }
    ]
   }
