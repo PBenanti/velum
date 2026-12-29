@@ -42,37 +42,43 @@
      "n": 5,
      "id": "05",
      "titolo": "Le diagonali",
-     "sommario": "Diagonali, metodo diagonale, triangoli aurei."
+     "sommario": "Diagonali, metodo diagonale, triangoli aurei.",
+     "pronto": true
     },
     {
      "n": 6,
      "id": "06",
      "titolo": "La sezione aurea",
-     "sommario": "Rettangolo e spirale: la matematica e la leggenda."
+     "sommario": "Rettangolo e spirale: la matematica e la leggenda.",
+     "pronto": true
     },
     {
      "n": 7,
      "id": "07",
      "titolo": "Le armature",
-     "sommario": "Ribaltamento del quadrato, rettangoli radice, simmetria dinamica, armatura armonica."
+     "sommario": "Ribaltamento del quadrato, rettangoli radice, simmetria dinamica, armatura armonica.",
+     "pronto": true
     },
     {
      "n": 8,
      "id": "08",
      "titolo": "Equilibrio e ritmo",
-     "sommario": "Simmetria, equilibrio asimmetrico, spazio negativo, ripetizione."
+     "sommario": "Simmetria, equilibrio asimmetrico, spazio negativo, ripetizione.",
+     "pronto": true
     },
     {
      "n": 9,
      "id": "09",
      "titolo": "Profondità",
-     "sommario": "Linee guida, punto di fuga, piani, prospettiva aerea."
+     "sommario": "Linee guida, punto di fuga, piani, prospettiva aerea.",
+     "pronto": true
     },
     {
      "n": 10,
      "id": "10",
      "titolo": "Luce, tono, colore",
-     "sommario": "Chiaroscuro, notan, contrasto; il colore come peso e gerarchia."
+     "sommario": "Chiaroscuro, notan, contrasto; il colore come peso e gerarchia.",
+     "pronto": true
     }
    ]
   },
