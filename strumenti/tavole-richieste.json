@@ -1,9 +1,5 @@
 {"larghezza": 1600, "candidati": 4, "voci": [
- {"id": "stieglitz-steerage", "cerca": "Stieglitz Steerage"},
- {"id": "atget-vetrina", "cerca": "Atget Avenue des Gobelins"},
- {"id": "hine-mechanic", "cerca": "Lewis Hine Power house mechanic"},
- {"id": "moholy-balconi", "cerca": "Moholy-Nagy Bauhaus"},
  {"id": "lange-migrant-mother", "cerca": "Lange Migrant Mother"},
- {"id": "caillebotte-pioggia", "cerca": "Caillebotte Paris Street Rainy Day"},
- {"id": "primoli", "cerca": "Primoli fotografo"}
+ {"id": "moholy-balconi", "cerca": "Moholy-Nagy Bauhaus"},
+ {"id": "moholy-torre", "cerca": "Moholy-Nagy Funkturm"}
 ]}
