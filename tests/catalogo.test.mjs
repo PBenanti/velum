@@ -48,3 +48,26 @@ test('riconciliazione: una foto rinominata conserva voto e parole', () => {
   assert.equal(f['sparita.jpg'].voto, 3);      // resta, nel caso la foto ritorni
   assert.equal(f['altra.jpg'], undefined);
 });
+
+// ---------- Cartelle ----------
+{
+  const { alberoCartelle, cartellaDi } = await import('../js/catalogo.js');
+  const voci = ['a.jpg', 'b.jpg', 'Giorno 2/c.jpg', 'Giorno 10/d.jpg', 'Giorno 2/Sera/e.jpg', 'Giorno 2/Sera/f.jpg', 'Solo sotto/Dentro/g.jpg'].map(p => ({ percorso: p, nome: p.split('/').pop() }));
+  test('cartelle: albero ordinato con i conteggi', () => {
+    assert.equal(cartellaDi('a.jpg'), ''); assert.equal(cartellaDi('x/y/z.jpg'), 'x/y');
+    const a = alberoCartelle(voci);
+    assert.deepEqual(a.map(n => n.percorso), ['', 'Giorno 2', 'Giorno 2/Sera', 'Giorno 10', 'Solo sotto', 'Solo sotto/Dentro']);
+    assert.deepEqual(a.map(n => [n.proprie, n.totale]), [[2, 7], [1, 3], [2, 2], [1, 1], [0, 1], [1, 1]]);
+    assert.deepEqual(a.map(n => n.livello), [0, 1, 2, 1, 1, 2]);
+  });
+  test('cartelle: il filtro prende la cartella, con o senza sottocartelle', () => {
+    const f = extra => filtra(voci, {}, {}, { ...filtriPredefiniti(), ...extra }).map(v => v.percorso);
+    assert.equal(f({}).length, 7);
+    assert.deepEqual(f({ cartella: 'Giorno 2' }), ['Giorno 2/c.jpg', 'Giorno 2/Sera/e.jpg', 'Giorno 2/Sera/f.jpg']);
+    assert.deepEqual(f({ cartella: 'Giorno 2', sotto: false }), ['Giorno 2/c.jpg']);
+    assert.deepEqual(f({ cartella: '', sotto: false }), ['a.jpg', 'b.jpg']);
+    assert.deepEqual(f({ cartella: 'Giorno 1' }), []);       // «Giorno 10» non è dentro «Giorno 1»
+    assert.equal(filtriAttivi({ ...filtriPredefiniti(), cartella: 'Giorno 2' }), true);
+    assert.equal(filtriAttivi({ ...filtriPredefiniti(), sotto: false }), true);
+  });
+}

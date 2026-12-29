@@ -163,6 +163,11 @@ export async function preparaCartellaDati(chiedi = false) {
   } catch { /* resta irraggiungibile */ }
   return statoDati();
 }
+// Sottocartella dei dati con i disegni delle guide importate.
+export async function cartellaGuide(crea = true) {
+  if (datiStato !== 'cartella' || !dati) return null;
+  try { return await dati.getDirectoryHandle('velum-guide', { create: crea }); } catch { return null; }
+}
 async function libreria(radice, crea) {
   if (datiStato !== 'cartella' || !dati || !radice) return null;
   let p = librerie.get(radice);

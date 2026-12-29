@@ -300,3 +300,13 @@ button.tasto.ascolta { background: var(--sup3); border-color: var(--acc); }
 .striscia.vuota { display: none; }
 body[data-ambiente=catalogo] #striscia, body[data-ambiente=catalogo] #stato-guide, body[data-ambiente=catalogo] #segno-analisi, body[data-ambiente=catalogo] #origine { display: none !important; }
 .scena:focus-visible { outline: 2px solid var(--ctl); outline-offset: -2px; }
+
+/* Albero delle cartelle nel Catalogo */
+.albero { display: flex; flex-direction: column; gap: 1px; max-height: 232px; overflow-y: auto; margin: 0 0 8px; border: 1px solid var(--bordo); border-radius: 6px; padding: 3px; background: var(--sup1); }
+.albero .nodo { display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 2px 6px; border: 1px solid transparent; border-radius: 4px; background: none; color: var(--testo); font-size: 12px; text-align: left; }
+.albero .nodo:hover { border-color: var(--ctl); }
+.albero .nodo.sel { background: var(--sup3); color: var(--acc); font-weight: 600; }
+.albero .nome-nodo { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.albero .conta { flex: none; color: var(--tenue); font-weight: 400; }
+.indice-foto { margin: 0 0 8px; }
+img.glifo-importata { width: 34px; height: 22px; object-fit: contain; background: repeating-conic-gradient(#8884 0 25%, #0000 0 50%) 0 0 / 8px 8px; border-radius: 2px; }

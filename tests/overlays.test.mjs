@@ -188,3 +188,22 @@ test('aggancio: i terzi hanno quattro incroci, e il punto vicino vi si aggancia'
   assert.equal(aggancia(450, 300, n, 10)[2], false);
   assert.equal(tagliaRetta(-50, 300, 0, 1, 900, 600), null);
 });
+
+test('simmetria dinamica estesa: sei linee in più, nei punti giusti', () => {
+  for (const [w, h] of [[1500, 1000], [1000, 1500], [1600, 900]]) {
+    const b = { x: 10, y: 20, w, h }, g = { ...guidaPredefinita('simmetria', '#fff'), estesa: true };
+    const e = genera(g, b), l = e.prim.filter(q => q.t === 'l');
+    assert.equal(l.length, 16);
+    const lungo = Math.max(w, h), corto = Math.min(w, h), s = corto * corto / lungo, t = corto * s / lungo;
+    const vert = l.slice(10).filter(q => q.x1 === q.x2).map(q => q.x1 - b.x).sort((a, c) => a - c);
+    const oriz = l.slice(10).filter(q => q.y1 === q.y2).map(q => q.y1 - b.y).sort((a, c) => a - c);
+    const attesi = (lato, a) => [a, lato / 2, lato - a].sort((p, q) => p - q);
+    const [lv, lo] = w > h ? [attesi(w, s), attesi(h, t)] : [attesi(w, t), attesi(h, s)];
+    vert.forEach((x, i) => assert.ok(Math.abs(x - lv[i]) < 1e-6)); oriz.forEach((y, i) => assert.ok(Math.abs(y - lo[i]) < 1e-6));
+    // il lato del rettangolo reciproco passa per il piede di una reciproca sul bordo
+    const piedi = l.slice(2, 6).map(q => (w > h ? q.x2 - b.x : q.y2 - b.y));
+    assert.ok(piedi.some(p => Math.abs(p - s) < 1e-6));
+    assert.equal(genera(g, b).passi.totale, 7);
+  }
+  assert.equal(genera({ ...guidaPredefinita('simmetria', '#fff'), estesa: true }, { x: 0, y: 0, w: 900, h: 900 }).prim.filter(q => q.t === 'l').length, 10);
+});

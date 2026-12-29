@@ -69,3 +69,36 @@ test('guida importata: adattata, a proporzione vera, ribaltata', () => {
   const rib = genera({ ...g, vera: true, ribaltaO: true }, r).prim[0];
   assert.deepEqual([rib.x, rib.so, rib.sv], [160, true, false]);
 });
+
+// ---------- Prospettiva da due linee ----------
+{
+  const W = 3000, H = 2000;
+  const avanti = (geo, q) => { const m = G.matricePosa(G.posa(geo, W, H)); const d = m[6] * q[0] + m[7] * q[1] + m[8]; return [(m[0] * q[0] + m[1] * q[1] + m[2]) / d, (m[3] * q[0] + m[4] * q[1] + m[5]) / d]; };
+  const gradi = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+  const casi = [
+    ['verticali che convergono in alto', G.geoPredefinita(), [[-900, 800], [-700, -800]], [[900, 800], [700, -800]], 'v'],
+    ['verticali che convergono in basso, inclinate', G.geoPredefinita(), [[-600, -800], [-380, 800]], [[700, -800], [560, 800]], 'v'],
+    ['orizzontali che convergono a destra', G.geoPredefinita(), [[-1200, -700], [1200, -500]], [[-1200, 700], [1200, 520]], 'o'],
+    ['verticali, partendo da una foto già ruotata e corretta', { ...G.geoPredefinita(), angolo: 4, po: 25, pv: 10 }, [[-900, 800], [-760, -800]], [[900, 800], [690, -800]], 'v'],
+  ];
+  for (const [nome, geo, s1, s2, verso] of casi) test(`prospettiva da due linee: ${nome}`, () => {
+    // Le linee sono date sull'immagine orientata; allo strumento arrivano come le vede chi guarda, nella posa di partenza.
+    const r = s => [...avanti(geo, s[0]), ...avanti(geo, s[1])];
+    const esito = G.prospettivaDaLinee(geo, W, H, r(s1), r(s2));
+    assert.ok(esito && !esito.fuoriScala); assert.equal(esito.verticali, verso === 'v');
+    for (const s of [s1, s2]) {
+      let a = gradi(avanti(esito.geo, s[0]), avanti(esito.geo, s[1]));
+      a = ((((a + 45) % 90) + 90) % 90) - 45;
+      assert.ok(Math.abs(a) < 0.35, `${nome}: scarto ${a.toFixed(3)}°`);       // pv e po sono interi: resta un piccolo scarto
+    }
+    if (verso === 'v') assert.equal(esito.geo.po || 0, geo.po || 0); else assert.equal(esito.geo.pv || 0, geo.pv || 0);
+  });
+  test('prospettiva da due linee: linee già parallele non cambiano la prospettiva', () => {
+    const e = G.prospettivaDaLinee(G.geoPredefinita(), W, H, [-500, -800, -500, 800], [500, -800, 500, 800]);
+    assert.ok(e); assert.equal(e.geo.pv || 0, 0); assert.ok(Math.abs(e.geo.angolo) < 1e-6);
+  });
+  test('prospettiva da due linee: una convergenza eccessiva viene segnalata', () => {
+    const e = G.prospettivaDaLinee(G.geoPredefinita(), W, H, [-1400, 900, -200, -900], [1400, 900, 200, -900]);
+    assert.ok(e && e.fuoriScala); assert.ok(Math.abs(e.geo.pv) === 100);
+  });
+}

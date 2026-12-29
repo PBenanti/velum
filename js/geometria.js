@@ -207,3 +207,40 @@ export function deserializza(o, w, h) {
   }
   return g;
 }
+
+// ---------- Prospettiva da due linee ----------
+// Due linee tracciate sull'immagine che nella realtà sono parallele (due spigoli verticali, oppure due orizzontali).
+// Ogni linea è [x1, y1, x2, y2] nello spazio «r» (quello della vista di modifica, con l'origine al centro).
+// Restituisce la geometria in cui le due linee tornano parallele e in asse, oppure null se non si può.
+export function prospettivaDaLinee(geo, w, h, l1, l2) {
+  const [ow, oh] = dimOrientata(w, h, geo.k), p0 = posa(geo, w, h), ang = angoloDi(p0);
+  const a0 = prospettica(p0) ? p0.a : 0, b0 = prospettica(p0) ? p0.b : 0;
+  // Dallo spazio «r» all'immagine orientata: si toglie la rotazione, poi la deformazione.
+  const co = Math.cos(-ang * RAD), si = Math.sin(-ang * RAD);
+  const indietro = (x, y) => { let u = co * x - si * y, v = si * x + co * y; const d = 1 - a0 * u - b0 * v; if (d <= 1e-9) return null; return [u / d, v / d, 1]; };
+  const P = [indietro(l1[0], l1[1]), indietro(l1[2], l1[3]), indietro(l2[0], l2[1]), indietro(l2[2], l2[3])];
+  if (P.some(q => !q)) return null;
+  const croce = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  const V = croce(croce(P[0], P[1]), croce(P[2], P[3]));          // punto di fuga delle due linee, in coordinate omogenee
+  const d1 = [P[1][0] - P[0][0], P[1][1] - P[0][1]], d2 = [P[3][0] - P[2][0], P[3][1] - P[2][1]];
+  if (Math.hypot(...d1) < 1e-6 || Math.hypot(...d2) < 1e-6) return null;
+  const verticali = Math.abs(d1[1]) + Math.abs(d2[1]) >= Math.abs(d1[0]) + Math.abs(d2[0]);
+  // Dopo la deformazione il punto di fuga deve andare all'infinito: a·Vx + b·Vy + Vw = 0. Si corregge una sola delle due.
+  let a = a0, b = b0;
+  if (verticali) { if (Math.abs(V[1]) < 1e-12) return null; b = -(V[2] + a0 * V[0]) / V[1]; }
+  else { if (Math.abs(V[0]) < 1e-12) return null; a = -(V[2] + b0 * V[1]) / V[0]; }
+  const pv = Math.round(b * (oh / 2) / FORZA * 100), po = Math.round(a * (ow / 2) / FORZA * 100);
+  const fuoriScala = Math.abs(pv) > 100 || Math.abs(po) > 100;
+  const lim = v => Math.max(-100, Math.min(100, v));
+  let g = conProspettiva(geo, lim(pv), lim(po), w, h);
+  // Le linee, ora parallele, vanno anche messe in asse: si misura lo scarto medio e si ruota di conseguenza.
+  const scarto = gg => {
+    const pp = posa({ ...gg, angolo: 0 }, w, h), m = matricePosa(pp);
+    const avanti = q => { const d = m[6] * q[0] + m[7] * q[1] + m[8]; return [(m[0] * q[0] + m[1] * q[1] + m[2]) / d, (m[3] * q[0] + m[4] * q[1] + m[5]) / d]; };
+    const dev = (p, q) => { const A = avanti(p), B = avanti(q); let t = Math.atan2(B[1] - A[1], B[0] - A[0]) / RAD; return ((((t + 45) % 90) + 90) % 90) - 45; };
+    return (dev(P[0], P[1]) + dev(P[2], P[3])) / 2;
+  };
+  const s = scarto(g);
+  g = conAngolo(g, Math.max(-45, Math.min(45, -s)), w, h);
+  return { geo: g, verticali, fuoriScala };
+}

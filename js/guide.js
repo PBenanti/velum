@@ -49,7 +49,14 @@ export class Guide {
   }
 
   get guidaCorrente() { return this.elenco[this.corrente] || null; }
-  indiceDi(id) { return this.elenco.findIndex(g => g.tipo === id); }
+  // Di ogni guida ce n'è una sola, tranne le importate: una per disegno. La chiave le distingue.
+  chiave(g) { return g.tipo === 'immagine' ? 'immagine:' + (g.immagine || '') : g.tipo; }
+  nomeDi(g) { if (g.tipo === 'immagine') { const v = importate.trova(g.immagine); return v ? v.nome : 'Guida importata'; } return tipo(g.tipo).nome; }
+  indiceDi(id) {
+    if (id === 'immagine') return this.elenco.findIndex(g => g.tipo === 'immagine');
+    if (id.startsWith('immagine:')) return this.elenco.findIndex(g => g.tipo === 'immagine' && g.immagine === id.slice(9));
+    return this.elenco.findIndex(g => g.tipo === id);
+  }
 
   _prossimoColore() {
     const usati = new Set(this.elenco.map(g => g.colore));
@@ -60,6 +67,10 @@ export class Guide {
   alterna(id) {
     const i = this.indiceDi(id);
     if (i >= 0) { this.elenco.splice(i, 1); this.corrente = Math.min(this.corrente, this.elenco.length - 1); }
+    else if (id.startsWith('immagine')) {
+      const v = importate.trova(id.slice(9)); if (!v) { this._scegliDisegno(); return; }
+      this.elenco.push({ ...guidaPredefinita('immagine', this._prossimoColore()), immagine: v.id, rapporto: v.w / v.h }); this.corrente = this.elenco.length - 1;
+    }
     else { this.elenco.push(guidaPredefinita(id, this._prossimoColore())); this.corrente = this.elenco.length - 1; }
     this.visibili = true; this.traccia = false;
     this._cambiato();
@@ -106,7 +117,7 @@ export class Guide {
     let html = '', degeneri = [];
     for (const g of this.elenco) {
       const e = genera(g, r);
-      if (e.degenere) degeneri.push(tipo(g.tipo).nome);
+      if (e.degenere) degeneri.push(this.nomeDi(g));
       const d = tracciato(e.prim), c = coloreValido(g.colore), sp = lim(+g.spessore || 1.5, 0.5, 8);
       const scuro = c.toLowerCase() === '#111111';
       html += `<g opacity="${lim(+g.opacita || 1, 0.05, 1)}" fill="none" stroke-linecap="round" stroke-linejoin="round">`;
@@ -239,14 +250,13 @@ export class Guide {
     if (g.tipo === 'centro') h += this._scelta('assi', 'Assi', { entrambi: 'Entrambi', verticale: 'Solo verticale', orizzontale: 'Solo orizzontale' }, g.assi);
     if (g.tipo === 'diagonali') h += `<label class="campo spunta"><input type="checkbox" data-campo="una" ${g.una ? 'checked' : ''}><span>Una sola diagonale</span></label>`;
     if (g.tipo === 'armatura') h += `<label class="campo spunta"><input type="checkbox" data-campo="rombo" ${g.rombo ? 'checked' : ''}><span>Rombo tra i punti medi</span></label><label class="campo spunta"><input type="checkbox" data-campo="mediane" ${g.mediane ? 'checked' : ''}><span>Mediane</span></label>`;
+    if (g.tipo === 'simmetria') h += `<label class="campo spunta"><input type="checkbox" data-campo="estesa" ${g.estesa ? 'checked' : ''}><span>Griglia estesa</span></label>`;
     if (g.tipo === 'radice') h += this._scelta('radice', 'Rettangolo', Object.fromEntries(Object.entries(RADICI).map(([k, v]) => [k, v.nome])), g.radice);
     if (g.tipo === 'rabatment') h += this._scelta('lato', 'Quadrato', { entrambi: 'Da entrambi i lati', inizio: 'Da sinistra o dall\'alto', fine: 'Da destra o dal basso' }, g.lato);
     if (g.tipo === 'formati') h += `<div class="campo colonna"><span>Formati</span><div class="spunte">${Object.keys(FORMATI).map(f => `<label><input type="checkbox" data-formato="${esc(f)}" ${g.formati.includes(f) ? 'checked' : ''}>${esc(f)}</label>`).join('')}</div></div>`;
     if (g.tipo === 'immagine') {
-      const lista = importate.elenco();
-      h += `<label class="campo"><span>Disegno</span><select data-campo="immagine"${lista.length ? '' : ' disabled'}>${lista.length ? '' : '<option value="">Nessuno</option>'}${lista.map(v => `<option value="${v.id}"${v.id === g.immagine ? ' selected' : ''}>${esc(v.nome)}</option>`).join('')}</select></label>
-        <div class="bottoni"><button type="button" data-az="importa">Importa un disegno…</button><button type="button" data-az="togli-importata"${g.immagine && importate.trova(g.immagine) ? '' : ' disabled'}>Togli dall'elenco</button></div>
-        <p class="tenue">PNG con trasparenza, SVG o WebP. Il disegno resta in questo browser; colore e spessore qui non contano, l'opacità sì.</p>`;
+      h += `<div class="bottoni"><button type="button" data-az="togli-importata"${g.immagine && importate.trova(g.immagine) ? '' : ' disabled'} title="Cancella il disegno dall'elenco delle guide importate">Elimina il disegno</button></div>
+        <p class="tenue">${importate.trova(g.immagine) ? 'Colore e spessore qui non contano, l\'opacità sì.' : 'Questo disegno non è in questo browser: importalo di nuovo, oppure collega la cartella dei dati in cui è conservato.'}</p>`;
     }
     if (g.tipo === 'fuga') h += `<label class="campo"><span>Raggi</span><input type="range" data-campo="raggi" min="4" max="36" step="2" value="${g.raggi}"></label>
       <div class="bottoni"><button type="button" data-az="punto"${g.punti.length >= 2 ? ' disabled' : ''}>Secondo punto</button><button type="button" data-az="togli-punto"${g.punti.length < 2 ? ' disabled' : ''}>Togli il secondo</button></div>
@@ -277,9 +287,9 @@ export class Guide {
   async importa(file) {
     try {
       const v = await importate.aggiungi(file);
-      if (this.indiceDi('immagine') < 0) this.alterna('immagine'); else this.seleziona('immagine');
-      const g = this.elenco[this.indiceDi('immagine')]; g.immagine = v.id; g.rapporto = v.w / v.h;
-      this._cambiato(); this.avviso(`«${v.nome}» aggiunta alle guide importate.`, 3000);
+      this.alterna('immagine:' + v.id);
+      this.avviso(`«${v.nome}» aggiunta alle guide importate.`, 3000);
+      if (this.alImportate) this.alImportate();
       return v;
     } catch (e) { this.avviso(e.message || 'Importazione non riuscita.', 5000); return null; }
   }
@@ -288,7 +298,7 @@ export class Guide {
     const g = this.guidaCorrente, r = this.riquadro(); if (!g || !r) return null;
     const ps = genera(g, r).passi; if (!ps || ps.totale < 2) return null;
     const tutta = !Number.isInteger(g.passi) || g.passi >= ps.totale;
-    return { nome: tipo(g.tipo).nome, totale: ps.totale, mostrati: ps.mostrati, tutta, passo: ps.nomi[ps.mostrati - 1] || '' };
+    return { nome: this.nomeDi(g), totale: ps.totale, mostrati: ps.mostrati, tutta, passo: ps.nomi[ps.mostrati - 1] || '' };
   }
   // Costruzione passo per passo della guida scelta: +1 avanti, −1 indietro, 0 tutta, 'inizio' dal primo passo.
   passo(d) {
@@ -301,7 +311,7 @@ export class Guide {
     if (g.passi !== null && g.passi >= ps.totale) g.passi = null;
     this._cambiato();
     const dopo = genera(g, r).passi;
-    this.avviso(g.passi === null ? `${tipo(g.tipo).nome}: guida intera` : g.passi === 0 ? `${tipo(g.tipo).nome}: pronta a cominciare` : `${dopo.mostrati} di ${dopo.totale}: ${dopo.nomi[dopo.mostrati - 1] || ''}`, 2200);
+    this.avviso(g.passi === null ? `${this.nomeDi(g)}: guida intera` : g.passi === 0 ? `${this.nomeDi(g)}: pronta a cominciare` : `${dopo.mostrati} di ${dopo.totale}: ${dopo.nomi[dopo.mostrati - 1] || ''}`, 2200);
   }
 
   // Piccolo disegno della guida per la sua tessera.
@@ -327,9 +337,10 @@ export class Guide {
       h += '<div class="attive">';
       this.elenco.forEach((g, i) => {
         const t = tipo(g.tipo), sel = i === this.corrente;
-        h += `<div class="riga-guida${sel ? ' sel' : ''}"><span class="pallino" style="background:${coloreValido(g.colore)}"></span><span class="nome-guida">${esc(t.nome)}</span>
-          ${sel ? '' : `<button type="button" class="piccolo nudo" data-seleziona="${t.id}" aria-label="Regola ${esc(t.nome)}">Regola</button>`}
-          <button type="button" class="icona piccolo nudo" data-togli="${t.id}" aria-label="Togli ${esc(t.nome)}" title="Togli la guida">✕</button></div>`;
+        const k = esc(this.chiave(g)), nome = esc(this.nomeDi(g));
+        h += `<div class="riga-guida${sel ? ' sel' : ''}"><span class="pallino" style="background:${coloreValido(g.colore)}"></span><span class="nome-guida">${nome}</span>
+          ${sel ? '' : `<button type="button" class="piccolo nudo" data-seleziona="${k}" aria-label="Regola ${nome}">Regola</button>`}
+          <button type="button" class="icona piccolo nudo" data-togli="${k}" aria-label="Togli ${nome}" title="Togli la guida">✕</button></div>`;
         if (sel) h += this._comandi(g);
       });
       h += '</div>';
@@ -338,6 +349,14 @@ export class Guide {
     const famiglie = [...new Set(TIPI.map(t => t.famiglia))];
     famiglie.forEach((f, k) => {
       const tipi = TIPI.filter(t => t.famiglia === f), aperta = prima ? eraAperta.has(f) : (k === 0 || tipi.some(t => this.indiceDi(t.id) >= 0));
+      if (tipi.some(t => t.importata)) {
+        // Una tessera per ogni disegno importato, più quella che ne aggiunge uno.
+        const lista = importate.elenco();
+        h += `<details class="famiglia" data-famiglia="${esc(f)}"${aperta || lista.some(v => this.indiceDi('immagine:' + v.id) >= 0) ? ' open' : ''}><summary>${esc(f)} <span>${lista.length}</span></summary><div class="tessere">`;
+        for (const v of lista) { const im = importate.trova(v.id); h += `<button type="button" class="tessera-guida" data-tessera="immagine:${esc(v.id)}" aria-pressed="${this.indiceDi('immagine:' + v.id) >= 0}" title="${esc(v.nome)}"><img class="glifo-importata" src="${im.url}" alt="" width="34" height="22"><span>${esc(v.nome)}</span></button>`; }
+        h += `<button type="button" class="tessera-guida" data-importa="1" title="Importa un disegno: PNG con trasparenza, SVG o WebP"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M17 5v12M11 11h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Importa…</span></button></div></details>`;
+        return;
+      }
       h += `<details class="famiglia" data-famiglia="${esc(f)}"${aperta ? ' open' : ''}><summary>${esc(f)} <span>${tipi.length}</span></summary><div class="tessere">`;
       for (const t of tipi) h += `<button type="button" class="tessera-guida" data-tessera="${t.id}" aria-pressed="${this.indiceDi(t.id) >= 0}" title="${esc(t.nome)}">${this._glifo(t.id)}<span>${esc(t.breve || t.nome)}</span></button>`;
       h += '</div></details>';
@@ -357,6 +376,7 @@ export class Guide {
       const b = e.target.closest('button'); if (!b) return;
       const g = this.guidaCorrente;
       if (b.dataset.passo !== undefined) { const d = b.dataset.passo; this.passo(d === 'inizio' ? d : +d); return; }
+      if (b.dataset.importa) { this._scegliDisegno(); return; }
       if (b.dataset.tessera) { this.alterna(b.dataset.tessera); return; }
       if (b.dataset.togli) { if (this.indiceDi(b.dataset.togli) >= 0) this.alterna(b.dataset.togli); return; }
       if (b.dataset.seleziona) this.seleziona(b.dataset.seleziona);
@@ -364,8 +384,12 @@ export class Guide {
       else if (b.dataset.inverti && g) { g[b.dataset.inverti] = !g[b.dataset.inverti]; this._cambiato(); }
       else if (b.dataset.az && g) {
         const az = b.dataset.az;
-        if (az === 'importa') { this._scegliDisegno(); return; }
-        if (az === 'togli-importata') { importate.togli(g.immagine).then(() => { const l = importate.elenco(); g.immagine = l.length ? l[0].id : ''; g.rapporto = l.length ? l[0].w / l[0].h : 0; this._cambiato(); }); return; }
+        if (az === 'togli-importata') {
+          if (!b.dataset.conferma) { b.dataset.conferma = '1'; b.textContent = 'Confermi?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.conferma; b.textContent = 'Elimina il disegno'; } }, 3000); return; }
+          const id = g.immagine;
+          importate.togli(id).then(() => { this.elenco = this.elenco.filter(x => !(x.tipo === 'immagine' && x.immagine === id)); this.corrente = Math.min(this.corrente, this.elenco.length - 1); this._cambiato(); if (this.alImportate) this.alImportate(); });
+          return;
+        }
         if (az === 'punto') g.punti.push({ x: 0.75, y: 0.45 });
         else if (az === 'togli-punto') g.punti.length = 1;
         else if (az === 'piano') g.inclinazione = 0;
@@ -389,7 +413,6 @@ export class Guide {
       const c = el.dataset.campo; if (!c) return;
       if (el.type === 'checkbox') g[c] = el.checked;
       else if (c === 'vera') g.vera = el.value === '1';
-      else if (c === 'immagine') { const v = importate.trova(el.value); g.immagine = v ? v.id : ''; g.rapporto = v ? v.w / v.h : 0; }
       else if (c === 'colore') g.colore = coloreValido(el.value);
       else if (el.type === 'range' || el.type === 'number') { const v = parseFloat(el.value); if (Number.isFinite(v)) g[c] = v; }
       else g[c] = el.value;

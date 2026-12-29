@@ -59,7 +59,7 @@
 <main>
 <h1>Manuale di Velum</h1>
 <p class="sommario">Velum serve a studiare la composizione di una fotografia: sovrappone le guide, permette di ritagliare e raddrizzare senza toccare l'originale, e mostra il lavoro agli studenti su un secondo schermo.</p>
-<p>Le schermate di questo manuale sono prese dalla versione 0.13 con fotografie di prova disegnate apposta.</p>
+<p>Le schermate di questo manuale sono prese dalla versione 0.14 con fotografie di prova disegnate apposta.</p>
 
 <h2 id="inizio">Per cominciare</h2>
 <figure><img src="manuale/benvenuto.jpg" width="1366" height="768" loading="lazy" alt="Schermata iniziale di Velum con i pulsanti Apri cartella e Apri file"><figcaption>All’avvio: si apre una cartella oppure si trascinano foto nella finestra.</figcaption></figure>
@@ -86,7 +86,10 @@
   <tr><th><kbd>S</kbd> <kbd>R</kbd> <kbd>U</kbd></th><td>Scelta, scartata, nessuna bandiera.</td></tr>
 </table>
 <p>Sulle miniature, il segno verde in alto a sinistra indica una foto scelta, la croce rossa una scartata, la riga colorata sotto l'immagine l'etichetta, il cerchio in basso a destra una foto che ha modifiche salvate.</p>
-<p>I filtri, nella colonna di sinistra, restringono l'elenco per voto, bandiera, etichetta, parola, formato, nome o alle sole foto modificate. <strong>Rileggi</strong> ritrova le foto aggiunte, tolte o spostate nella cartella.</p>
+<p>Le miniature mostrano ogni foto com'è ora: se è stata ritagliata, raddrizzata o regolata, la griglia e la striscia lo fanno vedere, e si aggiornano poco dopo ogni modifica.</p>
+<figure class="stretta"><img src="manuale/cartelle.jpg" width="236" height="190" loading="lazy" alt="Albero delle cartelle con il numero di foto di ciascuna e la casella Comprese le sottocartelle"><figcaption>L’albero delle cartelle, con il numero di foto di ciascuna.</figcaption></figure>
+<p>Se la cartella aperta ha sottocartelle, in cima alla colonna di sinistra compare il loro albero. Un clic su una cartella mostra solo le sue foto; la casella <strong>Comprese le sottocartelle</strong> decide se contare anche quelle più in basso. Un clic sulla prima riga, che porta il nome della cartella aperta, torna a tutte le foto.</p>
+<p>I filtri, sotto l'albero, restringono l'elenco per voto, bandiera, etichetta, parola, formato, nome o alle sole foto modificate, e valgono per tutta la cartella: all'apertura Velum legge misure, dati di scatto e voti di ogni foto senza aspettare le miniature. Su cartelle molto grandi una riga avvisa finché la lettura è in corso. <strong>Rileggi</strong> ritrova le foto aggiunte, tolte o spostate nella cartella.</p>
 <p>Voti, etichette e parole chiave dati in Lightroom, Capture One o Bridge vengono letti dai file <code>.xmp</code> o dai dati dentro la foto, una volta sola e solo dove Velum non ha già un valore. Velum non scrive mai in quei file.</p>
 
 <h2 id="studio">Lo Studio</h2>
@@ -105,9 +108,10 @@
   <tr><th>Armature</th><td>Armatura armonica, simmetria dinamica, rettangoli radice, ribaltamento del quadrato.</td></tr>
   <tr><th>Prospettiva</th><td>Punto di fuga, orizzonte e livella, linee libere: i punti si trascinano sull'immagine e si agganciano ai nodi delle altre guide (<kbd>Alt</kbd> sospende l'aggancio).</td></tr>
   <tr><th>Formati</th><td>Formati sovrapposti, per vedere come cadrebbe un altro rapporto.</td></tr>
-  <tr><th>Importate</th><td>Un proprio disegno in PNG con trasparenza, SVG o WebP.</td></tr>
+  <tr><th>Importate</th><td>I propri disegni in PNG con trasparenza, SVG o WebP: una tessera per disegno, e la tessera <strong>Importa…</strong> per aggiungerne. Se ne possono attivare più d'uno insieme.</td></tr>
 </table>
 <p><kbd>O</kbd> passa alla guida successiva, <kbd>Maiusc</kbd>+<kbd>O</kbd> la ribalta o la ruota, <kbd>H</kbd> nasconde e mostra tutte le guide.</p>
+<p>La simmetria dinamica ha l'opzione <strong>Griglia estesa</strong>, che alle diagonali, alle reciproche e alle rette per gli occhi aggiunge i lati dei rettangoli reciproci, le parallele per i punti in cui questi incontrano le diagonali, e le mediane.</p>
 <h3>Proporzione adattata o vera</h3>
 <p>Spirale, rettangoli aurei e rettangoli radice hanno una proporzione propria. «Adattata al ritaglio» li stira sul formato della foto; «Vera, iscritta» li disegna nella loro proporzione, al centro.</p>
 <h3>Costruzione passo per passo</h3>
@@ -123,10 +127,12 @@
 <p><kbd>C</kbd>, o <strong>Ritaglia e ruota</strong>, apre il ritaglio: si trascinano i lati e gli angoli della cornice, oppure la cornice intera. <kbd>Invio</kbd>, <kbd>Esc</kbd> o <strong>Fatto</strong> chiudono. Il formato si sceglie dal menu; <kbd>X</kbd> scambia verticale e orizzontale.</p>
 <table>
   <tr><th>Angolo</th><td>Rotazione fine fino a 45°. Con <kbd>L</kbd>, o <strong>Raddrizza</strong>, si traccia una linea che dovrebbe essere orizzontale o verticale e Velum raddrizza di conseguenza.</td></tr>
-  <tr><th>Prospettiva</th><td>Due cursori, verticale e orizzontale, per le linee che convergono.</td></tr>
+  <tr><th>Prospettiva</th><td>Due cursori, verticale e orizzontale, per le linee che convergono; oppure <strong>Traccia due linee convergenti</strong>, descritto qui sotto.</td></tr>
   <tr><th>Rotazioni</th><td>Passi di 90° e specchio, in orizzontale e in verticale.</td></tr>
   <tr><th>Luce e colore</th><td>Luminosità, contrasto, saturazione, bianco e nero.</td></tr>
 </table>
+<figure><img src="manuale/convergenti.jpg" width="1366" height="768" loading="lazy" alt="Strumento delle due linee convergenti: due linee tracciate lungo due spigoli"><figcaption>Due linee lungo due spigoli che nella realtà sono paralleli: Velum ricava la correzione.</figcaption></figure>
+<p>Con <strong>Traccia due linee convergenti</strong> si disegnano due linee sull'immagine lungo due spigoli che nella realtà sono paralleli: i due lati di un edificio, oppure un cornicione e un marciapiede. Alla seconda linea Velum regola il cursore della prospettiva, verticale od orizzontale secondo la direzione delle linee, e raddrizza l'angolo. Per correggere anche l'altra direzione si ripete con altre due linee. Se la convergenza è più forte di quanto i cursori consentano, Velum arriva al massimo e lo dice.</p>
 <p>Il doppio clic su un cursore lo riporta a zero. <kbd>Ctrl</kbd>+<kbd>Z</kbd>, o le due frecce curve in alto a destra, annullano e ripetono; <strong>Originale</strong> toglie tutte le modifiche.</p>
 <p>Ogni modifica è una descrizione, non un'immagine nuova: sta in un file <code>.compo.json</code> che Velum chiama ricetta. La barra di stato dice quando e dove è stata salvata.</p>
 
@@ -164,7 +170,8 @@
 <h2 id="archivio">Dove stanno i dati</h2>
 <p>Di norma ogni foto modificata ha accanto il suo file <code>.compo.json</code> e la cartella contiene <code>velum-catalogo.json</code> con voti, parole e lezioni.</p>
 <p>Nel Catalogo, colonna di sinistra, sezione <strong>Archivio</strong>, si può scegliere una cartella a parte, per esempio dentro OneDrive o Google Drive sincronizzati sul computer. Velum scrive lì; la copia nel cloud la fa il programma di sincronizzazione. Per ogni cartella di foto si crea una sottocartella con lo stesso nome: due cartelle di foto con lo stesso nome vanno quindi evitate.</p>
-<p>Restano solo nel browser, e si perdono cancellandone i dati: le miniature (che si rigenerano), i disegni delle guide importate, i tasti personalizzati, il tema e lo sfondo scelti.</p>
+<p>Quando c'è una cartella dei dati, i disegni delle guide importate vi sono copiati nella sottocartella <code>velum-guide</code>: aprendo Velum su un altro computer con la stessa cartella dei dati, i disegni tornano da soli. Senza cartella dei dati restano nel browser.</p>
+<p>Restano solo nel browser, e si perdono cancellandone i dati: le miniature (che si rigenerano), i tasti personalizzati, il tema e lo sfondo scelti.</p>
 
 <h2 id="formati">Formati</h2>
 <table>

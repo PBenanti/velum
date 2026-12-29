@@ -55,6 +55,7 @@ export function guidaPredefinita(id, colore = '#ffffff') {
     assi: 'entrambi',                     // centro: entrambi | verticale | orizzontale
     una: false,                           // diagonali: una sola
     rombo: false, mediane: false,         // armatura armonica: linee aggiuntive
+    estesa: false,                        // simmetria dinamica: griglia estesa
     radice: 'radice2',                    // rettangoli radice
     lato: 'entrambi',                     // rabatment: entrambi | inizio | fine
     formati: ['1:1', '4:3', '16:9'],      // formati sovrapposti
@@ -101,7 +102,7 @@ export function occhi(w, h) {
   const ex = w * h * h / (w * w + h * h), ey = h * w * w / (w * w + h * h);
   return { x: [ex, w - ex], y: [h - ey, ey] };
 }
-function gSimmetria(w, h) {
+function gSimmetria(w, h, g = {}) {
   const p = [L(0, 0, w, h), L(0, h, w, 0)];
   // Reciproche: da ogni angolo, perpendicolari alla diagonale che non vi passa.
   const rec = [[0, 0, h, w], [w, 0, -h, w], [0, h, h, -w], [w, h, -h, -w]];
@@ -109,6 +110,18 @@ function gSimmetria(w, h) {
   const o = occhi(w, h);
   for (const x of o.x) p.push(L(x, 0, x, h));
   for (const y of o.y) p.push(L(0, y, w, y));
+  if (g.estesa && !quasi(w, h)) {
+    // Griglia estesa: i lati dei rettangoli reciproci (dove le reciproche toccano il bordo),
+    // le parallele ai lati lunghi per i punti in cui quei lati incontrano le diagonali, e le mediane.
+    if (w > h) {
+      const s = h * h / w, t = h * s / w;
+      p.push(L(s, 0, s, h), L(w - s, 0, w - s, h), L(0, t, w, t), L(0, h - t, w, h - t));
+    } else {
+      const s = w * w / h, t = w * s / h;
+      p.push(L(0, s, w, s), L(0, h - s, w, h - s), L(t, 0, t, h), L(w - t, 0, w - t, h));
+    }
+    p.push(L(w / 2, 0, w / 2, h), L(0, h / 2, w, h / 2));
+  }
   return { prim: p, degenere: quasi(w, h) };
 }
 
@@ -306,7 +319,9 @@ export function passiDi(g, prim, conCornice) {
       break;
     case 'simmetria':
       metti([0, 1], 'Le due diagonali'); metti([2, 3, 4, 5], 'Le reciproche, perpendicolari alle diagonali');
-      metti([6, 7], 'Le verticali per gli occhi'); metti([8, 9], 'Le orizzontali per gli occhi'); break;
+      metti([6, 7], 'Le verticali per gli occhi'); metti([8, 9], 'Le orizzontali per gli occhi');
+      if (g.estesa) { metti([10, 11], 'I lati dei rettangoli reciproci'); metti([12, 13], 'Le parallele per gli incroci con le diagonali'); metti([14, 15], 'Le mediane'); }
+      break;
     case 'radice':
       metti([0, 1], 'Le due diagonali'); metti([2, 3, 4, 5], 'Le reciproche'); metti(serie(6, n), 'Le divisioni che ne derivano'); break;
     case 'formati': for (let i = 0; i < n; i += 2) metti([i, i + 1], prim[i + 1] && prim[i + 1].testo ? `Formato ${prim[i + 1].testo}` : 'Formato'); break;
@@ -343,7 +358,7 @@ export function genera(g, riquadro) {
     case 'spirale': e = gUnitaria(w, h, g, uAurei(true), PHI); break;
     case 'aurei': e = gUnitaria(w, h, g, uAurei(false), PHI); break;
     case 'armatura': e = gArmatura(w, h, g); break;
-    case 'simmetria': e = gSimmetria(w, h); break;
+    case 'simmetria': e = gSimmetria(w, h, g); break;
     case 'radice': e = gUnitaria(w, h, g, uRadice(g.radice), (RADICI[g.radice] || RADICI.radice2).r); break;
     case 'rabatment': e = gRabatment(w, h, g); break;
     case 'formati': e = gFormati(w, h, g); break;

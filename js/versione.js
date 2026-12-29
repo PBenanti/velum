@@ -1,9 +1,17 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.13.1';
+export const VERSIONE = '0.14.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.14.0', data: '2026-12-29', voci: [
+    'Catalogo: albero delle cartelle nella colonna di sinistra. Un clic mostra le foto di quella cartella, con o senza le sottocartelle.',
+    'Miniature fedeli: griglia, striscia e sequenza della lezione mostrano la foto com’è ora, con ritaglio, rotazione, prospettiva, luce e colore.',
+    'Prospettiva tracciando due linee: nella sezione Ritaglio, «Traccia due linee convergenti» raddrizza due spigoli che dovrebbero essere paralleli, verticali o orizzontali.',
+    'Filtri su tutta la cartella: all’apertura Velum legge in pochi istanti misure, dati di scatto e voti dati in altri programmi, senza aspettare le miniature.',
+    'Guide importate: più disegni attivi insieme, una tessera ciascuno. Con una cartella dei dati, i disegni vi sono copiati e si ritrovano su un altro computer.',
+    'Simmetria dinamica: opzione «Griglia estesa», con i lati dei rettangoli reciproci, le parallele per gli incroci con le diagonali e le mediane.',
+  ] },
   { v: '0.13.1', data: '2026-12-29', voci: [
     'Manuale riscritto sui due ambienti, con tredici schermate dell’app: Catalogo, Studio, guide, viste, ritaglio, varianti, lezione, proiezione in diretta e bloccata, tema chiaro.',
     'La barra di stato e il titolo della sezione Guide seguono subito le guide attivate o tolte.',

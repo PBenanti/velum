@@ -10,7 +10,7 @@ export class Editor {
     this.visore = visore; this.svg = svg; this.pannello = pannello;
     this.alCambio = alCambio || (() => {}); this.avviso = avviso || (() => {});
     this.geo = G.geoPredefinita(); this.w = 0; this.h = 0;
-    this.attivo = false; this.livella = false;
+    this.attivo = false; this.livella = false; this.convergenti = false; this._linee = [];
     this.storia = []; this.passo = -1;
     this._presa = null; this._base = null; this._linea = null;
     this._costruisci();
@@ -25,7 +25,7 @@ export class Editor {
     this.w = w; this.h = h;
     this.geo = G.deserializza(variante, w, h);
     this.storia = [JSON.stringify(this.geo)]; this.passo = 0;
-    this.livella = false; this._base = null;
+    this.livella = false; this.convergenti = false; this._linee = []; this._base = null;
     this.applica(true);
   }
   svuota() { this.w = this.h = 0; this.attivo = false; this.svg.innerHTML = ''; this._sincronizza(); }
@@ -63,7 +63,7 @@ export class Editor {
   // ---------- Comandi ----------
   alterna(stato = !this.attivo) {
     if (!this.pronta) return;
-    this.attivo = stato; this.livella = false;
+    this.attivo = stato; this.livella = false; this.convergenti = false; this._linee = [];
     this.applica(true);
   }
   ruota(senso) { if (this.pronta) this._muta(G.ruota90(this.geo, senso)); }
@@ -104,8 +104,17 @@ export class Editor {
   raddrizza() {
     if (!this.pronta) return;
     if (!this.attivo) this.alterna(true);
-    this.livella = !this.livella;
+    this.livella = !this.livella; this.convergenti = false; this._linee = [];
     if (this.livella) this.avviso('Traccia una linea lungo l\'orizzonte o lungo una verticale.', 3500);
+    this._sincronizza(); this.disegna();
+  }
+
+  // Prospettiva tracciando due linee che nella realtà sono parallele (due spigoli di un edificio, due cornicioni).
+  lineeConvergenti() {
+    if (!this.pronta) return;
+    if (!this.attivo) this.alterna(true);
+    this.convergenti = !this.convergenti; this.livella = false; this._linee = []; this._linea = null;
+    if (this.convergenti) this.avviso('Traccia due linee lungo due spigoli che dovrebbero essere paralleli: due verticali oppure due orizzontali.', 5000);
     this._sincronizza(); this.disegna();
   }
 
@@ -146,8 +155,10 @@ export class Editor {
       h += `<rect class="maniglia" data-hx="${hx}" data-hy="${hy}" x="${n(x - 7)}" y="${n(y - 7)}" width="14" height="14" style="cursor:${cursori[hx + ',' + hy]}-resize"/>`;
     }
     h += `<text class="misure" x="${n(s.x + s.w / 2)}" y="${n(s.y + s.h + 18)}" text-anchor="middle">${Math.round(c.w)} × ${Math.round(c.h)} px</text>`;
-    if (this.livella) {
+    if (this.livella || this.convergenti) {
       h += `<rect class="area-livella" x="0" y="0" width="${W}" height="${H}"/>`;
+      for (const l of this._linee) h += `<line class="linea-livella" x1="${n(l.s[0])}" y1="${n(l.s[1])}" x2="${n(l.s[2])}" y2="${n(l.s[3])}"/>`;
+      if (this.convergenti) h += `<text class="misure" x="${n(W / 2)}" y="22" text-anchor="middle">${this._linee.length ? 'Seconda linea' : 'Prima linea'}: lungo uno spigolo che dovrebbe essere dritto</text>`;
       if (this._linea) h += `<line class="linea-livella" x1="${n(this._linea.x1)}" y1="${n(this._linea.y1)}" x2="${n(this._linea.x2)}" y2="${n(this._linea.y2)}"/>`;
     }
     svg.innerHTML = h;
@@ -183,6 +194,22 @@ export class Editor {
     const fine = e => {
       const g = this._presa; if (!g) return;
       this._presa = null;
+      if (g.tipo === 'livella' && this.convergenti) {
+        const l = this._linea; this._linea = null;
+        if (l && Math.hypot(l.x2 - l.x1, l.y2 - l.y1) > 24) {
+          const p = this._daEvento(e);
+          this._linee.push({ s: [l.x1, l.y1, l.x2, l.y2], r: [g.p.x, g.p.y, p.x, p.y] });
+          if (this._linee.length === 2) {
+            const esito = G.prospettivaDaLinee(this.geo, this.w, this.h, this._linee[0].r, this._linee[1].r);
+            this.convergenti = false; this._linee = [];
+            if (!esito) { this.avviso('Non riesco a ricavare la prospettiva da queste due linee: tracciale su due spigoli distinti.', 4500); this._sincronizza(); this.disegna(); return; }
+            this._muta(esito.geo);
+            this.avviso(esito.fuoriScala ? 'La convergenza è più forte di quanto si possa correggere: ho portato il cursore al massimo.' : `Prospettiva ${esito.verticali ? 'verticale' : 'orizzontale'} corretta. Per l'altra direzione ripeti con altre due linee.`, 4500);
+            return;
+          }
+        }
+        this._sincronizza(); this.disegna(); return;
+      }
       if (g.tipo === 'livella') {
         const l = this._linea; this._linea = null; this.livella = false;
         if (l && Math.hypot(l.x2 - l.x1, l.y2 - l.y1) > 12) {
@@ -219,6 +246,7 @@ export class Editor {
       <label class="campo"><span>Angolo</span><input type="range" data-a="angolo" min="-45" max="45" step="0.1" value="0"><output data-o="angolo">0,0°</output></label>
       <label class="campo" title="Raddrizza le linee verticali che convergono (edifici ripresi dal basso)"><span>Prosp. verticale</span><input type="range" data-p="pv" min="-100" max="100" step="1" value="0"><output data-o="pv">0</output></label>
       <label class="campo" title="Raddrizza le linee orizzontali che convergono (facciate riprese di lato)"><span>Prosp. orizzontale</span><input type="range" data-p="po" min="-100" max="100" step="1" value="0"><output data-o="po">0</output></label>
+      <div class="bottoni"><button type="button" data-a="convergenti" title="Corregge la prospettiva tracciando due linee che nella realtà sono parallele" aria-pressed="false">Traccia due linee convergenti</button></div>
       <div class="bottoni">
         <button type="button" class="icona" data-a="sx" title="Ruota di 90° a sinistra ([)" aria-label="Ruota di 90° a sinistra">&#x21B6;</button>
         <button type="button" class="icona" data-a="dx" title="Ruota di 90° a destra (])" aria-label="Ruota di 90° a destra">&#x21B7;</button>
@@ -239,7 +267,7 @@ export class Editor {
     const p = this.pannello;
     p.addEventListener('click', e => {
       const b = e.target.closest('button[data-a]'); if (!b) return;
-      ({ alterna: () => this.alterna(), scambia: () => this.scambia(), raddrizza: () => this.raddrizza(),
+      ({ alterna: () => this.alterna(), scambia: () => this.scambia(), raddrizza: () => this.raddrizza(), convergenti: () => this.lineeConvergenti(),
          sx: () => this.ruota(-1), dx: () => this.ruota(1), 'specchio-o': () => this.specchia('o'), 'specchio-v': () => this.specchia('v'),
          annulla: () => this.annulla(), ripeti: () => this.ripeti(), originale: () => this.originale(), 'azzera-regola': () => this.azzeraRegola() })[b.dataset.a]();
     });
@@ -263,6 +291,7 @@ export class Editor {
     q('[data-a=alterna]').setAttribute('aria-pressed', String(this.attivo));
     q('[data-a=alterna]').textContent = this.attivo ? 'Fatto' : 'Ritaglia e ruota';
     q('[data-a=raddrizza]').setAttribute('aria-pressed', String(this.livella));
+    q('[data-a=convergenti]').setAttribute('aria-pressed', String(this.convergenti));
     q('[data-a=formato]').value = this.geo.formato;
     if (document.activeElement !== q('[data-a=angolo]') || !this._base) q('[data-a=angolo]').value = this.geo.angolo;
     q('[data-o=angolo]').textContent = this.geo.angolo.toFixed(1).replace('.', ',').replace('-', '−') + '°';

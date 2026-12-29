@@ -64,7 +64,12 @@ if (editor) aula = new Aula({
 });
 
 // ---------- Catalogo ----------
-miniature = new Miniature({ alInfo: (voce, info) => { if (catalogo) catalogo.ricorda(voce, info); } });
+miniature = new Miniature({
+  alInfo: (voce, info) => { if (catalogo) catalogo.ricorda(voce, info); },
+  haRicetta: voce => !!(catalogo && catalogo.meta(voce).ricetta),
+  ricetta: voce => archivio.leggiRicetta(voce.cartella || cartella, voce.nome, cartella ? { radice: cartella, percorso: voce.percorso } : null),
+  alCambio: () => { if (griglia) griglia.aggiorna(); chiaveLezione = ''; aggiornaLezione(); },
+});
 catalogo = new Catalogo({
   pannello: $('pannello-catalogo'), pannelloSx: $('catalogo-sx'), archivio, avviso: (t, ms = 2500) => mostraMessaggio(t, ms),
   corrente: () => (griglia && griglia.aperta ? griglia.voceSel() : elenco[indice]) || null, voci: () => tutte,
@@ -84,6 +89,31 @@ function programmaSalvataggio() {
   clearTimeout(timerSalva);
   timerSalva = setTimeout(salvaOra, 400);
 }
+const daRifare = new Map();      // foto -> timer della miniatura da rifare
+// Legge misure, dati di scatto e voti XMP delle foto non ancora viste, così i filtri valgono per tutta la cartella.
+function avviaIndice() {
+  const mancanti = tutte.filter(v => { const c = catalogo.cache[v.percorso]; return !(c && c.rapporto && c.letto); });
+  catalogo.indice = mancanti.length ? { fatti: 0, totale: mancanti.length } : null;
+  if (!mancanti.length) { catalogo.costruisci(); return; }
+  let ultimo = 0; catalogo.costruisci();
+  miniature.indicizza(mancanti, (fatti, totale) => {
+    if (!catalogo.indice) return;
+    catalogo.indice.fatti = fatti;
+    const ora = performance.now(); if (fatti < totale && ora - ultimo < 700) return;
+    ultimo = ora; const el = document.querySelector('.indice-foto'); if (el && fatti < totale) el.textContent = el.textContent.replace(/\d+ di \d+/, `${fatti} di ${totale}`);
+  }).then(finito => {
+    if (!finito) return;
+    catalogo.indice = null;
+    if (filtriAttivi(catalogo.filtri) || catalogo.ordine !== 'nome') applicaFiltri(); else catalogo.costruisci();
+  });
+}
+function sincronizzaGuide(annuncia) {
+  return archivio.cartellaGuide(true).then(dir => (dir ? importate.sincronizza(dir) : null)).then(e => {
+    if (!e) return;
+    if (e.arrivati || e.tolti) { if (guide) { guide._costruisci(); guide.disegna(); } if (aula) aula.invia(); }
+    if (annuncia && e.arrivati) mostraMessaggio(`${e.arrivati} ${e.arrivati === 1 ? 'guida importata ritrovata' : 'guide importate ritrovate'} nella cartella dei dati.`, 4000);
+  }).catch(() => {});
+}
 async function salvaOra() {
   clearTimeout(timerSalva);
   const s = daSalvare; daSalvare = null;
@@ -91,6 +121,8 @@ async function salvaOra() {
   const dove = await archivio.salvaRicetta(s.cartella, s.nome, s.ricetta, s.dove);
   haRicetta = true; ultimoSalvataggio = dove; aggiornaSalvataggio();
   if (catalogo && s.voce) { const prima = catalogo.meta(s.voce).ricetta; catalogo.imposta(s.voce, 'ricetta', true, true); if (!prima && griglia) griglia.aggiorna(); }
+  // La miniatura segue le modifiche: la si rifà poco dopo l'ultimo salvataggio di quella foto.
+  if (s.voce && miniature) { clearTimeout(daRifare.get(s.voce)); daRifare.set(s.voce, setTimeout(() => { daRifare.delete(s.voce); miniature.rifai(s.voce); }, 900)); }
   if (editor && elenco[indice] && elenco[indice].nome === s.nome)
     editor.stato(dove === 'dati' ? `Modifiche salvate nella cartella dei dati «${archivio.statoDati().nome}».` : dove === 'file' ? (archivio.statoDati().modo === 'irraggiungibile' ? 'Cartella dei dati non raggiungibile: modifiche salvate accanto alla foto.' : 'Modifiche salvate accanto alla foto.') : 'Modifiche salvate nel browser: apri la cartella con «Apri cartella» per salvarle accanto alle foto.');
 }
@@ -148,7 +180,7 @@ function aggiornaStato() {
   const c = visore.img;
   $('zoom').textContent = c ? Math.round(visore.zoom * 100) + '%' : '–';
   if (guide) {
-    const nomi = guide.elenco.map(g => (TIPI_GUIDA.find(t => t.id === g.tipo) || {}).nome).filter(Boolean);
+    const nomi = guide.elenco.map(g => guide.nomeDi(g)).filter(Boolean);
     $('stato-guide').hidden = !nomi.length || !guide.visibili; $('stato-guide').textContent = 'Guide: ' + nomi.join(', ');
     $('info-guide').textContent = nomi.length ? (nomi.length === 1 ? nomi[0] : nomi.length + ' attive') : '';
   }
@@ -252,13 +284,14 @@ function carica(esito) {
   griglia.chiudiGriglia();
   miniature.cambiaRadice(cartella ? cartella.name : '');
   archivio.preparaCartellaDati(true).then(st => {
-    if (st.modo === 'irraggiungibile') mostraMessaggio(`La cartella dei dati «${st.nome}» non è raggiungibile: per ora salvo accanto alle foto. Si ricollega dalla scheda Catalogo.`, 7000);
+    if (st.modo === 'irraggiungibile') mostraMessaggio(`La cartella dei dati «${st.nome}» non è raggiungibile: per ora salvo accanto alle foto. Si ricollega dal Catalogo, sezione Archivio.`, 7000);
     return catalogo.apri(cartella);
   }).then(() => {
     elenco = catalogo.elenco(tutte); indice = -1;
     mostra(0);
     griglia.aggiorna();
     if (catalogo.ricostruito) mostraMessaggio('Voti e lezioni ritrovati nel file del catalogo dentro la cartella.', 4000);
+    avviaIndice(); sincronizzaGuide(true);
   });
   scena.focus();
 }
@@ -284,7 +317,7 @@ async function ricaricaDati() {
   elenco = catalogo.elenco(tutte);
   const i = elenco.findIndex(v => v.percorso === percorso);
   indice = -1; if (elenco.length) await mostra(Math.max(0, i));
-  griglia.aggiorna();
+  griglia.aggiorna(); avviaIndice(); sincronizzaGuide(true);
 }
 
 // Esporta in PDF la lezione scelta: una pagina per foto, con la variante, le guide e le annotazioni della lezione.
@@ -320,7 +353,7 @@ async function riscansiona() {
     elenco = catalogo.elenco(tutte);
     const i = elenco.findIndex(v => v.percorso === percorso);
     if (i >= 0) { indice = i; aggiornaBarra(); } else if (elenco.length) { indice = -1; mostra(0); } else { indice = -1; aggiornaBarra(); }
-    catalogo.costruisci(); griglia.aggiorna(); griglia.segui();
+    catalogo.costruisci(); griglia.aggiorna(); griglia.segui(); avviaIndice();
     mostraMessaggio(`Cartella riletta: ${tutte.length} foto (prima ${quante})${spostate.length ? `, ${spostate.length} ritrovate dopo uno spostamento` : ''}.`, 4500);
   } catch { mostraMessaggio('Non sono riuscito a rileggere la cartella.'); }
 }
@@ -692,7 +725,8 @@ if (!archivio.cartelleDisponibili) {
   $('btn-cartella').textContent = 'Apri foto';
   $('btn-file').hidden = true;
 }
-archivio.preparaCartellaDati(false).then(() => catalogo.costruisci());
+archivio.preparaCartellaDati(false).then(() => { catalogo.costruisci(); sincronizzaGuide(false); });
+if (guide) guide.alImportate = () => sincronizzaGuide(false);
 archivio.cartellaRicordata().then(async c => {
   if (!c) return;
   ricordata = c;

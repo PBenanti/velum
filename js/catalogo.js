@@ -5,17 +5,42 @@ import { unisci } from './xmp.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const COLORI = { rosso: '#e5484d', giallo: '#f5c518', verde: '#46a758', blu: '#3e8ed0', viola: '#8e6ad8' };
-export const filtriPredefiniti = () => ({ voto: 0, bandiera: 'tutte', colore: '', parola: '', testo: '', modificate: false, orientamento: '' });
+export const filtriPredefiniti = () => ({ voto: 0, bandiera: 'tutte', colore: '', parola: '', testo: '', modificate: false, orientamento: '', cartella: '', sotto: true });
 export const metaVuota = () => ({ voto: 0, bandiera: 0, colore: '', parole: [] });
 const vuota = m => !m.voto && !m.bandiera && !m.colore && !(m.parole && m.parole.length) && !m.ricetta;
 
 export function filtriAttivi(f) { const d = filtriPredefiniti(); return Object.keys(d).some(k => f[k] !== d[k]); }
+
+// Cartella di una foto, dal suo percorso relativo: '' per quelle che stanno nella cartella aperta.
+export const cartellaDi = percorso => { const i = percorso.lastIndexOf('/'); return i < 0 ? '' : percorso.slice(0, i); };
+// Albero delle cartelle, in ordine: ogni nodo ha percorso, nome, livello, foto proprie e foto in tutto (sottocartelle comprese).
+export function alberoCartelle(voci) {
+  const nodi = new Map([['', { percorso: '', nome: '', livello: 0, proprie: 0, totale: 0 }]]);
+  for (const v of voci) {
+    const d = cartellaDi(v.percorso), parti = d ? d.split('/') : [];
+    nodi.get('').totale++;
+    for (let i = 1; i <= parti.length; i++) {
+      const p = parti.slice(0, i).join('/');
+      if (!nodi.has(p)) nodi.set(p, { percorso: p, nome: parti[i - 1], livello: i, proprie: 0, totale: 0 });
+      nodi.get(p).totale++;
+    }
+    nodi.get(d).proprie++;
+  }
+  const ordine = new Intl.Collator('it', { numeric: true, sensitivity: 'base' }).compare;
+  return [...nodi.values()].sort((a, b) => {
+    const pa = a.percorso ? a.percorso.split('/') : [], pb = b.percorso ? b.percorso.split('/') : [];
+    for (let i = 0; i < Math.min(pa.length, pb.length); i++) { const c = ordine(pa[i], pb[i]); if (c) return c; }
+    return pa.length - pb.length;
+  });
+}
 
 // voci: tutte le foto; foto: metadati per percorso; cache: dati di scatto e proporzioni per percorso.
 export function filtra(voci, foto, cache, f, ordine = 'nome') {
   const testo = (f.testo || '').trim().toLowerCase();
   const out = voci.filter(v => {
     const m = foto[v.percorso] || {}, c = cache[v.percorso] || {};
+    if (f.sotto === false) { if (cartellaDi(v.percorso) !== (f.cartella || '')) return false; }
+    else if (f.cartella) { const d = cartellaDi(v.percorso); if (d !== f.cartella && !d.startsWith(f.cartella + '/')) return false; }
     if ((m.voto || 0) < (f.voto || 0)) return false;
     if (f.bandiera === 'scelte' && m.bandiera !== 1) return false;
     if (f.bandiera === 'non-scartate' && m.bandiera === -1) return false;
@@ -64,7 +89,7 @@ export class Catalogo {
     this.corrente = corrente || (() => null); this.voci = voci || (() => []); this.riscansiona = riscansiona || (() => {}); this.vaiA = vaiA || (() => {});
     this.radice = null; this.foto = {}; this.lezioni = []; this.cache = {};
     this.filtri = filtriPredefiniti(); this.ordine = 'nome'; this.lezione = -1; this.inLezione = false;
-    this._timer = 0; this.dove = '';
+    this._timer = 0; this.dove = ''; this.indice = null;      // indice: lettura in corso dei dati delle foto { fatti, totale }
     this._eventi(); this.costruisci();
   }
 
@@ -99,6 +124,7 @@ export class Catalogo {
   ricorda(voce, info) {
     const prima = this.cache[voce.percorso] || {};
     const c = this.cache[voce.percorso] = { exif: info.exif || prima.exif || null, rapporto: info.rapporto || prima.rapporto || 0, impronta: info.impronta || prima.impronta || '' };
+    if (info.impronta || prima.letto) c.letto = 1;      // misure, dati di scatto e voti XMP sono già stati cercati
     if (info.origine || prima.origine) c.origine = info.origine || prima.origine;
     if (prima.xmpVisto) c.xmpVisto = prima.xmpVisto;
     // Voti, etichette e parole dati in altri programmi: si prendono una volta sola, e solo dove Velum non ha già un valore.
@@ -176,6 +202,7 @@ export class Catalogo {
       <label class="campo"><span>Bandiera</span><select data-f="bandiera">${opz({ tutte: 'Tutte', scelte: 'Solo scelte', 'non-scartate': 'Non scartate', scartate: 'Solo scartate' }, f.bandiera)}</select></label>
       <label class="campo"><span>Etichetta</span><select data-f="colore">${opz({ '': 'Qualsiasi', ...Object.fromEntries(Object.keys(COLORI).map(k => [k, k[0].toUpperCase() + k.slice(1)])) }, f.colore)}</select></label>
       <label class="campo"><span>Parola</span><select data-f="parola">${opz({ '': 'Qualsiasi', ...Object.fromEntries(parole.map(p => [p, p])) }, f.parola)}</select></label>
+      ${this.indice ? `<p class="tenue indice-foto" role="status">Leggo i dati delle foto: ${this.indice.fatti} di ${this.indice.totale}. Fino alla fine, i filtri per formato e per voto dato in altri programmi sono parziali.</p>` : ''}
       <label class="campo"><span>Formato</span><select data-f="orientamento">${opz({ '': 'Qualsiasi', orizzontale: 'Orizzontale', verticale: 'Verticale', quadrato: 'Quadrato' }, f.orientamento)}</select></label>
       <label class="campo"><span>Nome</span><input type="text" data-f="testo" value="${esc(f.testo)}" placeholder="contiene…"></label>
       <label class="campo spunta"><input type="checkbox" data-f="modificate" ${f.modificate ? 'checked' : ''}><span>Solo foto modificate</span></label>
@@ -191,11 +218,24 @@ export class Catalogo {
         <div class="spunte">${[['guide', 'Guide'], ['note', 'Note del docente'], ['nomi', 'Nomi dei file'], ['dati', 'Dati di scatto']].map(([k, t]) => `<label><input type="checkbox" data-pdf="${k}" ${this.pdf[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>
         <div class="bottoni"><button type="button" data-a="pdf-lezione"${lez.voci.length ? '' : ' disabled'} title="Una pagina per foto, con la variante scelta per la lezione">Esporta la lezione in PDF…</button></div></div>` : '<p class="tenue">Una lezione è una sequenza ordinata di foto, ciascuna con la sua variante e le sue guide.</p>'}
       <h2>Archivio</h2>${this._archivio()}`;
-    if (!this.pannelloSx) { this.pannello.innerHTML = h; return; }
+    // Albero delle cartelle: compare solo se la cartella aperta ha sottocartelle con foto.
+    const albero = this.inLezione ? [] : alberoCartelle(tutte);
+    let hc = '';
+    if (albero.length > 1) {
+      hc = `<h2>Cartelle</h2><div class="albero" role="group" aria-label="Cartelle">${albero.map(n => {
+        const scelta = (f.cartella || '') === n.percorso && (n.percorso !== '' || f.sotto === false || true);
+        const conta = f.sotto === false ? n.proprie : n.totale;
+        return `<button type="button" class="nodo${scelta ? ' sel' : ''}" data-cartella="${esc(n.percorso)}" aria-current="${scelta}" style="padding-left:${6 + n.livello * 14}px" title="${esc(n.percorso || (this.radice ? this.radice.name : 'Tutte le foto'))}"><span class="nome-nodo">${esc(n.percorso ? n.nome : (this.radice ? this.radice.name : 'Tutte le foto'))}</span><span class="conta numeri">${conta}</span></button>`;
+      }).join('')}</div>
+      <label class="campo spunta"><input type="checkbox" data-f="sotto" ${f.sotto !== false ? 'checked' : ''}><span>Comprese le sottocartelle</span></label>`;
+    }
+    if (!this.pannelloSx) { this.pannello.innerHTML = hc + h; return; }
     // Filtri e archivio vanno nella colonna sinistra; foto scelta e lezioni nel pannello destro.
     const iF = h.indexOf('<h2>Filtri</h2>'), iL = h.indexOf('<h2>Lezioni</h2>'), iA = h.indexOf('<h2>Archivio</h2>');
     this.pannello.innerHTML = h.slice(0, iF) + h.slice(iL, iA);
-    this.pannelloSx.innerHTML = h.slice(iF, iL) + h.slice(iA);
+    const sx = this.pannelloSx, albEl = sx.querySelector('.albero'), scorri = albEl ? albEl.scrollTop : 0;
+    sx.innerHTML = hc + h.slice(iF, iL) + h.slice(iA);
+    if (scorri) { const a = sx.querySelector('.albero'); if (a) a.scrollTop = scorri; }
   }
   _zone() { return [this.pannello, this.pannelloSx].filter(Boolean); }
 
@@ -247,6 +287,7 @@ export class Catalogo {
       const voce = this.corrente(), d = b.dataset, lez = this.lezioni[this.lezione];
       if (['scegli-dati', 'ricollega-dati', 'accanto-foto', 'copia-dati'].includes(d.a)) { this._cambiaArchivio(d.a); return; }
       if (d.a === 'pdf-lezione' && lez) { this.esportaPdf(lez, { ...this.pdf }); return; }
+      if (d.cartella !== undefined) { this._filtro('cartella', d.cartella); return; }
       if (d.voto) { const n = +d.voto; this.imposta(voce, 'voto', this.meta(voce).voto === n ? 0 : n); }
       else if (d.bandiera !== undefined) this.imposta(voce, 'bandiera', +d.bandiera);
       else if (d.etichetta !== undefined) this.imposta(voce, 'colore', this.meta(voce).colore === d.etichetta ? '' : d.etichetta);
