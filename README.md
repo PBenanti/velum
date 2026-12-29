@@ -6,6 +6,13 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 
 ## Stato
 
+**Tappa 6, prima parte: didattica** (versione 0.10.0)
+
+- viste di analisi: bianco e nero, tre toni, due toni, masse sfocate, masse a tre toni, contorni; non modificano la foto, valgono anche in proiezione
+- costruzione passo per passo: la guida scelta si monta un passo alla volta, con il nome di ciascun passo
+- luce e colore: luminosità, contrasto, saturazione, bianco e nero; non distruttive, per variante, comprese in confronto, proiezione ed esportazione
+- riapertura automatica dell'ultima cartella quando il permesso è già concesso
+
 **Tappa 5, formati** (versione 0.8.0)
 
 - DNG: si apre l'anteprima JPEG che la fotocamera ha sviluppato e messo nel file, senza caricare il file intero; un'etichetta sulla foto ne dà la misura e avverte quando è più piccola dell'immagine del sensore. Lo sviluppo del dato grezzo non c'è ancora
@@ -65,6 +72,8 @@ Voti, bandiere, etichette, parole chiave e lezioni stanno nel file `velum-catalo
 | S, R, U | Scelta, scartata, nessuna bandiera |
 | + − | Ingrandisci e riduci |
 | O | Guida successiva |
+| , . | Costruzione della guida: passo indietro e avanti |
+| I | Vista di analisi successiva |
 | Maiusc+O | Orienta la guida |
 | H | Nascondi e mostra le guide |
 | G | Pannello delle guide |
@@ -102,6 +111,7 @@ Nessun passaggio di compilazione: file statici, moduli JavaScript.
 - `js/resa.js`, `js/esporta.js` resa su canvas e salvataggio dei file esportati
 - `js/aula.js`, `proiezione.html`, `js/proiezione.js` aula e finestra di proiezione (canale tra finestre della stessa app)
 - `js/catalogo.js`, `js/griglia.js`, `js/miniature.js`, `js/exif.js` catalogo, griglia e striscia, miniature, dati di scatto
+- `js/aspetto.js` regolazioni di luce e colore e viste di analisi (modulo puro)
 - `js/dng.js`, `js/xmp.js` lettura dei DNG e dei metadati XMP (moduli puri)
 - `js/versione.js`, `js/aggiornamenti.js`, `version.json` versione e aggiornamenti
 - `tests/overlays.test.mjs` test: `node --test tests/*.test.mjs`

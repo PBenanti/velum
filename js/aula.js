@@ -6,7 +6,8 @@ const LATO_PROIEZIONE = 4096;     // lato lungo dell'immagine inviata al proiett
 const COLORI_PENNA = ['#ff3c28', '#ffcc00', '#33d6ff', '#ffffff'];
 
 export class Aula {
-  constructor({ visore, editor, guide, varianti, pannello, svg, scena, nomeFoto, indice, datiScatto, avviso, alCambio }) {
+  constructor({ visore, editor, guide, varianti, pannello, svg, scena, nomeFoto, indice, datiScatto, analisi, avviso, alCambio }) {
+    this.analisi = analisi || (() => 'normale');
     Object.assign(this, { visore, editor, guide, varianti, pannello, svg, scena });
     this.nomeFoto = nomeFoto || (() => ''); this.indice = indice || (() => ''); this.datiScatto = datiScatto || (() => ''); this.avviso = avviso || (() => {}); this.alCambio = alCambio || (() => {});
     this.finestra = null; this.connessa = false; this.bloccata = false; this.nero = false;
@@ -91,7 +92,7 @@ export class Aula {
     const stato = {
       fotoId: this.fotoId, vista: o.vista, sfondo: o.sfondo, nero: this.nero, spessore: o.spessore, puntatore: o.puntatore,
       variante: corrente, guide: this.guide.elenco, guideVisibili: this.guide.visibili, alone: this.guide.alone,
-      annotazioni: this.annotazioni,
+      annotazioni: this.annotazioni, analisi: this.analisi(),
       varianti: o.vista === 'varianti' ? this.varianti.lista.map((x, i) => (i === this.varianti.attiva ? { ...corrente, guide: this.guide.elenco } : x)) : null,
       didascalia: [o.nome ? (o.anonimo ? `Foto ${this.indice()}`.trim() : this.nomeFoto()) : '', o.dati ? this.datiScatto() : ''].filter(Boolean).join('  ·  '),
     };

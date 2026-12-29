@@ -1,9 +1,15 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.9.0';
+export const VERSIONE = '0.10.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.10.0', data: '2026-12-29', voci: [
+    'Viste di analisi (tasto I, scheda Guide): bianco e nero, tre toni, due toni, masse sfocate, masse a tre toni, contorni. Non modificano la foto e arrivano anche in proiezione.',
+    'Costruzione passo per passo delle guide (tasti virgola e punto): la guida scelta si monta una linea alla volta, con il nome di ogni passo.',
+    'Luce e colore nella scheda Modifica: luminosità, contrasto, saturazione, bianco e nero. Non distruttive, per variante, comprese in esportazione e proiezione.',
+    'Se il permesso sulla cartella è già concesso, l\'ultima cartella si riapre da sola all\'avvio.',
+  ] },
   { v: '0.9.0', data: '2026-12-29', voci: [
     'Cartella dei dati: nella scheda Catalogo, sezione Archivio, si sceglie dove salvare catalogo, modifiche e annotazioni, per esempio una cartella di OneDrive o Google Drive sincronizzata sul computer.',
     'Le modifiche già salvate accanto alle foto continuano a essere lette e si possono copiare nella cartella dei dati con un pulsante.',

@@ -1,6 +1,7 @@
 // Editor non distruttivo: ritaglio, rotazione fine, raddrizzamento, passi di 90°, specchio, cronologia.
 // Lavora solo su una descrizione geometrica (vedi geometria.js): l'immagine non viene mai modificata.
 import * as G from './geometria.js';
+import { coefficienti, regolaNeutra, eNeutra } from './aspetto.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -33,6 +34,7 @@ export class Editor {
   applica(adatta = false) {
     if (!this.pronta) { this._sincronizza(); return; }
     const v = this.attivo ? G.vistaModifica(this.geo, this.w, this.h) : G.vistaNormale(this.geo, this.w, this.h);
+    this.visore.aspetto = coefficienti(this.geo.regola);
     this.visore.margine = this.attivo ? 44 : 16;      // in modifica servono spazio per maniglie e misure
     this.visore.geometria(v.H, v.w, v.h, !this.attivo, adatta);
     this._sincronizza();
@@ -81,6 +83,14 @@ export class Editor {
     if (fine) { this._base = null; this._registra(); }
   }
   originale() { if (this.pronta) this._muta(G.geoPredefinita()); }
+  // Regolazioni di base. Mentre si trascina il cursore si vede subito; nella cronologia entra il valore finale.
+  regola(campo, valore, fine = true) {
+    if (!this.pronta) return;
+    this.geo = { ...this.geo, regola: { ...(this.geo.regola || regolaNeutra()), [campo]: campo === 'bn' ? !!valore : Math.max(-100, Math.min(100, Math.round(+valore) || 0)) } };
+    this.visore.aspetto = coefficienti(this.geo.regola); this.visore.ridisegna(); this._sincronizza();
+    if (fine) this._registra(); else this.alAnteprima && this.alAnteprima();
+  }
+  azzeraRegola() { if (this.pronta && !eNeutra(this.geo.regola)) this._muta({ ...this.geo, regola: regolaNeutra() }, false); }
   raddrizza() {
     if (!this.pronta) return;
     if (!this.attivo) this.alterna(true);
@@ -208,20 +218,26 @@ export class Editor {
         <button type="button" data-a="ripeti" title="Ripeti (Ctrl+Maiusc+Z)">Ripeti</button>
         <button type="button" data-a="originale" title="Torna all'originale">Originale</button>
       </div>
+      <h3>Luce e colore</h3>
+      <label class="campo"><span>Luminosità</span><input type="range" data-r="l" min="-100" max="100" step="1" value="0"><output data-o="l">0</output></label>
+      <label class="campo"><span>Contrasto</span><input type="range" data-r="c" min="-100" max="100" step="1" value="0"><output data-o="c">0</output></label>
+      <label class="campo"><span>Saturazione</span><input type="range" data-r="s" min="-100" max="100" step="1" value="0"><output data-o="s">0</output></label>
+      <div class="campo"><label class="spunta-riga"><input type="checkbox" data-r="bn"><span>Bianco e nero</span></label><button type="button" class="piccolo" data-a="azzera-regola" title="Riporta luce e colore ai valori della foto">Azzera</button></div>
       <p class="tenue stato-ricetta" role="status"></p>`;
     const p = this.pannello;
     p.addEventListener('click', e => {
       const b = e.target.closest('button[data-a]'); if (!b) return;
       ({ alterna: () => this.alterna(), scambia: () => this.scambia(), raddrizza: () => this.raddrizza(),
          sx: () => this.ruota(-1), dx: () => this.ruota(1), 'specchio-o': () => this.specchia('o'), 'specchio-v': () => this.specchia('v'),
-         annulla: () => this.annulla(), ripeti: () => this.ripeti(), originale: () => this.originale() })[b.dataset.a]();
+         annulla: () => this.annulla(), ripeti: () => this.ripeti(), originale: () => this.originale(), 'azzera-regola': () => this.azzeraRegola() })[b.dataset.a]();
     });
-    p.addEventListener('input', e => { if (e.target.dataset.a === 'angolo') this.angolo(parseFloat(e.target.value), false); });
+    p.addEventListener('input', e => { if (e.target.dataset.a === 'angolo') this.angolo(parseFloat(e.target.value), false); else if (e.target.dataset.r && e.target.type === 'range') this.regola(e.target.dataset.r, e.target.value, false); });
     p.addEventListener('change', e => {
       if (e.target.dataset.a === 'angolo') this.angolo(parseFloat(e.target.value), true);
+      else if (e.target.dataset.r) this.regola(e.target.dataset.r, e.target.type === 'checkbox' ? e.target.checked : e.target.value, true);
       else if (e.target.dataset.a === 'formato') this.formato(e.target.value);
     });
-    p.addEventListener('dblclick', e => { if (e.target.dataset.a === 'angolo') this.angolo(0, true); });
+    p.addEventListener('dblclick', e => { if (e.target.dataset.a === 'angolo') this.angolo(0, true); else if (e.target.dataset.r && e.target.type === 'range') this.regola(e.target.dataset.r, 0, true); });
     this._sincronizza();
   }
 
@@ -237,6 +253,10 @@ export class Editor {
     q('[data-a=formato]').value = this.geo.formato;
     if (document.activeElement !== q('[data-a=angolo]') || !this._base) q('[data-a=angolo]').value = this.geo.angolo;
     q('[data-o=angolo]').textContent = this.geo.angolo.toFixed(1).replace('.', ',').replace('-', '−') + '°';
+    const reg = this.geo.regola || regolaNeutra();
+    for (const k of ['l', 'c', 's']) { const el = q(`input[data-r=${k}]`); if (document.activeElement !== el) el.value = reg[k]; q(`[data-o=${k}]`).textContent = (reg[k] > 0 ? '+' : '') + reg[k]; }
+    q('input[data-r=bn]').checked = !!reg.bn; q('input[data-r=s]').disabled = !ok || !!reg.bn;
+    q('[data-a=azzera-regola]').disabled = !ok || eNeutra(reg);
     q('[data-a=annulla]').disabled = this.passo <= 0;
     q('[data-a=ripeti]').disabled = this.passo >= this.storia.length - 1;
     q('[data-a=originale]').disabled = !this.modificata;

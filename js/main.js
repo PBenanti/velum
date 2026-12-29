@@ -6,6 +6,8 @@ import { Editor } from './ritaglio.js';
 import { Varianti } from './varianti.js';
 import { Aggiornamenti } from './aggiornamenti.js';
 import { Aula } from './aula.js';
+import { VISTE, vistaValida, FILTRI_SVG } from './aspetto.js';
+import { disegnaVariante } from './resa.js';
 import { Miniature } from './miniature.js';
 import { Catalogo, filtriAttivi, COLORI } from './catalogo.js';
 import { Griglia } from './griglia.js';
@@ -24,6 +26,7 @@ let richiesta = 0;      // per scartare le decodifiche superate da una più rece
 let ricordata = null;
 let haRicetta = false;  // la foto corrente ha già una ricetta salvata
 let timerSalva = 0, daSalvare = null;
+let analisi = 'normale'; // vista di analisi: un modo di guardare la foto, non una modifica
 let fotoValida = false; // falso quando la foto scelta non si è aperta: sullo schermo non c'è nulla da modificare
 
 let visore, guide = null, editor = null, varianti = null, aula = null, catalogo = null, griglia = null, miniature = null;
@@ -49,7 +52,7 @@ if (editor) varianti = new Varianti({
 if (editor) aula = new Aula({
   visore, editor, guide, varianti, pannello: $('pannello-aula'), svg: $('annotazioni'), scena,
   nomeFoto: () => (elenco[indice] ? elenco[indice].nome : ''), indice: () => (indice >= 0 ? indice + 1 : ''),
-  datiScatto: () => (catalogo && elenco[indice] ? catalogo.rigaScatto(elenco[indice]) : ''),
+  datiScatto: () => (catalogo && elenco[indice] ? catalogo.rigaScatto(elenco[indice]) : ''), analisi: () => analisi,
   avviso: (t, ms = 2500) => mostraMessaggio(t, ms), alCambio: () => programmaSalvataggio(),
 });
 
@@ -86,6 +89,38 @@ async function salvaOra() {
 }
 
 
+// ---------- Viste di analisi ----------
+document.body.insertAdjacentHTML('beforeend', FILTRI_SVG);
+function costruisciAnalisi() {
+  const v = VISTE.find(x => x.id === analisi) || VISTE[0];
+  $('pannello-analisi').innerHTML = `<h2>Vista di analisi</h2>
+    <label class="campo"><span>Mostra</span><select id="scelta-analisi" aria-label="Vista di analisi">${VISTE.map(x => `<option value="${x.id}"${x.id === analisi ? ' selected' : ''}>${x.nome}</option>`).join('')}</select></label>
+    <p class="tenue">${v.nota || 'La foto com\'è. Le viste di analisi (tasto I) non modificano nulla e arrivano anche in proiezione.'}</p>`;
+}
+// La vista di analisi si disegna su una tela sopra l'immagine, con la stessa resa usata in proiezione.
+function applicaAnalisi() {
+  const c = $('analisi'), img = visore && visore.img;
+  const attiva = analisi !== 'normale' && !!img && fotoValida && editor && editor.pronta && !editor.attivo && !(varianti && varianti.inConfronto);
+  c.hidden = !attiva;
+  $('segno-analisi').hidden = analisi === 'normale';
+  if (analisi !== 'normale') $('segno-analisi').textContent = 'Vista: ' + (VISTE.find(x => x.id === analisi) || {}).nome + (attiva || !img ? '' : ' (sospesa durante il ritaglio e il confronto)');
+  if (!attiva) return;
+  const dpr = window.devicePixelRatio || 1, W = Math.max(1, Math.round(scena.clientWidth * dpr)), H = Math.max(1, Math.round(scena.clientHeight * dpr));
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const ctx = c.getContext('2d'), r = editor.riquadroGuide();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (!r) return;
+  disegnaVariante(ctx, img.sorgenteAnteprima || img.intera, editor.esporta(), img.w, img.h, r.w * dpr, r.h * dpr, { dx: r.x * dpr, dy: r.y * dpr, vista: analisi });
+}
+function impostaAnalisi(id, annuncia) {
+  analisi = vistaValida(id);
+  costruisciAnalisi(); applicaAnalisi();
+  if (aula) aula.invia();
+  if (annuncia) mostraMessaggio('Vista: ' + VISTE.find(x => x.id === analisi).nome, 1500);
+}
+$('pannello-analisi').addEventListener('change', e => { if (e.target.id === 'scelta-analisi') impostaAnalisi(e.target.value); });
+costruisciAnalisi();
+
 // ---------- Messaggi ----------
 let timerMessaggio = 0;
 function mostraMessaggio(testo, ms = 4000) {
@@ -97,6 +132,7 @@ function mostraMessaggio(testo, ms = 4000) {
 
 function aggiornaStato() {
   if (!visore) return;
+  applicaAnalisi();
   if (guide) guide.disegna();
   if (editor) editor.disegna();
   if (aula) { aula.disegna(); aula.invia(); }
@@ -348,6 +384,9 @@ document.addEventListener('keydown', e => {
     case 'o': guide.ciclo(1); scheda('guide'); break;
     case 'O': guide.orienta(); break;
     case 'h': case 'H': guide.mostraNascondi(); break;
+    case 'i': case 'I': { const k = VISTE.findIndex(x => x.id === analisi); impostaAnalisi(VISTE[(k + (e.shiftKey ? VISTE.length - 1 : 1)) % VISTE.length].id, true); break; }
+    case ',': guide.passo(-1); break;
+    case '.': guide.passo(1); break;
     case 'g': case 'G': pannelloGuide(); break;
     case 'd': case 'D': $('diagnostica').hidden = !$('diagnostica').hidden; aggiornaStato(); break;
     case '?': $('finestra-info').showModal(); break;
@@ -402,9 +441,16 @@ if (!archivio.cartelleDisponibili) {
   $('btn-file').hidden = true;
 }
 archivio.preparaCartellaDati(false).then(() => catalogo.costruisci());
-archivio.cartellaRicordata().then(c => {
+archivio.cartellaRicordata().then(async c => {
   if (!c) return;
   ricordata = c;
+  // Se il permesso sulla cartella è già concesso (app installata, o «Consenti a ogni visita»), la si riapre da soli.
+  try {
+    if (c.queryPermission && (await c.queryPermission({ mode: 'readwrite' })) === 'granted' && !tutte.length) {
+      const esito = await archivio.riapriCartella(c);
+      if (esito && esito.voci.length && !tutte.length) { carica(esito); return; }
+    }
+  } catch { /* si lascia il pulsante «Riapri» */ }
   const b = $('btn-riapri');
   b.textContent = `Riapri «${c.name}»`; b.hidden = false;
 });

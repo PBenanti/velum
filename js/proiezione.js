@@ -1,6 +1,8 @@
 // Finestra di proiezione: solo immagine, guide, annotazioni e puntatore.
 // Riceve tutto dalla finestra principale attraverso un canale tra finestre della stessa app.
 import { disegnaVariante, disegnaAnnotazioni, dimensioniVariante } from './resa.js';
+import { vistaValida, FILTRI_SVG } from './aspetto.js';
+document.body.insertAdjacentHTML('beforeend', FILTRI_SVG);
 
 const tela = document.getElementById('tela'), ctx = tela.getContext('2d');
 const attesa = document.getElementById('attesa'), avviso = document.getElementById('avviso');
@@ -50,7 +52,7 @@ function disegna() {
     const larg = Math.max(1, Math.round(d.w * k)), alt = Math.max(1, Math.round(d.h * k));
     const cx = bordo + (i % colonne) * (cw + spazio), cy = bordo + Math.floor(i / colonne) * (ch + sotto + spazio);
     const dx = Math.round(cx + (cw - larg) / 2), dy = Math.round(cy + (ch - alt) / 2);
-    disegnaVariante(ctx, img.bitmap, c.variante, img.w, img.h, larg, alt, { dx, dy, guide: s.guideVisibili && c.guide ? c.guide : null, alone: s.alone, fattore });
+    disegnaVariante(ctx, img.bitmap, c.variante, img.w, img.h, larg, alt, { dx, dy, guide: s.guideVisibili && c.guide ? c.guide : null, alone: s.alone, fattore, vista: vistaValida(s.analisi) === 'normale' ? null : vistaValida(s.analisi) });
     if (c.annot) disegnaAnnotazioni(ctx, c.annot, larg, alt, fattore, dx, dy);
     if (c.etichetta) {
       ctx.fillStyle = '#e8e2da'; ctx.font = `${Math.round(18 * dpr)}px system-ui, "Segoe UI", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';

@@ -244,7 +244,31 @@ export class Guide {
       <p class="tenue">Il cerchio sposta la linea, il rombo la inclina: l'angolo compare a destra.</p>`;
     if (g.tipo === 'linee') h += `<div class="bottoni"><button type="button" data-az="traccia" aria-pressed="${this.traccia}">Traccia linee</button><button type="button" data-az="togli-linea"${g.segmenti.length ? '' : ' disabled'}>Togli l'ultima</button><button type="button" data-az="svuota"${g.segmenti.length ? '' : ' disabled'}>Togli tutte</button></div>
       <p class="tenue">${g.segmenti.length} ${g.segmenti.length === 1 ? 'linea' : 'linee'}. Gli estremi si trascinano.</p>`;
+    if (!t.interattiva) {
+      const r = this.riquadro(), e = r ? genera(g, r) : null, ps = e && e.passi;
+      if (ps && ps.totale > 1) {
+        const k = ps.mostrati, tutta = !Number.isInteger(g.passi) || g.passi >= ps.totale;
+        h += `<div class="costruzione"><p class="titolo-costruzione">Costruzione passo per passo</p><div class="bottoni terna">
+          <button type="button" data-passo="-1" title="Passo precedente (,)" aria-label="Passo precedente"${!tutta && k <= 0 ? ' disabled' : ''}>◀</button>
+          <button type="button" data-passo="1" title="Passo successivo (.)" aria-label="Passo successivo"${tutta ? ' disabled' : ''}>▶</button>
+          <button type="button" data-passo="0" title="Mostra la guida intera"${tutta ? ' disabled' : ''}>Tutta</button></div>
+          <p class="tenue passo-corrente">${tutta ? `Guida intera (${ps.totale} passi). ◀ la smonta, oppure si ricomincia <button type="button" class="collegamento" data-passo="inizio">dal primo passo</button>.` : k === 0 ? `Pronta a cominciare: ${ps.totale} passi.` : `Passo ${k} di ${ps.totale}: ${esc(ps.nomi[k - 1] || '')}.`}</p></div>`;
+      }
+    }
     return h + '</div>';
+  }
+  // Costruzione passo per passo della guida scelta: +1 avanti, −1 indietro, 0 tutta, 'inizio' dal primo passo.
+  passo(d) {
+    const g = this.guidaCorrente, r = this.riquadro(); if (!g || !r) return;
+    const e = genera(g, r), ps = e.passi; if (!ps || ps.totale < 2) { this.avviso('Questa guida non si costruisce a passi.', 2500); return; }
+    const k = ps.mostrati;
+    if (d === 0) g.passi = null;
+    else if (d === 'inizio') g.passi = 1;
+    else g.passi = Math.max(0, Math.min(ps.totale, k + d));
+    if (g.passi !== null && g.passi >= ps.totale) g.passi = null;
+    this._cambiato();
+    const dopo = genera(g, r).passi;
+    this.avviso(g.passi === null ? `${tipo(g.tipo).nome}: guida intera` : g.passi === 0 ? `${tipo(g.tipo).nome}: pronta a cominciare` : `${dopo.mostrati} di ${dopo.totale}: ${dopo.nomi[dopo.mostrati - 1] || ''}`, 2200);
   }
 
   _costruisci() {
@@ -278,6 +302,7 @@ export class Guide {
     p.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const g = this.guidaCorrente;
+      if (b.dataset.passo !== undefined) { const d = b.dataset.passo; this.passo(d === 'inizio' ? d : +d); return; }
       if (b.dataset.seleziona) this.seleziona(b.dataset.seleziona);
       else if (b.dataset.colore && g) { g.colore = b.dataset.colore; this._cambiato(); }
       else if (b.dataset.inverti && g) { g[b.dataset.inverti] = !g[b.dataset.inverti]; this._cambiato(); }

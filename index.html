@@ -44,6 +44,7 @@
 <div class="colonna">
 <main id="scena" class="scena" tabindex="0" aria-label="Area dell'immagine">
   <canvas id="tela"></canvas>
+  <canvas id="analisi" hidden></canvas>
   <svg id="guide" class="guide" aria-hidden="true"></svg>
   <svg id="annotazioni" class="guide annotazioni" aria-hidden="true"></svg>
   <svg id="ritaglio" class="guide ritaglio" aria-hidden="true"></svg>
@@ -61,6 +62,7 @@
   <div id="messaggio" class="messaggio" role="status" aria-live="polite" hidden></div>
   <div id="non-apribile" class="non-apribile" hidden><div><strong></strong><p></p></div></div>
   <div id="origine" class="origine" hidden></div>
+  <div id="segno-analisi" class="segno-analisi" hidden></div>
   <div id="diagnostica" class="diagnostica" hidden></div>
 </main>
 <div id="striscia" class="striscia" aria-label="Striscia delle foto" hidden></div>
@@ -76,6 +78,7 @@
   <section id="pannello-modifica" data-in="modifica" aria-label="Modifica"></section>
   <section id="pannello-varianti" data-in="modifica" aria-label="Varianti"></section>
   <section id="pannello-esporta" data-in="modifica" aria-label="Esporta"></section>
+  <section id="pannello-analisi" data-in="guide" aria-label="Vista di analisi" hidden></section>
   <section id="pannello-guide" data-in="guide" aria-label="Guide di composizione" hidden></section>
   <section id="pannello-aula" data-in="aula" aria-label="Aula e proiezione" hidden></section>
 </aside>
@@ -103,6 +106,8 @@
     <tr><th>Trascina</th><td>Sposta l'immagine</td></tr>
     <tr><th>Doppio clic</th><td>Alterna tra adattata e 100%</td></tr>
     <tr><th>O</th><td>Guida successiva</td></tr>
+    <tr><th>, .</th><td>Costruzione della guida: passo indietro e avanti</td></tr>
+    <tr><th>I</th><td>Vista di analisi successiva (Maiusc+I la precedente)</td></tr>
     <tr><th>Maiusc+O</th><td>Orienta la guida (ribalta, ruota)</td></tr>
     <tr><th>H</th><td>Nascondi e mostra le guide</td></tr>
     <tr><th>G</th><td>Apri e chiudi il pannello</td></tr>

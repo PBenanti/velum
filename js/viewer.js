@@ -23,8 +23,15 @@ const FS = `#version 300 es
 precision highp float;
 in vec2 v_uv;
 uniform sampler2D u_tex;
+uniform vec3 u_asp;    // luminosità, contrasto, saturazione: le stesse formule dei filtri CSS
 out vec4 o;
-void main() { o = vec4(texture(u_tex, v_uv).rgb, 1.0); }`;
+void main() {
+  vec3 c = texture(u_tex, v_uv).rgb;
+  c = clamp(c * u_asp.x, 0.0, 1.0);
+  c = clamp((c - 0.5) * u_asp.y + 0.5, 0.0, 1.0);
+  float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  o = vec4(clamp(vec3(y) + (c - vec3(y)) * u_asp.z, 0.0, 1.0), 1.0);
+}`;
 
 // Algebra minima su matrici 3x3 in ordine per righe.
 export const identita = () => [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -90,7 +97,7 @@ export class Visore {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(p, 'a_pos');
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    return { p, vao, m: gl.getUniformLocation(p, 'u_m'), rect: gl.getUniformLocation(p, 'u_rect'), tex: gl.getUniformLocation(p, 'u_tex') };
+    return { p, vao, m: gl.getUniformLocation(p, 'u_m'), rect: gl.getUniformLocation(p, 'u_rect'), tex: gl.getUniformLocation(p, 'u_tex'), asp: gl.getUniformLocation(p, 'u_asp') };
   }
 
   _texture(sorgente) {
@@ -244,6 +251,8 @@ export class Visore {
       // WebGL vuole le matrici per colonne: si passa la trasposta.
       gl.uniformMatrix3fv(this._prog.m, false, [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]);
       gl.uniform1i(this._prog.tex, 0);
+      const asp = this.aspetto || { b: 1, c: 1, s: 1 };
+      gl.uniform3f(this._prog.asp, asp.b, asp.c, asp.s);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, img.anteprima.tex);
       gl.uniform4f(this._prog.rect, 0, 0, img.w, img.h);

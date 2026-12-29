@@ -14,7 +14,8 @@ export const FORMATI_RITAGLIO = {
   '3:2': 3 / 2, '16:9': 16 / 9, 'φ': (1 + Math.sqrt(5)) / 2,
 };
 
-export const geoPredefinita = () => ({ k: 0, specchio: false, angolo: 0, ritaglio: null, formato: 'originale', verticale: null });
+import { regolaNeutra, regolaValida, eNeutra } from './aspetto.js';
+export const geoPredefinita = () => ({ k: 0, specchio: false, angolo: 0, ritaglio: null, formato: 'originale', verticale: null, regola: regolaNeutra() });
 
 export const dimOrientata = (w, h, k) => (k % 2 ? [h, w] : [w, h]);
 
@@ -90,7 +91,7 @@ export function ritaglioEffettivo(geo, w, h) {
 }
 
 export function eIdentita(geo) {
-  return !geo.k && !geo.specchio && Math.abs(geo.angolo) < 1e-9 && !geo.ritaglio && (geo.formato === 'originale' || geo.formato === 'libero');
+  return !geo.k && !geo.specchio && Math.abs(geo.angolo) < 1e-9 && !geo.ritaglio && (geo.formato === 'originale' || geo.formato === 'libero') && eNeutra(geo.regola);
 }
 
 // Matrici per il visore. Restituiscono { H, w, h } con le dimensioni del documento.
@@ -148,6 +149,7 @@ export function serializza(geo, w, h) {
     orientamento: geo.k * 90, specchio: !!geo.specchio, angolo: arrot(geo.angolo),
     ritaglio: c ? { cx: arrot(c.cx / ow), cy: arrot(c.cy / oh), l: arrot(c.w / ow), a: arrot(c.h / oh) } : null,
     formato: geo.formato, verticale: geo.verticale ?? null,
+    regolazioni: eNeutra(geo.regola) ? null : { luminosita: geo.regola.l, contrasto: geo.regola.c, saturazione: geo.regola.s, biancoNero: !!geo.regola.bn },
   };
 }
 export function deserializza(o, w, h) {
@@ -159,6 +161,7 @@ export function deserializza(o, w, h) {
   g.angolo = Math.max(-45, Math.min(45, num(o.angolo)));
   if (typeof o.formato === 'string' && o.formato in FORMATI_RITAGLIO) g.formato = o.formato;
   g.verticale = typeof o.verticale === 'boolean' ? o.verticale : null;
+  if (o.regolazioni && typeof o.regolazioni === 'object') g.regola = regolaValida({ l: o.regolazioni.luminosita, c: o.regolazioni.contrasto, s: o.regolazioni.saturazione, bn: o.regolazioni.biancoNero });
   const [ow, oh] = dimOrientata(w, h, g.k), r = o.ritaglio;
   if (r && typeof r === 'object' && num(r.l) > 0 && num(r.a) > 0) {
     g.ritaglio = stringi({ cx: num(r.cx) * ow, cy: num(r.cy) * oh, w: num(r.l) * ow, h: num(r.a) * oh }, g.angolo, ow, oh);

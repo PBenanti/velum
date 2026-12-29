@@ -61,6 +61,7 @@ export function guidaPredefinita(id, colore = '#ffffff') {
     punti: [{ x: 0.5, y: 0.45 }], raggi: 12,   // punto di fuga
     quota: 0.5, inclinazione: 0,              // orizzonte e livella
     segmenti: [],                             // linee libere
+    passi: null,                              // costruzione passo per passo: null = tutta, altrimenti quanti passi mostrare
   };
 }
 
@@ -279,6 +280,41 @@ function trasla(prim, dx, dy) {
   });
 }
 
+// ---------- Costruzione passo per passo ----------
+// Divide le primitive di una guida nei passi con cui la si costruirebbe a mano. Restituisce gruppi di indici e i loro nomi.
+export function passiDi(g, prim, conCornice) {
+  const n = conCornice ? prim.length - 1 : prim.length, gruppi = [], nomi = [];
+  const metti = (indici, nome) => { const v = indici.filter(i => i >= 0 && i < n); if (v.length) { gruppi.push(v); nomi.push(nome); } };
+  const serie = (da, a) => Array.from({ length: Math.max(0, a - da) }, (_, i) => da + i);
+  if (conCornice) { gruppi.push([prim.length - 1]); nomi.push('Il rettangolo di proporzione vera'); }
+  switch (g.tipo) {
+    case 'terzi': case 'phi': case 'quinti': case 'griglia': {
+      const vert = prim.filter(q => q.t === 'l' && q.x1 === q.x2).length;
+      metti(serie(0, vert), 'Le divisioni verticali'); metti(serie(vert, n), 'Le divisioni orizzontali'); break;
+    }
+    case 'triangoli': metti([0], 'La diagonale'); metti([1], 'La perpendicolare dal primo angolo'); metti([2], 'La perpendicolare dall\'angolo opposto'); break;
+    case 'spirale': for (let i = 0; i < n; i += 2) metti([i, i + 1], `Quadrato ${i / 2 + 1} e il suo quarto di cerchio`); break;
+    case 'aurei': for (let i = 0; i < n; i++) metti([i], `Quadrato ${i + 1}`); break;
+    case 'armatura':
+      metti([0, 1], 'Le due diagonali');
+      metti([2, 3], 'Dal primo angolo ai punti medi dei lati opposti'); metti([4, 5], 'Dal secondo angolo'); metti([6, 7], 'Dal terzo angolo'); metti([8, 9], 'Dal quarto angolo');
+      if (g.rombo) metti(serie(10, 14), 'Il rombo tra i punti medi');
+      if (g.mediane) metti(serie(g.rombo ? 14 : 10, n), 'Le mediane');
+      break;
+    case 'simmetria':
+      metti([0, 1], 'Le due diagonali'); metti([2, 3, 4, 5], 'Le reciproche, perpendicolari alle diagonali');
+      metti([6, 7], 'Le verticali per gli occhi'); metti([8, 9], 'Le orizzontali per gli occhi'); break;
+    case 'radice':
+      metti([0, 1], 'Le due diagonali'); metti([2, 3, 4, 5], 'Le reciproche'); metti(serie(6, n), 'Le divisioni che ne derivano'); break;
+    case 'formati': for (let i = 0; i < n; i += 2) metti([i, i + 1], prim[i + 1] && prim[i + 1].testo ? `Formato ${prim[i + 1].testo}` : 'Formato'); break;
+    default: for (let i = 0; i < n; i++) metti([i], `Linea ${i + 1}`);
+  }
+  // Ciò che non è finito in nessun gruppo si aggiunge in coda, così non si perde nulla.
+  const presi = new Set(gruppi.flat()), resto = serie(0, prim.length).filter(i => !presi.has(i));
+  if (resto.length) { gruppi.push(resto); nomi.push('Le linee restanti'); }
+  return { gruppi, nomi };
+}
+
 export function genera(g, riquadro) {
   const { x, y, w, h } = riquadro;
   if (!(w > 0 && h > 0)) return { prim: [], degenere: false };
@@ -314,9 +350,18 @@ export function genera(g, riquadro) {
     default: e = { prim: [] };
   }
   const interattiva = !!(tipo(g.tipo) && tipo(g.tipo).interattiva);     // le guide interattive non si ribaltano
+  let passi = null;
+  if (!interattiva && e.prim.length) {
+    const p = passiDi(g, e.prim, !!e.interno && e.prim[e.prim.length - 1].t === 'r');
+    passi = { totale: p.gruppi.length, nomi: p.nomi, mostrati: p.gruppi.length };
+    if (Number.isInteger(g.passi) && g.passi >= 0 && g.passi < p.gruppi.length) {
+      const tieni = new Set(p.gruppi.slice(0, g.passi).flat());
+      e.prim = e.prim.filter((_, i) => tieni.has(i)); passi.mostrati = g.passi;
+    }
+  }
   const prim = trasla(interattiva ? e.prim : ribalta(e.prim, w, h, g.ribaltaO, g.ribaltaV), x, y);
   const interno = e.interno ? { x: x + e.interno.x, y: y + e.interno.y, w: e.interno.w, h: e.interno.h } : null;
-  return { prim, degenere: !!e.degenere, interno };
+  return { prim, degenere: !!e.degenere, interno, passi };
 }
 
 // Tracciato SVG di segmenti, archi e rettangoli (le etichette si disegnano a parte).
