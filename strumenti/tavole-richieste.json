@@ -1,19 +1,10 @@
 {"larghezza": 1600, "candidati": 4, "voci": [
- {"id": "le-gray-vague", "cerca": "Le Gray Great Wave"},
- {"id": "emerson-ninfee", "cerca": "Emerson Gathering Water Lilies"},
- {"id": "stieglitz-steerage", "cerca": "Stieglitz Steerage"},
- {"id": "cameron-herschel", "cerca": "Cameron Herschel 1867"},
- {"id": "atget-saint-cloud", "cerca": "Atget Saint Cloud"},
- {"id": "atget-vetrina", "cerca": "Atget Gobelins"},
- {"id": "nadar-ritratto", "cerca": "Nadar Bernhardt"},
- {"id": "osullivan-chelle", "cerca": "O'Sullivan Canyon de Chelly"},
- {"id": "watkins-yosemite", "cerca": "Watkins Yosemite Valley"},
- {"id": "riis-bandits-roost", "cerca": "Bandit's Roost"},
- {"id": "hine-mechanic", "cerca": "Hine mechanic steam pump"},
- {"id": "moholy-balconi", "cerca": "Moholy-Nagy Bauhaus"},
- {"id": "moholy-torre", "cerca": "Moholy-Nagy Funkturm"},
- {"id": "primoli", "cerca": "Giuseppe Primoli"},
- {"id": "lange-migrant-mother", "cerca": "Migrant Mother"},
- {"id": "caillebotte-pioggia", "cerca": "Caillebotte Rue de Paris temps de pluie"},
- {"id": "degas-vaso", "cerca": "Degas Woman Vase Flowers"}
+ {"id": "stieglitz-steerage", "cerca": "The Steerage"},
+ {"id": "atget-vetrina", "cerca": "Atget magasin"},
+ {"id": "osullivan-chelle", "cerca": "O'Sullivan White House ruins"},
+ {"id": "hine-mechanic", "cerca": "Power house mechanic working on steam pump"},
+ {"id": "moholy-balconi", "cerca": "Moholy-Nagy"},
+ {"id": "lange-migrant-mother", "cerca": "Florence Owens Thompson"},
+ {"id": "caillebotte-pioggia", "cerca": "Paris Street Rainy Day"},
+ {"id": "primoli", "cerca": "Primoli Roma"}
 ]}
