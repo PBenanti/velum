@@ -611,10 +611,10 @@ function aggiornaLezione() {
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   $('pannello-lezione').innerHTML = lez
     ? `<h3 style="margin-top:0">${esc(lez.nome)}</h3><ol class="sequenza">${elenco.map((v, i) => `<li><button type="button" data-seq="${i}" aria-current="${i === indice}" title="${esc(v.percorso)}"><span class="n numeri">${i + 1}</span><img data-min="${i}" alt="" loading="lazy"><span class="nome">${esc(v.nome)}</span></button></li>`).join('')}</ol>
-       <div class="bottoni"><button type="button" data-seq="esci">Esci dalla lezione</button></div>`
+       <div class="bottoni"><button type="button" data-seq="esci">${icona('esci')}Esci dalla lezione</button></div>`
     : scelta
       ? `<p class="tenue" style="margin:0 0 8px">Lezione scelta: <b>${esc(scelta.nome)}</b>, ${scelta.voci.length} foto. Le altre si scelgono nel Catalogo.</p>
-         <div class="bottoni colonna-bottoni" style="margin-bottom:10px"><button type="button" data-seq="aggiungi"${voce && !scelta.voci.some(x => x.percorso === voce.percorso) ? '' : ' disabled'} title="Aggiunge alla lezione la foto che stai guardando, con la variante e le guide di adesso">Aggiungi questa foto</button><button type="button" data-seq="avvia"${scelta.voci.length ? '' : ' disabled'}>Avvia la lezione</button></div>`
+         <div class="bottoni colonna-bottoni" style="margin-bottom:10px"><button type="button" data-seq="aggiungi"${voce && !scelta.voci.some(x => x.percorso === voce.percorso) ? '' : ' disabled'} title="Aggiunge alla lezione la foto che stai guardando, con la variante e le guide di adesso">${icona('lezione-aggiungi')}Aggiungi questa foto</button><button type="button" data-seq="avvia"${scelta.voci.length ? '' : ' disabled'}>${icona('avvia')}Avvia la lezione</button></div>`
       : `<p class="tenue" style="margin:0 0 10px">Le lezioni si preparano nel Catalogo: una sequenza ordinata di foto, ciascuna con la sua variante.</p>`;
   if (lez) elenco.forEach((v, i) => miniature.chiedi(v).then(u => { const im = $('pannello-lezione').querySelector(`img[data-min="${i}"]`); if (im && u) im.src = u; }));
 }

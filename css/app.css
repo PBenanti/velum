@@ -336,3 +336,12 @@ button:has(> svg.ico) { display: inline-flex; align-items: center; justify-conte
 button.icona:has(> svg.ico) { padding: 0; }
 .proiezione .divisore { width: 1px; height: 22px; background: var(--bordo); margin: 0 2px; }
 .segmenti button { gap: 7px; }
+
+/* Icone nel pannello dello Studio */
+details.sezione > summary > svg.ico { margin-right: 8px; color: var(--tenue); vertical-align: -3px; }
+details.sezione[open] > summary > svg.ico { color: var(--testo); }
+.opzioni-guide button { min-height: 28px; padding: 2px 9px; font-size: 12px; }
+h3.con-icona { display: flex; align-items: center; gap: 7px; }
+button.colonna-bottoni svg.ico, .colonna-bottoni button:has(> svg.ico) { justify-content: flex-start; }
+.opzioni-guide { gap: 6px; }
+.bottoni.terna button:has(> svg.ico) { gap: 5px; }

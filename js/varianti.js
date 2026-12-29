@@ -1,4 +1,5 @@
 // Varianti: più ricette per la stessa foto, con nome, confrontabili affiancate ed esportabili.
+import { icona } from './icone.js';
 import { disegnaVariante, dimensioniVariante } from './resa.js';
 import * as Esporta from './esporta.js';
 
@@ -149,10 +150,10 @@ export class Varianti {
     this.pannello.innerHTML = `<h2>Varianti</h2>
       <div class="campo"><span>Variante</span><select data-a="seleziona" aria-label="Variante"${dis}>${this.lista.map((x, i) => `<option value="${i}"${i === this.attiva ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></div>
       <label class="campo"><span>Nome</span><input type="text" data-a="nome" maxlength="60" value="${esc(v.nome)}"${dis}></label>
-      <div class="bottoni">
-        <button type="button" data-a="nuova" title="Nuova variante, copia di questa"${dis}>Nuova</button>
-        <button type="button" data-a="elimina"${ok && this.lista.length > 1 ? '' : ' disabled'}>Elimina</button>
-        <button type="button" data-a="confronta" title="Confronta le varianti affiancate (V)" aria-pressed="${this.inConfronto}"${dis}>Confronta</button>
+      <div class="bottoni terna">
+        <button type="button" data-a="nuova" title="Nuova variante, copia di questa"${dis}>${icona('variante-nuova', 16)}Nuova</button>
+        <button type="button" data-a="elimina"${ok && this.lista.length > 1 ? '' : ' disabled'}>${icona('cestino', 16)}Elimina</button>
+        <button type="button" data-a="confronta" title="Confronta le varianti affiancate (V)" aria-pressed="${this.inConfronto}"${dis}>${icona('confronta', 16)}Confronta</button>
       </div>`;
     const o = this.opz;
     this.pannelloEsporta.innerHTML = `<h2>Esporta</h2>
@@ -161,7 +162,7 @@ export class Varianti {
       <label class="campo"><span>Lato lungo</span><input type="number" data-e="latoLungo" min="64" max="16000" step="1" placeholder="pieno" value="${esc(o.latoLungo)}"${dis}><span class="tenue">px</span></label>
       <label class="campo spunta"><input type="checkbox" data-e="guide" ${o.guide ? 'checked' : ''}${dis}><span>Imprimi le guide</span></label>
       <div class="bottoni">
-        <button type="button" data-a="esporta" class="primario"${dis}>Esporta</button>
+        <button type="button" data-a="esporta" class="primario"${dis}>${icona('esporta')}Esporta</button>
         <button type="button" data-a="esporta-tutte"${ok && this.lista.length > 1 ? '' : ' disabled'}>Tutte le varianti</button>
       </div>`;
   }

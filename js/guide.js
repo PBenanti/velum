@@ -1,4 +1,5 @@
 // Pannello e disegno delle guide di composizione sopra l'immagine.
+import { icona } from './icone.js';
 import { TIPI, tipo, RADICI, FORMATI, genera, guidaPredefinita, tracciato, nodi, aggancia } from './overlays.js';
 import * as importate from './importate.js';
 
@@ -242,9 +243,9 @@ export class Guide {
       <label class="campo"><span>Opacità</span><input type="range" data-campo="opacita" min="0.1" max="1" step="0.05" value="${g.opacita}"></label>
       <label class="campo"><span>Spessore</span><input type="range" data-campo="spessore" min="0.5" max="6" step="0.5" value="${g.spessore}"></label>`;
     if (t.orient) h += `<div class="campo"><span>Orienta</span><div class="bottoni">
-      <button type="button" class="icona" data-inverti="ribaltaO" aria-pressed="${!!g.ribaltaO}" title="Ribalta in orizzontale" aria-label="Ribalta in orizzontale">&#x2194;</button>
-      <button type="button" class="icona" data-inverti="ribaltaV" aria-pressed="${!!g.ribaltaV}" title="Ribalta in verticale" aria-label="Ribalta in verticale">&#x2195;</button>
-      ${t.orient === 'otto' ? `<button type="button" class="icona" data-inverti="ruota" aria-pressed="${!!g.ruota}" title="Ruota di 90°">90°</button>` : ''}</div></div>`;
+      <button type="button" class="icona" data-inverti="ribaltaO" aria-pressed="${!!g.ribaltaO}" title="Ribalta in orizzontale" aria-label="Ribalta in orizzontale">${icona('ribalta-o')}</button>
+      <button type="button" class="icona" data-inverti="ribaltaV" aria-pressed="${!!g.ribaltaV}" title="Ribalta in verticale" aria-label="Ribalta in verticale">${icona('ribalta-v')}</button>
+      ${t.orient === 'otto' ? `<button type="button" class="icona" data-inverti="ruota" aria-pressed="${!!g.ruota}" title="Ruota la guida di 90°" aria-label="Ruota la guida di 90°">${icona('ruota-guida')}</button>` : ''}</div></div>`;
     if (t.vera) h += `<label class="campo"><span>Proporzione</span><select data-campo="vera"><option value="0"${g.vera ? '' : ' selected'}>Adattata al ritaglio</option><option value="1"${g.vera ? ' selected' : ''}>Vera, iscritta</option></select></label>`;
     if (g.tipo === 'griglia') h += `<label class="campo"><span>Colonne</span><input type="number" data-campo="colonne" min="1" max="48" value="${g.colonne}"></label><label class="campo"><span>Righe</span><input type="number" data-campo="righe" min="1" max="48" value="${g.righe}"></label>`;
     if (g.tipo === 'centro') h += this._scelta('assi', 'Assi', { entrambi: 'Entrambi', verticale: 'Solo verticale', orizzontale: 'Solo orizzontale' }, g.assi);
@@ -270,10 +271,10 @@ export class Guide {
       if (ps && ps.totale > 1) {
         const k = ps.mostrati, tutta = !Number.isInteger(g.passi) || g.passi >= ps.totale;
         h += `<div class="costruzione"><p class="titolo-costruzione">Costruzione passo per passo</p><div class="bottoni terna">
-          <button type="button" data-passo="-1" title="Passo precedente (,)" aria-label="Passo precedente"${!tutta && k <= 0 ? ' disabled' : ''}>◀</button>
-          <button type="button" data-passo="1" title="Passo successivo (.)" aria-label="Passo successivo"${tutta ? ' disabled' : ''}>▶</button>
-          <button type="button" data-passo="0" title="Mostra la guida intera"${tutta ? ' disabled' : ''}>Tutta</button></div>
-          <p class="tenue passo-corrente">${tutta ? `Guida intera (${ps.totale} passi). ◀ la smonta, oppure si ricomincia <button type="button" class="collegamento" data-passo="inizio">dal primo passo</button>.` : k === 0 ? `Pronta a cominciare: ${ps.totale} passi.` : `Passo ${k} di ${ps.totale}: ${esc(ps.nomi[k - 1] || '')}.`}</p></div>`;
+          <button type="button" data-passo="-1" title="Passo precedente (,)" aria-label="Passo precedente"${!tutta && k <= 0 ? ' disabled' : ''}>${icona('passo-indietro')}</button>
+          <button type="button" data-passo="1" title="Passo successivo (.)" aria-label="Passo successivo"${tutta ? ' disabled' : ''}>${icona('passo-avanti')}</button>
+          <button type="button" data-passo="0" title="Mostra la guida intera"${tutta ? ' disabled' : ''}>${icona('passo-tutta')}Tutta</button></div>
+          <p class="tenue passo-corrente">${tutta ? `Guida intera (${ps.totale} passi). Il passo indietro la smonta, oppure si ricomincia <button type="button" class="collegamento" data-passo="inizio">dal primo passo</button>.` : k === 0 ? `Pronta a cominciare: ${ps.totale} passi.` : `Passo ${k} di ${ps.totale}: ${esc(ps.nomi[k - 1] || '')}.`}</p></div>`;
       }
     }
     return h + '</div>';
@@ -327,9 +328,9 @@ export class Guide {
     const eraAperta = new Set([...p.querySelectorAll('details.famiglia[open]')].map(d => d.dataset.famiglia)), prima = p.querySelector('details.famiglia');
     let h = `<h2>Guide</h2>
       <div class="opzioni-guide">
-        <label><input type="checkbox" data-globale="visibili" ${this.visibili ? 'checked' : ''}>Visibili (H)</label>
-        <label title="Bordo scuro attorno alle linee, utile in proiezione"><input type="checkbox" data-globale="alone" ${this.alone ? 'checked' : ''}>Alone</label>
-        <label title="I punti trascinati si agganciano a nodi e linee delle altre guide; Alt lo sospende"><input type="checkbox" data-globale="aggancio" ${this.aggancio ? 'checked' : ''}>Aggancio</label>
+        <button type="button" data-interruttore="visibili" aria-pressed="${this.visibili}" title="Mostra o nasconde tutte le guide (H)">${icona('occhio', 16)}Visibili</button>
+        <button type="button" data-interruttore="alone" aria-pressed="${this.alone}" title="Bordo scuro attorno alle linee, utile in proiezione">${icona('alone', 16)}Alone</button>
+        <button type="button" data-interruttore="aggancio" aria-pressed="${this.aggancio}" title="I punti trascinati si agganciano a nodi e linee delle altre guide; Alt lo sospende">${icona('calamita', 16)}Aggancio</label>
       </div>
       <p class="nota-guide" hidden></p>`;
     // Guide attive: una riga ciascuna; quella scelta mostra subito sotto i suoi comandi.
@@ -339,8 +340,8 @@ export class Guide {
         const t = tipo(g.tipo), sel = i === this.corrente;
         const k = esc(this.chiave(g)), nome = esc(this.nomeDi(g));
         h += `<div class="riga-guida${sel ? ' sel' : ''}"><span class="pallino" style="background:${coloreValido(g.colore)}"></span><span class="nome-guida">${nome}</span>
-          ${sel ? '' : `<button type="button" class="piccolo nudo" data-seleziona="${k}" aria-label="Regola ${nome}">Regola</button>`}
-          <button type="button" class="icona piccolo nudo" data-togli="${k}" aria-label="Togli ${nome}" title="Togli la guida">✕</button></div>`;
+          ${sel ? '' : `<button type="button" class="piccolo nudo" data-seleziona="${k}" aria-label="Regola ${nome}">${icona('cursori', 16)}Regola</button>`}
+          <button type="button" class="icona piccolo nudo" data-togli="${k}" aria-label="Togli ${nome}" title="Togli la guida">${icona('togli', 16)}</button></div>`;
         if (sel) h += this._comandi(g);
       });
       h += '</div>';
@@ -354,7 +355,7 @@ export class Guide {
         const lista = importate.elenco();
         h += `<details class="famiglia" data-famiglia="${esc(f)}"${aperta || lista.some(v => this.indiceDi('immagine:' + v.id) >= 0) ? ' open' : ''}><summary>${esc(f)} <span>${lista.length}</span></summary><div class="tessere">`;
         for (const v of lista) { const im = importate.trova(v.id); h += `<button type="button" class="tessera-guida" data-tessera="immagine:${esc(v.id)}" aria-pressed="${this.indiceDi('immagine:' + v.id) >= 0}" title="${esc(v.nome)}"><img class="glifo-importata" src="${im.url}" alt="" width="34" height="22"><span>${esc(v.nome)}</span></button>`; }
-        h += `<button type="button" class="tessera-guida" data-importa="1" title="Importa un disegno: PNG con trasparenza, SVG o WebP"><svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M17 5v12M11 11h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Importa…</span></button></div></details>`;
+        h += `<button type="button" class="tessera-guida" data-importa="1" title="Importa un disegno: PNG con trasparenza, SVG o WebP">${icona('piu', 22)}<span>Importa…</span></button></div></details>`;
         return;
       }
       h += `<details class="famiglia" data-famiglia="${esc(f)}"${aperta ? ' open' : ''}><summary>${esc(f)} <span>${tipi.length}</span></summary><div class="tessere">`;
@@ -377,6 +378,7 @@ export class Guide {
       const g = this.guidaCorrente;
       if (b.dataset.passo !== undefined) { const d = b.dataset.passo; this.passo(d === 'inizio' ? d : +d); return; }
       if (b.dataset.importa) { this._scegliDisegno(); return; }
+      if (b.dataset.interruttore) { const k = b.dataset.interruttore; this[k] = !this[k]; this._cambiato(); const n = this.pannello.querySelector(`[data-interruttore=${k}]`); if (n) n.focus(); return; }
       if (b.dataset.tessera) { this.alterna(b.dataset.tessera); return; }
       if (b.dataset.togli) { if (this.indiceDi(b.dataset.togli) >= 0) this.alterna(b.dataset.togli); return; }
       if (b.dataset.seleziona) this.seleziona(b.dataset.seleziona);

@@ -1,5 +1,6 @@
 // Aula: proiezione su una seconda finestra, puntatore, annotazioni a mano e note del docente.
 // La finestra di proiezione riceve l'immagine una volta e poi solo la ricetta, quindi segue i comandi in tempo reale.
+import { icona } from './icone.js';
 import { disegnaVariante, dimensioniVariante } from './resa.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -244,12 +245,12 @@ export class Aula {
       : this.bloccata ? 'Bloccata: gli studenti vedono l\'ultima immagine inviata.' : 'In diretta: gli studenti vedono ciò che fai.';
     this.pannello.innerHTML = `<h2>Aula</h2>
       <div class="bottoni">
-        ${this.connessa ? '<button type="button" data-a="chiudi">Chiudi la proiezione</button>' : `<button type="button" data-a="apri" class="primario largo"${this.canale ? '' : ' disabled'}>Proietta</button>`}
+        ${this.connessa ? '<button type="button" data-a="chiudi">' + icona('chiudi', 16) + 'Chiudi la proiezione</button>' : `<button type="button" data-a="apri" class="primario largo"${this.canale ? '' : ' disabled'}>${icona('proiezione')}Proietta</button>`}
       </div>
       <p class="stato-aula${this.connessa ? (this.bloccata || this.nero ? ' fermo' : ' diretta') : ''}" role="status">${esc(stato)}</p>
       <div class="bottoni">
-        <button type="button" data-a="blocca" title="Blocca e sblocca la proiezione (B)" aria-pressed="${this.bloccata}"${this.connessa ? '' : ' disabled'}>${this.bloccata ? 'Sblocca' : 'Blocca'}</button>
-        <button type="button" data-a="nero" title="Schermo nero (N)" aria-pressed="${this.nero}"${this.connessa ? '' : ' disabled'}>Schermo nero</button>
+        <button type="button" data-a="blocca" title="Blocca e sblocca la proiezione (B)" aria-pressed="${this.bloccata}"${this.connessa ? '' : ' disabled'}>${icona('bloccata')}${this.bloccata ? 'Sblocca' : 'Blocca'}</button>
+        <button type="button" data-a="nero" title="Schermo nero (N)" aria-pressed="${this.nero}"${this.connessa ? '' : ' disabled'}>${icona('nero')}Schermo nero</button>
       </div>
       <div class="campo colonna"><span>Vista</span><div class="bottoni terna">${scelta('vista', { singola: 'Singola', 'prima-dopo': 'Prima/dopo', varianti: 'Varianti' }, o.vista)}</div></div>
       <div class="campo colonna"><span>Sfondo</span><div class="bottoni terna">${scelta('sfondo', { nero: 'Nero', grigio: 'Grigio', chiaro: 'Chiaro' }, o.sfondo)}</div></div>
@@ -260,7 +261,7 @@ export class Aula {
       <label class="campo spunta"><input type="checkbox" data-o="dati" ${o.dati ? 'checked' : ''}><span>Mostra i dati di scatto</span></label>
       <h3>Annotazioni</h3>
       <div class="bottoni">
-        <button type="button" data-a="penna" title="Disegna sull'immagine (A)" aria-pressed="${this.penna}"${dis}>Penna</button>
+        <button type="button" data-a="penna" title="Disegna sull'immagine (A)" aria-pressed="${this.penna}"${dis}>${icona('penna')}Penna</button>
         ${COLORI_PENNA.map(c => `<button type="button" class="campione${c === o.colore ? ' sel' : ''}" data-penna="${c}" style="background:${c}" aria-label="Colore della penna ${c}"></button>`).join('')}
       </div>
       <div class="bottoni">

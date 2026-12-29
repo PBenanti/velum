@@ -1,9 +1,14 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.16.0';
+export const VERSIONE = '0.17.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.17.0', data: '2026-12-29', voci: [
+    'Icone, seconda tappa: il pannello dello Studio. Un’icona sul titolo di ciascuna delle sei sezioni, e sui comandi di guide, ritaglio, varianti, esportazione, lezione e proiezione.',
+    'Guide: Visibili, Alone e Aggancio sono ora tre pulsanti con icona al posto delle caselle; ribalta, ruota e passi di costruzione hanno il loro disegno.',
+    'Ritaglio: icone per ritaglia, raddrizza, linee convergenti, scambia, ruota e specchia. Le operazioni sulla foto hanno una cornice chiusa, quelle sulle guide forme aperte.',
+  ] },
   { v: '0.16.0', data: '2026-12-29', voci: [
     'Icone, prima tappa: barra in alto, proiezione, lavagna e barra della lezione. Un solo set disegnato per Velum, a contorno, che segue da solo tema e stato.',
     'Proiezione: onde per «In diretta», schermo con lucchetto per «Bloccata», schermo oscurato per «Nero»; «Chiudi» ha il testo ed è staccato dai tre stati.',

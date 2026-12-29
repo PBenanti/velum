@@ -1,5 +1,6 @@
 // Editor non distruttivo: ritaglio, rotazione fine, raddrizzamento, passi di 90°, specchio, cronologia.
 // Lavora solo su una descrizione geometrica (vedi geometria.js): l'immagine non viene mai modificata.
+import { icona } from './icone.js';
 import * as G from './geometria.js';
 import { coefficienti, regolaNeutra, eNeutra } from './aspetto.js';
 
@@ -241,24 +242,24 @@ export class Editor {
   _costruisci() {
     const opz = Object.keys(G.FORMATI_RITAGLIO).map(f => `<option value="${esc(f)}">${esc(f === 'libero' ? 'Libero' : f === 'originale' ? 'Originale' : f)}</option>`).join('');
     this.pannello.innerHTML = `<h2>Modifica</h2>
-      <div class="bottoni"><button type="button" data-a="alterna" class="largo" title="Ritaglia e ruota (C)" aria-pressed="false">Ritaglia e ruota</button><button type="button" data-a="raddrizza" title="Raddrizza tracciando una linea (L)" aria-pressed="false">Raddrizza</button></div>
-      <div class="campo"><span>Formato</span><select data-a="formato" aria-label="Formato del ritaglio">${opz}</select><button type="button" class="icona" data-a="scambia" title="Scambia verticale e orizzontale (X)" aria-label="Scambia verticale e orizzontale">&#x21C4;</button></div>
+      <div class="bottoni"><button type="button" data-a="alterna" class="largo" title="Ritaglia e ruota (C)" aria-pressed="false">${icona('ritaglio')}Ritaglia e ruota</button><button type="button" data-a="raddrizza" title="Raddrizza tracciando una linea (L)" aria-pressed="false">${icona('raddrizza')}Raddrizza</button></div>
+      <div class="campo"><span>Formato</span><select data-a="formato" aria-label="Formato del ritaglio">${opz}</select><button type="button" class="icona" data-a="scambia" title="Scambia verticale e orizzontale (X)" aria-label="Scambia verticale e orizzontale">${icona('scambia')}</button></div>
       <label class="campo"><span>Angolo</span><input type="range" data-a="angolo" min="-45" max="45" step="0.1" value="0"><output data-o="angolo">0,0°</output></label>
       <label class="campo" title="Raddrizza le linee verticali che convergono (edifici ripresi dal basso)"><span>Prosp. verticale</span><input type="range" data-p="pv" min="-100" max="100" step="1" value="0"><output data-o="pv">0</output></label>
       <label class="campo" title="Raddrizza le linee orizzontali che convergono (facciate riprese di lato)"><span>Prosp. orizzontale</span><input type="range" data-p="po" min="-100" max="100" step="1" value="0"><output data-o="po">0</output></label>
-      <div class="bottoni"><button type="button" data-a="convergenti" title="Corregge la prospettiva tracciando due linee che nella realtà sono parallele" aria-pressed="false">Traccia due linee convergenti</button></div>
+      <div class="bottoni"><button type="button" data-a="convergenti" title="Corregge la prospettiva tracciando due linee che nella realtà sono parallele" aria-pressed="false">${icona('convergenti')}Traccia due linee convergenti</button></div>
       <div class="bottoni">
-        <button type="button" class="icona" data-a="sx" title="Ruota di 90° a sinistra ([)" aria-label="Ruota di 90° a sinistra">&#x21B6;</button>
-        <button type="button" class="icona" data-a="dx" title="Ruota di 90° a destra (])" aria-label="Ruota di 90° a destra">&#x21B7;</button>
-        <button type="button" class="icona" data-a="specchio-o" title="Specchia in orizzontale" aria-label="Specchia in orizzontale">&#x2194;</button>
-        <button type="button" class="icona" data-a="specchio-v" title="Specchia in verticale" aria-label="Specchia in verticale">&#x2195;</button>
+        <button type="button" class="icona" data-a="sx" title="Ruota di 90° a sinistra ([)" aria-label="Ruota di 90° a sinistra">${icona('ruota-sx')}</button>
+        <button type="button" class="icona" data-a="dx" title="Ruota di 90° a destra (])" aria-label="Ruota di 90° a destra">${icona('ruota-dx')}</button>
+        <button type="button" class="icona" data-a="specchio-o" title="Specchia in orizzontale" aria-label="Specchia in orizzontale">${icona('specchia-o')}</button>
+        <button type="button" class="icona" data-a="specchio-v" title="Specchia in verticale" aria-label="Specchia in verticale">${icona('specchia-v')}</button>
       </div>
-      <div class="bottoni">
-        <button type="button" data-a="annulla" title="Annulla (Ctrl+Z)">Annulla</button>
-        <button type="button" data-a="ripeti" title="Ripeti (Ctrl+Maiusc+Z)">Ripeti</button>
-        <button type="button" data-a="originale" title="Torna all'originale">Originale</button>
+      <div class="bottoni terna">
+        <button type="button" data-a="annulla" title="Annulla (Ctrl+Z)">${icona('annulla', 16)}Annulla</button>
+        <button type="button" data-a="ripeti" title="Ripeti (Ctrl+Maiusc+Z)">${icona('ripeti', 16)}Ripeti</button>
+        <button type="button" data-a="originale" title="Torna all'originale">${icona('originale', 16)}Originale</button>
       </div>
-      <h3>Luce e colore</h3>
+      <h3 class="con-icona">${icona('luce', 16)}Luce e colore</h3>
       <label class="campo"><span>Luminosità</span><input type="range" data-r="l" min="-100" max="100" step="1" value="0"><output data-o="l">0</output></label>
       <label class="campo"><span>Contrasto</span><input type="range" data-r="c" min="-100" max="100" step="1" value="0"><output data-o="c">0</output></label>
       <label class="campo"><span>Saturazione</span><input type="range" data-r="s" min="-100" max="100" step="1" value="0"><output data-o="s">0</output></label>
@@ -289,7 +290,7 @@ export class Editor {
     for (const el of p.querySelectorAll('button, select, input')) el.disabled = !ok;
     if (!ok) return;
     q('[data-a=alterna]').setAttribute('aria-pressed', String(this.attivo));
-    q('[data-a=alterna]').textContent = this.attivo ? 'Fatto' : 'Ritaglia e ruota';
+    q('[data-a=alterna]').innerHTML = icona('ritaglio') + (this.attivo ? 'Fatto' : 'Ritaglia e ruota');
     q('[data-a=raddrizza]').setAttribute('aria-pressed', String(this.livella));
     q('[data-a=convergenti]').setAttribute('aria-pressed', String(this.convergenti));
     q('[data-a=formato]').value = this.geo.formato;
