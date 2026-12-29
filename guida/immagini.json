@@ -682,5 +682,19 @@
    "terzi"
   ],
   "verticale": true
+ },
+ "moholy-balconi": {
+  "autore": "László Moholy-Nagy",
+  "titolo": "Balconi del Bauhaus, Dessau",
+  "anno": "1926",
+  "fonte": "File fornito dall’autore della guida, a bassa risoluzione: da sostituire",
+  "diritti": "Pubblico dominio in Italia: autore morto nel 1946",
+  "file": "tavole/moholy-balconi.jpg",
+  "guide": [
+   "diagonali",
+   "triangoli",
+   "terzi"
+  ],
+  "verticale": true
  }
 }

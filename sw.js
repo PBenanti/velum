@@ -3,7 +3,7 @@
 // sottofondo e aspetta: entra in uso solo quando l'utente preme «Aggiorna ora» (o chiude
 // tutte le finestre dell'app), così il codice in esecuzione corrisponde sempre alla
 // versione mostrata nella barra.
-const VERSIONE = '0.22.2';
+const VERSIONE = '0.22.3';
 const CACHE = 'velum-' + VERSIONE;
 const GUSCIO = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
