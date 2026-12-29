@@ -53,13 +53,14 @@
   <a href="#aspetto">Tema e sfondo</a>
   <a href="#archivio">Dove stanno i dati</a>
   <a href="#formati">Formati</a>
+  <a href="#icone">Icone</a>
   <a href="#tasti">Tasti</a>
   <a href="#problemi">Se qualcosa non va</a>
 </nav>
 <main>
 <h1>Manuale di Velum</h1>
 <p class="sommario">Velum serve a studiare la composizione di una fotografia: sovrappone le guide, permette di ritagliare e raddrizzare senza toccare l'originale, e mostra il lavoro agli studenti su un secondo schermo.</p>
-<p>Le schermate di questo manuale sono prese dalla versione 0.17 con fotografie di prova disegnate apposta.</p>
+<p>Le schermate di questo manuale sono prese dalla versione 0.18 con fotografie di prova disegnate apposta.</p>
 
 <h2 id="inizio">Per cominciare</h2>
 <figure><img src="manuale/setup.jpg" width="1366" height="768" loading="lazy" alt="Schermata iniziale: sotto i pulsanti di apertura, il riquadro che chiede dove tenere i dati"><figcaption>Al primo avvio Velum chiede dove tenere i dati; poi si apre una cartella di foto.</figcaption></figure>
@@ -104,7 +105,7 @@
 <figure><img src="manuale/studio.jpg" width="1366" height="768" loading="lazy" alt="Ambiente Studio: foto con terzi e spirale aurea, pannello delle guide a destra, striscia delle foto e barra di stato in basso"><figcaption>Lo Studio. Al centro la foto, a destra il pannello con le sezioni, sotto la striscia e la barra di stato.</figcaption></figure>
 <p>Le frecce in alto, o quelle della tastiera, passano da una foto all'altra. La rotella ingrandisce sul punto del cursore, il trascinamento sposta l'immagine, il doppio clic alterna tra immagine adattata e 100%. <kbd>F</kbd> adatta alla finestra, <kbd>Z</kbd> porta al 100%.</p>
 <p>Il pannello di destra è fatto di sei sezioni che si aprono e si chiudono con un clic sul titolo: <strong>Lezione e proiezione</strong>, <strong>Guide</strong>, <strong>Vista di analisi</strong>, <strong>Ritaglio, geometria e colore</strong>, <strong>Varianti</strong>, <strong>Esporta</strong>. Accanto al titolo, anche a sezione chiusa, si legge lo stato: quante guide sono attive, quale vista, quante varianti. <kbd>G</kbd> nasconde e mostra l'intero pannello.</p>
-<p>La barra di stato in basso riporta le guide attive e la vista di analisi, i pulsanti <strong>Striscia</strong> (<kbd>T</kbd>) e <strong>Pannello</strong>, lo zoom, lo sfondo della scena, lo stato del salvataggio e la versione.</p>
+<p>La barra di stato in basso riporta le guide attive e la vista di analisi, due pulsanti di sola icona per la striscia delle foto (<kbd>T</kbd>) e per il pannello (<kbd>G</kbd>), lo zoom, lo sfondo della scena, lo stato del salvataggio e la versione.</p>
 
 <h2 id="guide">Guide di composizione</h2>
 <p>Nella sezione <strong>Guide</strong> ogni guida è una tessera con il suo disegno; un clic la attiva, un secondo clic la toglie. Se ne possono sovrapporre quante si vuole. Le tessere sono raccolte in famiglie richiudibili.</p>
@@ -173,7 +174,7 @@
 <h2 id="aspetto">Tema e sfondo</h2>
 <figure><img src="manuale/tema-chiaro.jpg" width="1366" height="768" loading="lazy" alt="Lo Studio con il tema chiaro: pannelli bianchi, scena scura attorno alla foto"><figcaption>Il tema chiaro, per le aule luminose. Lo sfondo attorno alla foto resta quello scelto.</figcaption></figure>
 <p>I grigi dell'interfaccia sono senza dominante, perché un colore attorno alla foto ne altera la percezione. Dal menu <strong>≡</strong> si passa dal tema scuro al <strong>tema chiaro</strong>, utile quando la luce in aula rende illeggibile uno schermo scuro; la scelta viene ricordata.</p>
-<p>I quattro campioni <strong>Scena</strong> nella barra di stato cambiano lo sfondo attorno alla foto: nero, scuro, grigio medio, bianco. Serve a giudicare una foto come apparirà stampata su carta bianca o proiettata al buio.</p>
+<p>I quattro campioni nella barra di stato, accanto all'icona della cornice, cambiano lo sfondo attorno alla foto: nero, scuro, grigio medio, bianco. Serve a giudicare una foto come apparirà stampata su carta bianca o proiettata al buio.</p>
 
 <h2 id="archivio">Dove stanno i dati</h2>
 <p>Di norma ogni foto modificata ha accanto il suo file <code>.compo.json</code> e la cartella contiene <code>velum-catalogo.json</code> con voti, parole e lezioni.</p>
@@ -191,6 +192,10 @@
   <tr><th>HEIC</th><td>Aperti anche in Chrome ed Edge; senza dati di scatto.</td></tr>
   <tr><th>DNG con JPEG accanto</th><td>Si lavora sul JPEG; la griglia segna «RAW».</td></tr>
 </table>
+
+<h2 id="icone">Icone</h2>
+<p>Tutte le icone appartengono a un solo set disegnato per Velum, a contorno, che prende il colore dal testo e segue da solo tema e stato. Quasi tutti i comandi hanno icona e parola; hanno la sola icona quelli ripetuti e universali (annulla, menu, frecce) e quelli chiariti dal gruppo in cui stanno (ruota, specchia, striscia, pannello): fermando il mouse su uno di essi ne compare il nome.</p>
+<p>Due convenzioni aiutano a leggerle. Il tratteggio indica una guida o un riferimento, la linea piena la foto o il gesto: per questo ribaltare una guida ha forme aperte e tratteggiate, specchiare la foto una cornice chiusa. E i modi di togliere sono distinti: il cestino elimina davvero (una variante, una lezione), la gomma cancella i tratti di penna, la croce nel cerchio toglie una guida o una foto dalla lezione, la porta esce dalla lezione.</p>
 
 <h2 id="tasti">Tasti</h2>
 <figure><img src="manuale/tasti.jpg" width="1366" height="768" loading="lazy" alt="Finestra delle informazioni con l’elenco dei tasti divisi per gruppi"><figcaption>L’elenco dei tasti nella finestra delle informazioni.</figcaption></figure>

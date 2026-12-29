@@ -449,7 +449,8 @@ $('menu').addEventListener('keydown', e => { if (e.key === 'Escape') { chiudiMen
 function impostaTema(tema) {
   const chiaro = tema === 'chiaro';
   if (chiaro) document.documentElement.dataset.tema = 'chiaro'; else delete document.documentElement.dataset.tema;
-  $('menu').querySelector('[data-m=tema]').firstChild.textContent = chiaro ? 'Tema scuro' : 'Tema chiaro';
+  const voceTema = $('menu').querySelector('[data-m=tema]');
+  voceTema.querySelector('.voce').textContent = chiaro ? 'Tema scuro' : 'Tema chiaro'; voceTema.querySelector('.ico-tema').innerHTML = icona(chiaro ? 'luna' : 'sole', 16);
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = chiaro ? '#ffffff' : '#1b1b1b';
   try { localStorage.setItem('velum.tema', chiaro ? 'chiaro' : 'scuro'); } catch { /* facoltativo */ }
 }
@@ -796,7 +797,7 @@ const aggiornamenti = new Aggiornamenti({ etichetta: $('btn-versione'), avviso: 
 $('btn-versione').addEventListener('click', () => $('finestra-info').showModal());
 if (!archivio.cartelleDisponibili) {
   $('avviso-browser').hidden = false;
-  $('btn-cartella').textContent = 'Apri foto';
+  $('btn-cartella').querySelector('.voce').textContent = 'Apri foto';
   $('btn-file').hidden = true;
 }
 archivio.preparaCartellaDati(false).then(() => { catalogo.costruisci(); sincronizzaGuide(false); aggiornaSetupAvvio(); });

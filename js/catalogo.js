@@ -1,5 +1,6 @@
 // Catalogo: voti, bandiere, etichette colore, parole chiave, filtri, ordinamento e lezioni.
 // Le funzioni di filtro e riconciliazione sono pure e verificate da tests/catalogo.test.mjs.
+import { icona } from './icone.js';
 import { rigaScatto } from './exif.js';
 import { unisci } from './xmp.js';
 
@@ -190,8 +191,8 @@ export class Catalogo {
     const dato = (nome, valore) => (valore ? `<tr><th>${nome}</th><td>${esc(valore)}</td></tr>` : '');
     const scatto = rigaScatto(e);
     let h = `<h2>Foto scelta</h2>
-      <div class="campo"><span>Voto</span><div class="stelle" role="group" aria-label="Voto">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="stella${n <= m.voto ? ' piena' : ''}" data-voto="${n}" aria-label="${n} ${n === 1 ? 'stella' : 'stelle'}" aria-pressed="${n === m.voto}"${dis}>★</button>`).join('')}</div></div>
-      <div class="campo colonna"><span>Bandiera</span><div class="bottoni terna">${[[1, 'Scelta'], [0, 'Nessuna'], [-1, 'Scartata']].map(([v, t]) => `<button type="button" data-bandiera="${v}" aria-pressed="${m.bandiera === v}"${dis}>${t}</button>`).join('')}</div></div>
+      <div class="campo"><span>Voto</span><div class="stelle" role="group" aria-label="Voto">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="stella${n <= m.voto ? ' piena' : ''}" data-voto="${n}" aria-label="${n} ${n === 1 ? 'stella' : 'stelle'}" aria-pressed="${n === m.voto}"${dis}>${icona(n <= m.voto ? 'stella-piena' : 'stella', 20)}</button>`).join('')}</div></div>
+      <div class="campo colonna"><span>Bandiera</span><div class="bottoni terna">${[[1, 'Scelta', 'bandiera-piena'], [0, 'Nessuna', 'bandiera'], [-1, 'Scartata', 'bandiera-no']].map(([v, t, ic]) => `<button type="button" data-bandiera="${v}" aria-pressed="${m.bandiera === v}"${dis}>${icona(ic, 16)}${t}</button>`).join('')}</div></div>
       <div class="campo"><span>Etichetta</span><div class="tavolozza">${Object.entries(COLORI).map(([k, c]) => `<button type="button" class="campione${m.colore === k ? ' sel' : ''}" data-etichetta="${k}" style="background:${c}" aria-label="Etichetta ${k}" aria-pressed="${m.colore === k}"${dis}></button>`).join('')}<button type="button" class="piccolo" data-etichetta=""${dis}${m.colore ? '' : ' hidden'}>Togli</button></div></div>
       <label class="campo colonna"><span>Parole chiave, separate da virgole</span><input type="text" data-c="parole" list="elenco-parole" value="${esc((m.parole || []).join(', '))}" placeholder="paesaggio, controluce"${dis}></label>
       <datalist id="elenco-parole">${parole.map(p => `<option value="${esc(p)}">`).join('')}</datalist>`;
@@ -207,16 +208,16 @@ export class Catalogo {
       <label class="campo"><span>Nome</span><input type="text" data-f="testo" value="${esc(f.testo)}" placeholder="contiene…"></label>
       <label class="campo spunta"><input type="checkbox" data-f="modificate" ${f.modificate ? 'checked' : ''}><span>Solo foto modificate</span></label>
       <label class="campo"><span>Ordine</span><select data-c="ordine">${opz({ nome: 'Per nome', data: 'Per data di scatto', voto: 'Per voto' }, this.ordine)}</select></label>
-      <div class="bottoni terna"><button type="button" data-a="azzera"${filtriAttivi(f) ? '' : ' disabled'}>Azzera filtri</button><button type="button" data-a="riscansiona" aria-label="Rileggi cartella"${this.radice ? '' : ' disabled'} title="Rilegge la cartella: file aggiunti, tolti, spostati">Rileggi</button></div>
+      <div class="bottoni terna"><button type="button" data-a="azzera"${filtriAttivi(f) ? '' : ' disabled'}>Azzera filtri</button><button type="button" data-a="riscansiona" aria-label="Rileggi cartella"${this.radice ? '' : ' disabled'} title="Rilegge la cartella: file aggiunti, tolti, spostati">${icona('rileggi', 16)}Rileggi</button></div>
       <h2>Lezioni</h2>
       <div class="campo"><span>Lezione</span><select data-c="lezione"${this.lezioni.length ? '' : ' disabled'}>${this.lezioni.length ? this.lezioni.map((l, i) => `<option value="${i}"${i === this.lezione ? ' selected' : ''}>${esc(l.nome)} (${l.voci.length})</option>`).join('') : '<option>Nessuna lezione</option>'}</select></div>
       ${lez ? `<label class="campo"><span>Nome</span><input type="text" data-c="nome-lezione" maxlength="60" value="${esc(lez.nome)}"></label>` : ''}
-      <div class="bottoni"><button type="button" data-a="nuova-lezione">Nuova</button><button type="button" data-a="aggiungi"${lez && voce ? '' : ' disabled'} title="Aggiunge la foto che stai guardando, con la variante attiva">Aggiungi questa foto</button></div>
-      ${lez ? `<ol class="voci-lezione">${lez.voci.map((x, i) => `<li><button type="button" class="collegamento" data-vai="${i}" title="${esc(x.percorso)}">${esc(x.percorso.split('/').pop())}</button><span class="bottoni"><button type="button" class="icona piccolo" data-su="${i}" aria-label="Sposta su"${i ? '' : ' disabled'}>↑</button><button type="button" class="icona piccolo" data-giu="${i}" aria-label="Sposta giù"${i < lez.voci.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="icona piccolo" data-togli="${i}" aria-label="Togli dalla lezione">✕</button></span></li>`).join('')}</ol>
-      <div class="bottoni"><button type="button" data-a="avvia" class="${this.inLezione ? '' : 'primario'}" aria-pressed="${this.inLezione}"${lez.voci.length ? '' : ' disabled'}>${this.inLezione ? 'Esci dalla lezione' : 'Avvia la lezione'}</button><button type="button" data-a="elimina-lezione">Elimina</button></div>
+      <div class="bottoni coppia"><button type="button" data-a="nuova-lezione">${icona('piu', 16)}Nuova</button><button type="button" data-a="aggiungi"${lez && voce ? '' : ' disabled'} title="Aggiunge la foto che stai guardando, con la variante attiva">${icona('lezione-aggiungi', 16)}Aggiungi questa foto</button></div>
+      ${lez ? `<ol class="voci-lezione">${lez.voci.map((x, i) => `<li><button type="button" class="collegamento" data-vai="${i}" title="${esc(x.percorso)}">${esc(x.percorso.split('/').pop())}</button><span class="bottoni"><button type="button" class="icona piccolo" data-su="${i}" aria-label="Sposta su"${i ? '' : ' disabled'}>↑</button><button type="button" class="icona piccolo" data-giu="${i}" aria-label="Sposta giù"${i < lez.voci.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="icona piccolo" data-togli="${i}" aria-label="Togli dalla lezione" title="Togli dalla lezione">${icona('togli', 14)}</button></span></li>`).join('')}</ol>
+      <div class="bottoni"><button type="button" data-a="avvia" class="${this.inLezione ? '' : 'primario'}" aria-pressed="${this.inLezione}"${lez.voci.length ? '' : ' disabled'}>${icona(this.inLezione ? 'esci' : 'avvia')}${this.inLezione ? 'Esci dalla lezione' : 'Avvia la lezione'}</button><button type="button" data-a="elimina-lezione">${icona('cestino', 16)}Elimina</button></div>
       <div class="pdf-lezione"><p class="titolo-costruzione">Dispensa in PDF</p>
         <div class="spunte">${[['guide', 'Guide'], ['note', 'Note del docente'], ['nomi', 'Nomi dei file'], ['dati', 'Dati di scatto']].map(([k, t]) => `<label><input type="checkbox" data-pdf="${k}" ${this.pdf[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>
-        <div class="bottoni"><button type="button" data-a="pdf-lezione"${lez.voci.length ? '' : ' disabled'} title="Una pagina per foto, con la variante scelta per la lezione">Esporta la lezione in PDF…</button></div></div>` : '<p class="tenue">Una lezione è una sequenza ordinata di foto, ciascuna con la sua variante e le sue guide.</p>'}
+        <div class="bottoni"><button type="button" data-a="pdf-lezione"${lez.voci.length ? '' : ' disabled'} title="Una pagina per foto, con la variante scelta per la lezione">${icona('pdf')}Esporta la lezione in PDF…</button></div></div>` : '<p class="tenue">Una lezione è una sequenza ordinata di foto, ciascuna con la sua variante e le sue guide.</p>'}
       <h2>Archivio</h2>${this._archivio()}`;
     // Albero delle cartelle: compare solo se la cartella aperta ha sottocartelle con foto.
     const albero = this.inLezione ? [] : alberoCartelle(tutte);
@@ -229,12 +230,14 @@ export class Catalogo {
       }).join('')}</div>
       <label class="campo spunta"><input type="checkbox" data-f="sotto" ${f.sotto !== false ? 'checked' : ''}><span>Comprese le sottocartelle</span></label>`;
     }
-    if (!this.pannelloSx) { this.pannello.innerHTML = hc + h; return; }
+    // I titoli delle zone prendono la loro icona solo alla fine, perché sopra servono come punti di taglio.
+    const vesti = t => t.replace('<h2>Filtri</h2>', `<h2 class="con-icona">${icona('imbuto', 16)}Filtri</h2>`).replace('<h2>Lezioni</h2>', `<h2 class="con-icona">${icona('lezione', 16)}Lezioni</h2>`).replace('<h2>Cartelle</h2>', `<h2 class="con-icona">${icona('cartella', 16)}Cartelle</h2>`).replace('<h2>Archivio</h2>', `<h2 class="con-icona">${icona('dati', 16)}Archivio</h2>`);
+    if (!this.pannelloSx) { this.pannello.innerHTML = vesti(hc + h); return; }
     // Filtri e archivio vanno nella colonna sinistra; foto scelta e lezioni nel pannello destro.
     const iF = h.indexOf('<h2>Filtri</h2>'), iL = h.indexOf('<h2>Lezioni</h2>'), iA = h.indexOf('<h2>Archivio</h2>');
-    this.pannello.innerHTML = h.slice(0, iF) + h.slice(iL, iA);
+    this.pannello.innerHTML = vesti(h.slice(0, iF) + h.slice(iL, iA));
     const sx = this.pannelloSx, albEl = sx.querySelector('.albero'), scorri = albEl ? albEl.scrollTop : 0;
-    sx.innerHTML = hc + h.slice(iF, iL) + h.slice(iA);
+    sx.innerHTML = vesti(hc + h.slice(iF, iL) + h.slice(iA));
     if (scorri) { const a = sx.querySelector('.albero'); if (a) a.scrollTop = scorri; }
   }
   _zone() { return [this.pannello, this.pannelloSx].filter(Boolean); }
@@ -249,7 +252,7 @@ export class Catalogo {
     else h += `<p class="dove-dati"><b>Accanto alle foto.</b></p><p class="tenue">${this.radice ? (this.dove === 'browser' ? 'La cartella non è aperta in scrittura: per ora tutto resta nel browser.' : `Il catalogo è il file «${A.FILE_CATALOGO}» nella cartella delle foto; ogni foto modificata ha accanto il suo file «.compo.json».`) : 'Apri una cartella per conservare voti, lezioni e modifiche.'}</p>`;
     h += '<div class="bottoni colonna-bottoni">';
     if (st.modo === 'irraggiungibile') h += '<button type="button" class="primario" data-a="ricollega-dati">Ricollega la cartella</button>';
-    h += `<button type="button" data-a="scegli-dati">${st.modo === 'accanto' ? 'Scegli una cartella per i dati…' : 'Cambia cartella…'}</button>`;
+    h += `<button type="button" data-a="scegli-dati">${icona('dati', 16)}${st.modo === 'accanto' ? 'Scegli una cartella per i dati…' : 'Cambia cartella…'}</button>`;
     if (st.modo === 'cartella') h += `<button type="button" data-a="copia-dati"${this.radice ? '' : ' disabled'} title="Copia nella cartella dei dati le modifiche che stanno accanto alle foto di questa cartella">Porta qui le modifiche esistenti</button>`;
     if (st.modo !== 'accanto') h += '<button type="button" data-a="accanto-foto">Torna a salvare accanto alle foto</button>';
     h += '</div><p class="tenue">Per OneDrive o Google Drive scegli la cartella sincronizzata sul computer: la copia nel cloud la fa il loro programma.</p>';
@@ -300,7 +303,7 @@ export class Catalogo {
       }
       else if (d.a === 'avvia' && lez) { this.inLezione = !this.inLezione; this.costruisci(); this.alFiltro(true); }
       else if (d.a === 'elimina-lezione' && lez) {
-        if (!d.conferma) { b.dataset.conferma = '1'; b.textContent = 'Confermi?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.conferma; b.textContent = 'Elimina'; } }, 3000); return; }
+        if (!d.conferma) { b.dataset.conferma = '1'; b.textContent = 'Confermi?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.conferma; b.innerHTML = icona('cestino', 16) + 'Elimina'; } }, 3000); return; }
         const era = this.inLezione; this.lezioni.splice(this.lezione, 1); this.lezione = Math.min(this.lezione, this.lezioni.length - 1); this.inLezione = false; this._lezioniCambiate(era);
       }
       else if (d.vai !== undefined && lez) this.vaiA(lez.voci[+d.vai].percorso);

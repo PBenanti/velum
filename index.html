@@ -33,12 +33,12 @@
     <button id="btn-menu" class="icona" type="button" title="Menu" aria-label="Menu: apri cartella, tema, manuale, informazioni" aria-haspopup="true" aria-expanded="false"><span data-ico="menu"></span></button>
   </div>
   <div id="menu" class="menu" role="menu" hidden>
-    <button type="button" role="menuitem" data-m="cartella">Apri cartella… <kbd>Ctrl+O</kbd></button>
-    <button type="button" role="menuitem" data-m="file">Apri file…</button>
-    <button type="button" role="menuitem" data-m="setup">Cartella dei dati…</button>
-    <button type="button" role="menuitem" data-m="tema">Tema chiaro</button>
-    <button type="button" role="menuitem" data-m="manuale">Manuale <kbd>F1</kbd></button>
-    <button id="btn-info" type="button" role="menuitem" title="Informazioni e scorciatoie (?)">Informazioni e scorciatoie <kbd>?</kbd></button>
+    <button type="button" role="menuitem" data-m="cartella"><span data-ico="cartella" data-misura="16"></span><span class="voce">Apri cartella…</span><kbd>Ctrl+O</kbd></button>
+    <button type="button" role="menuitem" data-m="file"><span data-ico="file" data-misura="16"></span><span class="voce">Apri file…</span></button>
+    <button type="button" role="menuitem" data-m="setup"><span data-ico="dati" data-misura="16"></span><span class="voce">Cartella dei dati…</span></button>
+    <button type="button" role="menuitem" data-m="tema"><span class="ico-tema"></span><span class="voce">Tema chiaro</span></button>
+    <button type="button" role="menuitem" data-m="manuale"><span data-ico="manuale" data-misura="16"></span><span class="voce">Manuale</span><kbd>F1</kbd></button>
+    <button id="btn-info" type="button" role="menuitem" title="Informazioni e scorciatoie (?)"><span data-ico="info" data-misura="16"></span><span class="voce">Informazioni e scorciatoie</span><kbd>?</kbd></button>
   </div>
 </header>
 <div id="avviso-versione" class="avviso-versione" role="status" aria-live="polite" hidden></div>
@@ -46,9 +46,9 @@
 <div class="corpo">
 <aside id="colonna-catalogo" class="laterale zona-catalogo" aria-label="Cartella, filtri e archivio" hidden>
   <div class="apri">
-    <button id="btn-cartella" class="primario" type="button" title="Apri una cartella (Ctrl+O)">Apri cartella</button>
+    <button id="btn-cartella" class="primario" type="button" title="Apri una cartella (Ctrl+O)"><span data-ico="cartella" data-misura="18"></span><span class="voce">Apri cartella</span></button>
     <button id="btn-riapri" type="button" hidden>Riapri</button>
-    <button id="btn-file" type="button" title="Apri singoli file">Apri file</button>
+    <button id="btn-file" type="button" title="Apri singoli file"><span data-ico="file" data-misura="18"></span>Apri file</button>
     <input id="input-file" type="file" multiple hidden accept="image/*,.tif,.tiff,.dng,.heic,.heif">
   </div>
   <div id="catalogo-sx"></div>
@@ -68,7 +68,7 @@
     <img src="icons/velum.svg" alt="" width="96" height="96">
     <h1>Velum</h1>
     <p>Apri una cartella di fotografie, oppure trascina qui una cartella o dei file.</p>
-    <div class="bottoni"><button type="button" class="primario" data-m="cartella">Apri cartella</button><button type="button" data-m="riapri" hidden>Riapri</button><button type="button" data-m="file">Apri file</button></div>
+    <div class="bottoni"><button type="button" class="primario" data-m="cartella"><span data-ico="cartella" data-misura="18"></span>Apri cartella</button><button type="button" data-m="riapri" hidden>Riapri</button><button type="button" data-m="file"><span data-ico="file" data-misura="18"></span>Apri file</button></div>
     <p class="tenue">Le foto restano sul tuo disco: nulla viene caricato in rete.</p>
     <div id="setup-avvio" class="setup-avvio" hidden></div>
     <p id="avviso-browser" class="avviso" hidden>Questo browser non permette di aprire cartelle. Usa Chrome o Edge su PC per tutte le funzioni; qui puoi aprire singoli file.</p>
@@ -96,10 +96,10 @@
   <span id="stato-guide" hidden></span>
   <span id="stato-catalogo" hidden>Doppio clic o Invio: apre la foto nello Studio</span>
   <span class="spazio"></span>
-  <button id="btn-striscia" class="nudo mini" type="button" title="Striscia delle foto in basso (T)" aria-pressed="false" disabled>Striscia</button>
-  <button id="btn-guide" class="nudo mini" type="button" title="Apri e chiudi il pannello laterale (G)" aria-pressed="true">Pannello</button>
-  <span class="gruppo-stato"><button id="btn-adatta" class="nudo mini" type="button" title="Adatta alla finestra (F)" disabled>Adatta</button><button id="btn-cento" class="nudo mini" type="button" title="Zoom al 100% (Z)" disabled>100%</button><span id="zoom" class="numeri zoom">–</span></span>
-  <span id="scelta-scena" class="gruppo-stato" role="group" aria-label="Sfondo attorno alla foto"><span>Scena</span><button type="button" class="campione-scena" data-scena="nero" style="background:#000" aria-label="Sfondo nero" aria-pressed="false"></button><button type="button" class="campione-scena" data-scena="scuro" style="background:#202020" aria-label="Sfondo grigio scuro" aria-pressed="true"></button><button type="button" class="campione-scena" data-scena="medio" style="background:#777" aria-label="Sfondo grigio medio" aria-pressed="false"></button><button type="button" class="campione-scena" data-scena="bianco" style="background:#fff" aria-label="Sfondo bianco" aria-pressed="false"></button></span>
+  <button id="btn-striscia" class="nudo mini icona-stato" type="button" title="Striscia delle foto in basso (T)" aria-label="Striscia delle foto" aria-pressed="false" disabled><span data-ico="striscia" data-misura="16"></span></button>
+  <button id="btn-guide" class="nudo mini icona-stato" type="button" title="Apri e chiudi il pannello laterale (G)" aria-label="Pannello laterale" aria-pressed="true"><span data-ico="pannello" data-misura="16"></span></button>
+  <span class="gruppo-stato"><button id="btn-adatta" class="nudo mini" type="button" title="Adatta alla finestra (F)" disabled><span data-ico="adatta" data-misura="16"></span>Adatta</button><button id="btn-cento" class="nudo mini" type="button" title="Zoom al 100% (Z)" disabled>100%</button><span id="zoom" class="numeri zoom">–</span></span>
+  <span id="scelta-scena" class="gruppo-stato" role="group" aria-label="Sfondo attorno alla foto"><span class="etichetta-scena" title="Sfondo attorno alla foto"><span data-ico="scena" data-misura="16"></span></span><button type="button" class="campione-scena" data-scena="nero" style="background:#000" aria-label="Sfondo nero" aria-pressed="false"></button><button type="button" class="campione-scena" data-scena="scuro" style="background:#202020" aria-label="Sfondo grigio scuro" aria-pressed="true"></button><button type="button" class="campione-scena" data-scena="medio" style="background:#777" aria-label="Sfondo grigio medio" aria-pressed="false"></button><button type="button" class="campione-scena" data-scena="bianco" style="background:#fff" aria-label="Sfondo bianco" aria-pressed="false"></button></span>
   <span id="stato-salvataggio" class="stato-salvataggio"></span>
   <button id="btn-versione" class="versione" type="button">v</button>
 </footer>

@@ -1,9 +1,14 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.17.0';
+export const VERSIONE = '0.18.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.18.0', data: '2026-12-29', voci: [
+    'Icone, terza e ultima tappa: menu, barra di stato e Catalogo. Tutta l’interfaccia usa ora lo stesso set.',
+    'Barra di stato: Striscia e Pannello sono due pulsanti di sola icona, con il nome che compare al passaggio del mouse; lo sfondo della scena ha la sua icona al posto della parola.',
+    'Catalogo: stelle e bandiere disegnate, icone su Rileggi, sui comandi delle lezioni e sui titoli di Cartelle, Filtri, Lezioni e Archivio.',
+  ] },
   { v: '0.17.0', data: '2026-12-29', voci: [
     'Icone, seconda tappa: il pannello dello Studio. Un’icona sul titolo di ciascuna delle sei sezioni, e sui comandi di guide, ritaglio, varianti, esportazione, lezione e proiezione.',
     'Guide: Visibili, Alone e Aggancio sono ora tre pulsanti con icona al posto delle caselle; ribalta, ruota e passi di costruzione hanno il loro disegno.',

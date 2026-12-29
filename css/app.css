@@ -345,3 +345,17 @@ h3.con-icona { display: flex; align-items: center; gap: 7px; }
 button.colonna-bottoni svg.ico, .colonna-bottoni button:has(> svg.ico) { justify-content: flex-start; }
 .opzioni-guide { gap: 6px; }
 .bottoni.terna button:has(> svg.ico) { gap: 5px; }
+
+/* Icone in menu, barra di stato e Catalogo */
+.menu button { justify-content: flex-start; gap: 10px; }
+.menu button .voce { flex: 1 1 auto; }
+.menu button svg.ico, .menu .ico-tema { color: var(--tenue); flex: none; display: inline-flex; }
+.stato button.icona-stato { width: 30px; padding: 0; }
+.stato .etichetta-scena { display: inline-flex; color: var(--tenue); margin-right: 2px; }
+button.stella:has(> svg.ico) { font-size: 0; }
+.laterale .apri button .voce { flex: none; }
+h2.con-icona { display: flex; align-items: center; gap: 7px; }
+h2.con-icona svg.ico { color: var(--tenue); }
+.bottoni.coppia { flex-wrap: nowrap; }
+.bottoni.coppia button { padding-left: 8px; padding-right: 8px; white-space: nowrap; min-width: 0; }
+.bottoni.coppia button:has(> svg.ico) { gap: 5px; }
