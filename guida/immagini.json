@@ -1,6 +1,132 @@
 {
- "le-gray-vague": {"autore": "Gustave Le Gray", "titolo": "La Grande Vague, Sète", "anno": "1857", "fonte": "Metropolitan Museum of Art, accesso aperto", "diritti": "Pubblico dominio: autore morto nel 1884", "file": null},
- "emerson-ninfee": {"autore": "Peter Henry Emerson", "titolo": "Gathering Water-Lilies", "anno": "1886", "fonte": "Metropolitan Museum of Art, accesso aperto", "diritti": "Pubblico dominio: autore morto nel 1936", "file": null},
- "adams-tetons": {"autore": "Ansel Adams", "titolo": "The Tetons – Snake River", "anno": "1942", "fonte": "National Archives, 79-AAG-1", "diritti": "Opera del governo degli Stati Uniti: pubblico dominio negli Stati Uniti", "file": null},
- "le-gray-brick": {"autore": "Gustave Le Gray", "titolo": "Brick au clair de lune", "anno": "1856", "fonte": "Da individuare in una collezione ad accesso aperto", "diritti": "Pubblico dominio: autore morto nel 1884", "file": null}
+ "le-gray-vague": {
+  "autore": "Gustave Le Gray",
+  "titolo": "La Grande Vague, Sète",
+  "anno": "1857",
+  "fonte": "Metropolitan Museum of Art, accesso aperto",
+  "diritti": "Pubblico dominio: autore morto nel 1884",
+  "file": null
+ },
+ "emerson-ninfee": {
+  "autore": "Peter Henry Emerson",
+  "titolo": "Gathering Water-Lilies",
+  "anno": "1886",
+  "fonte": "Metropolitan Museum of Art, accesso aperto",
+  "diritti": "Pubblico dominio: autore morto nel 1936",
+  "file": null
+ },
+ "adams-tetons": {
+  "autore": "Ansel Adams",
+  "titolo": "The Tetons – Snake River",
+  "anno": "1942",
+  "fonte": "National Archives, 79-AAG-1",
+  "diritti": "Opera del governo degli Stati Uniti: pubblico dominio negli Stati Uniti",
+  "file": null
+ },
+ "le-gray-brick": {
+  "autore": "Gustave Le Gray",
+  "titolo": "Brick au clair de lune",
+  "anno": "1856",
+  "fonte": "Da individuare in una collezione ad accesso aperto",
+  "diritti": "Pubblico dominio: autore morto nel 1884",
+  "file": null
+ },
+ "cartier-bresson-saint-lazare": {
+  "autore": "Henri Cartier-Bresson",
+  "titolo": "Derrière la gare Saint-Lazare, Parigi",
+  "anno": "1932",
+  "fonte": "File provvisorio fornito dall’autore della guida",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/cartier-bresson-saint-lazare.jpg",
+  "guide": [
+   "terzi",
+   "diagonali",
+   "triangoli"
+  ],
+  "provvisoria": true,
+  "verticale": true
+ },
+ "cartier-bresson-hyeres": {
+  "autore": "Henri Cartier-Bresson",
+  "titolo": "Hyères",
+  "anno": "1932",
+  "fonte": "File provvisorio fornito dall’autore della guida",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/cartier-bresson-hyeres.jpg",
+  "guide": [
+   "spirale",
+   "diagonali",
+   "terzi"
+  ],
+  "provvisoria": true
+ },
+ "kertesz-meudon": {
+  "autore": "André Kertész",
+  "titolo": "Meudon",
+  "anno": "1928",
+  "fonte": "File provvisorio fornito dall’autore della guida",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/kertesz-meudon.jpg",
+  "guide": [
+   "terzi",
+   "diagonali",
+   "centro"
+  ],
+  "provvisoria": true,
+  "verticale": true
+ },
+ "adams-moonrise": {
+  "autore": "Ansel Adams",
+  "titolo": "Moonrise, Hernandez, New Mexico",
+  "anno": "1941",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (499 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/adams-moonrise.jpg",
+  "guide": [
+   "terzi",
+   "quinti",
+   "centro"
+  ],
+  "provvisoria": true
+ },
+ "sugimoto-caribbean": {
+  "autore": "Hiroshi Sugimoto",
+  "titolo": "Caribbean Sea, Jamaica",
+  "anno": "1980",
+  "fonte": "File provvisorio fornito dall’autore della guida",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/sugimoto-caribbean.jpg",
+  "guide": [
+   "centro",
+   "terzi"
+  ],
+  "provvisoria": true
+ },
+ "ghirri-alpe-di-siusi": {
+  "autore": "Luigi Ghirri",
+  "titolo": "Alpe di Siusi",
+  "anno": "1979",
+  "fonte": "File provvisorio fornito dall’autore della guida. Formato molto allungato: da verificare che non sia un ritaglio",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/ghirri-alpe-di-siusi.jpg",
+  "guide": [
+   "terzi",
+   "centro"
+  ],
+  "provvisoria": true
+ },
+ "basilico-fabbriche": {
+  "autore": "Gabriele Basilico",
+  "titolo": "Milano. Ritratti di fabbriche",
+  "anno": "1978–80",
+  "fonte": "File provvisorio fornito dall’autore della guida. Copia a bassa risoluzione (588 pixel), da sostituire",
+  "diritti": "Diritti riservati. Dicitura di credito della licenza da inserire",
+  "file": "tavole/basilico-fabbriche.jpg",
+  "guide": [
+   "centro",
+   "terzi",
+   "simmetria"
+  ],
+  "provvisoria": true
+ }
 }

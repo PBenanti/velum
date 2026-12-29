@@ -22,7 +22,7 @@ try { fondo(localStorage.getItem('velum.guida.fondo') || 'lettura'); } catch { f
 
 // ---------- Indice ----------
 function vociIndice(corrente) {
-  return indice.parti.map(p => `<h2>${esc(p.nome)}</h2><ol>${p.capitoli.map(c => `<li>${c.pronto
+  return `<ol><li><a href="#/tavole"><span class="n">❖</span><span>Atlante delle tavole</span></a></li></ol>` + indice.parti.map(p => `<h2>${esc(p.nome)}</h2><ol>${p.capitoli.map(c => `<li>${c.pronto
     ? `<a href="#/${c.id}"${c.id === corrente ? ' aria-current="page"' : ''}><span class="n">${c.n}</span><span>${esc(c.titolo)}</span></a>`
     : `<span class="inarrivo"><span class="n">${c.n}</span><span>${esc(c.titolo)}</span></span>`}</li>`).join('')}</ol>`).join('');
 }
@@ -60,8 +60,11 @@ function costruzione(fig) {
 }
 // Tavola con una fotografia: l'originale, e la stessa immagine con le linee di una guida.
 function tavola(fig) {
+  if ((immagini[fig.dataset.foto] || {}).verticale) fig.classList.add('stretta');
   const m = immagini[fig.dataset.foto] || {}, guide = (fig.dataset.guide || '').split(',').filter(Boolean);
-  const dida = `<figcaption><b>${esc(m.autore || '')}</b>, <cite>${esc(m.titolo || '')}</cite>${m.anno ? ', ' + esc(m.anno) : ''}.<span class="segnatura">${esc(m.fonte || '')} · ${esc(m.diritti || '')}</span></figcaption>`;
+  if (fig._lettura === undefined) { const l = fig.querySelector('.lettura'); fig._lettura = l ? l.outerHTML : ''; }
+  const lettura = fig._lettura;
+  const dida = `<figcaption><b>${esc(m.autore || '')}</b>, <cite>${esc(m.titolo || '')}</cite>${m.anno ? ', ' + esc(m.anno) : ''}.<span class="segnatura">${esc(m.fonte || '')} · ${esc(m.diritti || '')}</span></figcaption>${lettura}`;
   if (!m.file) {
     fig.innerHTML = `<div class="quadro"><div class="attesa"><div><b>${esc(m.titolo || 'Tavola')}</b><span>Tavola in preparazione: l'immagine va scaricata dalla fonte e verificata. Qui comparirà con le guide ${esc(guide.map(nomeGuida).join(', '))}.</span></div></div></div>${dida}`;
     return;
@@ -79,11 +82,20 @@ function tavola(fig) {
 }
 
 // ---------- Pagine ----------
+// Atlante: tutte le fotografie già montate, ciascuna con le guide che il suo capitolo userà.
+function atlante() {
+  const voci = Object.entries(immagini).filter(([, m]) => m.file);
+  document.title = `Atlante delle tavole · ${indice.titolo}`;
+  $('contenuto').innerHTML = `<header class="apertura"><p class="parte">Tavole</p><h1>Atlante delle tavole</h1><p class="sommario">Le ${voci.length} fotografie già montate, in attesa dei capitoli che le commentano. Sotto ciascuna, le guide da sovrapporre.</p></header>`
+    + voci.map(([id, m]) => `<figure class="tavola${m.verticale ? ' stretta' : ''}" data-foto="${id}" data-guide="${(m.guide || ['terzi']).join(',')}"></figure>`).join('');
+  for (const f of $('contenuto').querySelectorAll('figure.tavola')) tavola(f);
+  $('cap-prec').hidden = $('cap-succ').hidden = true; $('indice').innerHTML = vociIndice('');
+}
 function frontespizio() {
   document.title = `${indice.titolo} · ${indice.sottotitolo}`;
   $('contenuto').innerHTML = `<header class="frontespizio"><h1>L'ordine<br>e <em>lo scarto</em></h1><p class="sotto">${esc(indice.sottotitolo)}</p>
     <p class="tesi">Le regole di composizione non sono leggi ma descrizioni di abitudini dello sguardo. Si imparano per vedere che cosa fa una fotografia, e si rompono con cognizione quando lo squilibrio dice più dell'equilibrio.</p></header>
-    <section class="sommario-generale">${indice.parti.map(p => `<h2>${esc(p.nome)}</h2><ol>${p.capitoli.map(c => `<li><span class="n">${c.n}</span><span>${c.pronto ? `<a href="#/${c.id}">${esc(c.titolo)}</a>` : `<span class="inarrivo">${esc(c.titolo)}</span><span class="stato">in preparazione</span>`}<small>${esc(c.sommario)}</small></span></li>`).join('')}</ol>`).join('')}</section>`;
+    <section class="sommario-generale"><ol><li><span class="n">❖</span><span><a href="#/tavole">Atlante delle tavole</a><small>Le fotografie già montate, con le guide da sovrapporre.</small></span></li></ol>${indice.parti.map(p => `<h2>${esc(p.nome)}</h2><ol>${p.capitoli.map(c => `<li><span class="n">${c.n}</span><span>${c.pronto ? `<a href="#/${c.id}">${esc(c.titolo)}</a>` : `<span class="inarrivo">${esc(c.titolo)}</span><span class="stato">in preparazione</span>`}<small>${esc(c.sommario)}</small></span></li>`).join('')}</ol>`).join('')}</section>`;
   $('cap-prec').hidden = $('cap-succ').hidden = true; $('indice').innerHTML = vociIndice('');
 }
 async function capitolo(id) {
@@ -104,7 +116,7 @@ async function capitolo(id) {
 function vai() {
   chiudiIndice();
   const id = (location.hash.match(/^#\/(\w+)/) || [])[1];
-  (id ? capitolo(id) : Promise.resolve(frontespizio())).then(() => { window.scrollTo(0, 0); });
+  (id === 'tavole' ? Promise.resolve(atlante()) : id ? capitolo(id) : Promise.resolve(frontespizio())).then(() => { window.scrollTo(0, 0); });
 }
 window.addEventListener('hashchange', vai);
 

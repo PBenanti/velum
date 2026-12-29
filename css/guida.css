@@ -110,3 +110,9 @@ figcaption .segnatura { font: 12px/1.5 var(--mono); display: block; margin-top: 
   figure, .mito, .prova { break-inside: avoid; } figure.tavola { width: 100%; transform: none; margin-left: auto; }
   .nota { float: none; width: auto; margin: 8px 0; }
 }
+
+/* Tavole verticali, lettura delle tavole, atlante */
+figure.tavola.stretta { max-width: 560px; width: 100%; }
+figure .lettura { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--filo); font: 16.5px/1.55 var(--serif); max-width: 72ch; text-indent: 0 !important; }
+figure .lettura b { font: 600 11.5px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--segno); margin-right: 6px; }
+main > figure.tavola { margin-top: 4em; }

@@ -1,9 +1,13 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.19.0';
+export const VERSIONE = '0.20.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.20.0', data: '2026-12-29', voci: [
+    'Guida alla composizione: prime sette fotografie montate, con il selettore «Originale» e guide sovrapposte. Si vedono tutte nell’Atlante delle tavole, in testa all’indice.',
+    'Capitolo 4: due tavole commentate, con le misure di che cosa torna e che cosa no.',
+  ] },
   { v: '0.19.0', data: '2026-12-29', voci: [
     'Guida alla composizione «L’ordine e lo scarto»: si apre in una finestra a parte dal menu o con F2. Per ora il frontespizio, l’indice dei venti capitoli e il capitolo 4, «Dividere il campo».',
     'Le figure della guida sono tracciate dallo stesso motore di Velum e si montano un passo alla volta. Due fondi, da lettura e da aula; ogni capitolo si stampa.',
