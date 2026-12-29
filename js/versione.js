@@ -1,9 +1,12 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.21.3';
+export const VERSIONE = '0.21.4';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.21.4', data: '2026-12-29', voci: [
+    'Guida alla composizione: la tavola di Ghirri ora è il fotogramma intero, non più il ritaglio allungato.',
+  ] },
   { v: '0.21.3', data: '2026-12-29', voci: [
     'Guida alla composizione: aggiunta all’Atlante la tipologia dei Becher. In tutto ventiquattro tavole.',
   ] },
