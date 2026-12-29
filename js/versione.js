@@ -1,9 +1,12 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.22.0';
+export const VERSIONE = '0.22.1';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.22.1', data: '2026-12-29', voci: [
+    'Le fotografie della guida non vengono più scaricate tutte all’installazione dell’app (erano 28 MB): si caricano quando si apre la guida.',
+  ] },
   { v: '0.22.0', data: '2026-12-29', voci: [
     'Guida alla composizione: ventitré immagini di pubblico dominio nell’Atlante, da Le Gray a Hokusai, ciascuna con il collegamento alla fonte. In tutto quarantasette tavole.',
     'Capitolo 4: le tavole di Le Gray, Emerson e Adams ora mostrano l’immagine.',
