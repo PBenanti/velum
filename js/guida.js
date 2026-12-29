@@ -64,7 +64,7 @@ function tavola(fig) {
   const m = immagini[fig.dataset.foto] || {}, guide = (fig.dataset.guide || '').split(',').filter(Boolean);
   if (fig._lettura === undefined) { const l = fig.querySelector('.lettura'); fig._lettura = l ? l.outerHTML : ''; }
   const lettura = fig._lettura;
-  const dida = `<figcaption><b>${esc(m.autore || '')}</b>, <cite>${esc(m.titolo || '')}</cite>${m.anno ? ', ' + esc(m.anno) : ''}.<span class="segnatura">${esc(m.fonte || '')} · ${esc(m.diritti || '')}</span></figcaption>${lettura}`;
+  const dida = `<figcaption><b>${esc(m.autore || '')}</b>, <cite>${esc(m.titolo || '')}</cite>${m.anno ? ', ' + esc(m.anno) : ''}.<span class="segnatura">${m.pagina ? `<a href="${esc(m.pagina)}" target="_blank" rel="noopener">${esc(m.fonte || '')}</a>` : esc(m.fonte || '')} · ${esc(m.diritti || '')}</span></figcaption>${lettura}`;
   if (!m.file) {
     fig.innerHTML = `<div class="quadro"><div class="attesa"><div><b>${esc(m.titolo || 'Tavola')}</b><span>Tavola in preparazione: l'immagine va scaricata dalla fonte e verificata. Qui comparirà con le guide ${esc(guide.map(nomeGuida).join(', '))}.</span></div></div></div>${dida}`;
     return;

@@ -1,9 +1,13 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.21.4';
+export const VERSIONE = '0.22.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.22.0', data: '2026-12-29', voci: [
+    'Guida alla composizione: ventitré immagini di pubblico dominio nell’Atlante, da Le Gray a Hokusai, ciascuna con il collegamento alla fonte. In tutto quarantasette tavole.',
+    'Capitolo 4: le tavole di Le Gray, Emerson e Adams ora mostrano l’immagine.',
+  ] },
   { v: '0.21.4', data: '2026-12-29', voci: [
     'Guida alla composizione: la tavola di Ghirri ora è il fotogramma intero, non più il ritaglio allungato.',
   ] },

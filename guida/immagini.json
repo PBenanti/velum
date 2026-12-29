@@ -3,33 +3,56 @@
   "autore": "Gustave Le Gray",
   "titolo": "La Grande Vague, Sète",
   "anno": "1857",
-  "fonte": "Metropolitan Museum of Art, accesso aperto",
-  "diritti": "Pubblico dominio: autore morto nel 1884",
-  "file": null
+  "fonte": "Wikimedia Commons, «-The Great Wave, Sète- MET DT1167.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:-The_Great_Wave,_S%C3%A8te-_MET_DT1167.jpg",
+  "diritti": "CC0",
+  "file": "tavole/le-gray-vague.jpg",
+  "guide": [
+   "centro",
+   "terzi",
+   "quinti"
+  ]
  },
  "emerson-ninfee": {
   "autore": "Peter Henry Emerson",
   "titolo": "Gathering Water-Lilies",
   "anno": "1886",
-  "fonte": "Metropolitan Museum of Art, accesso aperto",
-  "diritti": "Pubblico dominio: autore morto nel 1936",
-  "file": null
+  "fonte": "Wikimedia Commons, «Gathering Water-Lilies MET DP138139.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Gathering_Water-Lilies_MET_DP138139.jpg",
+  "diritti": "CC0",
+  "file": "tavole/emerson-ninfee.jpg",
+  "guide": [
+   "terzi",
+   "diagonali"
+  ]
  },
  "adams-tetons": {
   "autore": "Ansel Adams",
-  "titolo": "The Tetons – Snake River",
+  "titolo": "The Tetons and the Snake River",
   "anno": "1942",
-  "fonte": "National Archives, 79-AAG-1",
+  "fonte": "Wikimedia Commons, «Adams The Tetons and the Snake River.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Adams_The_Tetons_and_the_Snake_River.jpg",
   "diritti": "Opera del governo degli Stati Uniti: pubblico dominio negli Stati Uniti",
-  "file": null
+  "file": "tavole/adams-tetons.jpg",
+  "guide": [
+   "terzi",
+   "phi",
+   "diagonali"
+  ]
  },
  "le-gray-brick": {
   "autore": "Gustave Le Gray",
   "titolo": "Brick au clair de lune",
   "anno": "1856",
-  "fonte": "Da individuare in una collezione ad accesso aperto",
-  "diritti": "Pubblico dominio: autore morto nel 1884",
-  "file": null
+  "fonte": "Wikimedia Commons, «Gustave Le Gray - Brig upon the Water - Google Art Project.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Gustave_Le_Gray_-_Brig_upon_the_Water_-_Google_Art_Project.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/le-gray-brick.jpg",
+  "guide": [
+   "quinti",
+   "terzi",
+   "centro"
+  ]
  },
  "cartier-bresson-saint-lazare": {
   "autore": "Henri Cartier-Bresson",
@@ -366,5 +389,283 @@
    "terzi"
   ],
   "provvisoria": true
+ },
+ "stieglitz-terminal": {
+  "autore": "Alfred Stieglitz",
+  "titolo": "The Terminal",
+  "anno": "1893",
+  "fonte": "Wikimedia Commons, «The Terminal MET DP232986.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:The_Terminal_MET_DP232986.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/stieglitz-terminal.jpg",
+  "guide": [
+   "terzi",
+   "diagonali",
+   "centro"
+  ]
+ },
+ "stieglitz-winter": {
+  "autore": "Alfred Stieglitz",
+  "titolo": "Winter, Fifth Avenue",
+  "anno": "1893",
+  "fonte": "Wikimedia Commons, «Winter - Fifth Avenue MET DP234514.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Winter_-_Fifth_Avenue_MET_DP234514.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/stieglitz-winter.jpg",
+  "guide": [
+   "terzi",
+   "diagonali",
+   "centro"
+  ],
+  "verticale": true
+ },
+ "stieglitz-steerage": {
+  "autore": "Alfred Stieglitz",
+  "titolo": "The Steerage",
+  "anno": "1907",
+  "fonte": "Wikimedia Commons, «Alfred Stieglitz - The Steerage - Google Art Project, from Getty.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Alfred_Stieglitz_-_The_Steerage_-_Google_Art_Project,_from_Getty.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/stieglitz-steerage.jpg",
+  "guide": [
+   "diagonali",
+   "terzi",
+   "triangoli"
+  ],
+  "verticale": true
+ },
+ "cameron-herschel": {
+  "autore": "Julia Margaret Cameron",
+  "titolo": "Sir John Herschel",
+  "anno": "1867",
+  "fonte": "Wikimedia Commons, «Julia Margaret Cameron - John Herschel (Metropolitan Museum of Art copy, restored) levels.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Julia_Margaret_Cameron_-_John_Herschel_(Metropolitan_Museum_of_Art_copy,_restored)_levels.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/cameron-herschel.jpg",
+  "guide": [
+   "metodo-diagonale",
+   "terzi",
+   "centro"
+  ],
+  "verticale": true
+ },
+ "atget-saint-cloud": {
+  "autore": "Eugène Atget",
+  "titolo": "Saint-Cloud",
+  "anno": "1906",
+  "fonte": "Wikimedia Commons, «Atget - Saint-Cloud. 1906, 1.1969.376.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Atget_-_Saint-Cloud._1906,_1.1969.376.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/atget-saint-cloud.jpg",
+  "guide": [
+   "fuga",
+   "diagonali",
+   "terzi"
+  ],
+  "verticale": true
+ },
+ "atget-vetrina": {
+  "autore": "Eugène Atget",
+  "titolo": "Avenue des Gobelins",
+  "anno": "1927",
+  "fonte": "Wikimedia Commons, «Eugène Atget, Avenue des Gobelins, 1927.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Eug%C3%A8ne_Atget,_Avenue_des_Gobelins,_1927.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/atget-vetrina.jpg",
+  "guide": [
+   "centro",
+   "terzi"
+  ],
+  "verticale": true
+ },
+ "atget-portale": {
+  "autore": "Eugène Atget",
+  "titolo": "Porte, Hôtel royal des Invalides",
+  "anno": "data da verificare",
+  "fonte": "Wikimedia Commons, «Atget - Porte, hôtel Royal des Invalides, 2008.112.30.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Atget_-_Porte,_h%C3%B4tel_Royal_des_Invalides,_2008.112.30.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/atget-portale.jpg",
+  "guide": [
+   "centro",
+   "simmetria",
+   "terzi"
+  ],
+  "verticale": true
+ },
+ "nadar-ritratto": {
+  "autore": "Nadar",
+  "titolo": "Sarah Bernhardt",
+  "anno": "1864",
+  "fonte": "Wikimedia Commons, «Sarah Bernhardt, par Nadar, 1864.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Sarah_Bernhardt,_par_Nadar,_1864.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/nadar-ritratto.jpg",
+  "guide": [
+   "centro",
+   "terzi",
+   "triangoli"
+  ],
+  "verticale": true
+ },
+ "osullivan-chelle": {
+  "autore": "Timothy O’Sullivan",
+  "titolo": "Ancient Ruins in the Cañon de Chelle",
+  "anno": "1873",
+  "fonte": "Wikimedia Commons, «Ancient ruins in the Cañon de Chelle 10055u.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Ancient_ruins_in_the_Ca%C3%B1on_de_Chelle_10055u.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/osullivan-chelle.jpg",
+  "guide": [
+   "terzi",
+   "diagonali",
+   "centro"
+  ],
+  "verticale": true
+ },
+ "watkins-yosemite": {
+  "autore": "Carleton Watkins",
+  "titolo": "Yosemite Valley",
+  "anno": "c. 1865",
+  "fonte": "Wikimedia Commons, «Carleton Watkins, Yosemite Valley, California, ca. 1865.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Carleton_Watkins,_Yosemite_Valley,_California,_ca._1865.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/watkins-yosemite.jpg",
+  "guide": [
+   "terzi",
+   "diagonali",
+   "centro"
+  ]
+ },
+ "riis-bandits-roost": {
+  "autore": "Jacob Riis",
+  "titolo": "Bandit’s Roost, 59½ Mulberry Street",
+  "anno": "1888",
+  "fonte": "Wikimedia Commons, «Bandits Roost, 59 and a half Mulberry Street.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Bandits_Roost,_59_and_a_half_Mulberry_Street.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/riis-bandits-roost.jpg",
+  "guide": [
+   "fuga",
+   "terzi",
+   "centro"
+  ],
+  "verticale": true
+ },
+ "hine-mechanic": {
+  "autore": "Lewis Hine",
+  "titolo": "Power House Mechanic Working on Steam Pump",
+  "anno": "1920",
+  "fonte": "Wikimedia Commons, «Lewis Hine Power house mechanic working on steam pump.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Lewis_Hine_Power_house_mechanic_working_on_steam_pump.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/hine-mechanic.jpg",
+  "guide": [
+   "simmetria",
+   "radice",
+   "spirale",
+   "centro"
+  ],
+  "verticale": true
+ },
+ "moholy-torre": {
+  "autore": "László Moholy-Nagy",
+  "titolo": "Torre della radio di Berlino (stampa in negativo)",
+  "anno": "c. 1928",
+  "fonte": "Wikimedia Commons, «László Moholy-Nagy Berliner Funkturm Staircase.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:L%C3%A1szl%C3%B3_Moholy-Nagy_Berliner_Funkturm_Staircase.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/moholy-torre.jpg",
+  "guide": [
+   "diagonali",
+   "terzi"
+  ],
+  "verticale": true
+ },
+ "evans-alabama": {
+  "autore": "Walker Evans",
+  "titolo": "Allie Mae Burroughs, Hale County, Alabama",
+  "anno": "1936",
+  "fonte": "Wikimedia Commons, «Allie Mae Burroughs print.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Allie_Mae_Burroughs_print.jpg",
+  "diritti": "Opera del governo degli Stati Uniti: pubblico dominio negli Stati Uniti",
+  "file": "tavole/evans-alabama.jpg",
+  "guide": [
+   "centro",
+   "terzi"
+  ],
+  "verticale": true
+ },
+ "hiroshige-acquazzone": {
+  "autore": "Utagawa Hiroshige",
+  "titolo": "Acquazzone improvviso sul ponte Shin-Ōhashi ad Atake",
+  "anno": "1857",
+  "fonte": "Wikimedia Commons, «Hiroshige, Sudden shower over Shin-Ōhashi bridge and Atake, 1857.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Hiroshige,_Sudden_shower_over_Shin-%C5%8Chashi_bridge_and_Atake,_1857.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/hiroshige-acquazzone.jpg",
+  "guide": [
+   "triangoli",
+   "diagonali",
+   "terzi"
+  ],
+  "verticale": true
+ },
+ "hokusai-onda": {
+  "autore": "Katsushika Hokusai",
+  "titolo": "La grande onda di Kanagawa",
+  "anno": "c. 1831",
+  "fonte": "Wikimedia Commons, «Great Wave off Kanagawa2.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Great_Wave_off_Kanagawa2.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/hokusai-onda.jpg",
+  "guide": [
+   "spirale",
+   "aurei",
+   "terzi"
+  ]
+ },
+ "vermeer-lattaia": {
+  "autore": "Johannes Vermeer",
+  "titolo": "La lattaia",
+  "anno": "c. 1658",
+  "fonte": "Wikimedia Commons, «Johannes Vermeer - Het melkmeisje - Google Art Project.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/vermeer-lattaia.jpg",
+  "guide": [
+   "rabatment",
+   "diagonali",
+   "terzi"
+  ],
+  "verticale": true
+ },
+ "caillebotte-pioggia": {
+  "autore": "Gustave Caillebotte",
+  "titolo": "Strada di Parigi, tempo di pioggia",
+  "anno": "1877",
+  "fonte": "Wikimedia Commons, «Gustave Caillebotte - Paris Street; Rainy Day - Google Art Project.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg",
+  "diritti": "Pubblico dominio",
+  "file": "tavole/caillebotte-pioggia.jpg",
+  "guide": [
+   "fuga",
+   "centro",
+   "terzi"
+  ]
+ },
+ "degas-vaso": {
+  "autore": "Edgar Degas",
+  "titolo": "Donna seduta accanto a un vaso di fiori",
+  "anno": "1865",
+  "fonte": "Wikimedia Commons, «A Woman Seated beside a Vase of Flowers (Madame Paul Valpinçon?) MET DT1566.jpg»",
+  "pagina": "https://commons.wikimedia.org/wiki/File:A_Woman_Seated_beside_a_Vase_of_Flowers_(Madame_Paul_Valpin%C3%A7on%3F)_MET_DT1566.jpg",
+  "diritti": "CC0",
+  "file": "tavole/degas-vaso.jpg",
+  "guide": [
+   "centro",
+   "terzi",
+   "diagonali"
+  ]
  }
 }
