@@ -120,3 +120,7 @@ main > figure.tavola { margin-top: 4em; }
 dl.cronologia { max-width: 64ch; margin: 2.4em auto; padding: 16px 0; border-top: 1px solid var(--filo); border-bottom: 1px solid var(--filo); display: grid; grid-template-columns: 4.2em 1fr; gap: 6px 14px; font-size: 17px; line-height: 1.45; }
 dl.cronologia dt { font-style: italic; color: var(--segno); font-variant-numeric: lining-nums tabular-nums; }
 dl.cronologia dd { margin: 0; }
+
+a.nudo { display: inline-flex; align-items: center; border: 1px solid transparent; border-radius: 6px; min-height: 32px; padding: 4px 10px; color: var(--tenue); font: 13px/1.2 var(--sans); text-decoration: none; }
+a.nudo:hover { border-color: var(--filo); color: var(--inchiostro); }
+@media (max-width: 560px) { #btn-stampa { display: none; } .testata { gap: 6px; padding: 8px 12px; } }

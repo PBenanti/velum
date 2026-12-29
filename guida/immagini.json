@@ -11,7 +11,9 @@
    "centro",
    "terzi",
    "quinti"
-  ]
+  ],
+  "w": 1896,
+  "h": 1541
  },
  "emerson-ninfee": {
   "autore": "Peter Henry Emerson",
@@ -24,7 +26,9 @@
   "guide": [
    "terzi",
    "diagonali"
-  ]
+  ],
+  "w": 1892,
+  "h": 1276
  },
  "adams-tetons": {
   "autore": "Ansel Adams",
@@ -38,7 +42,9 @@
    "terzi",
    "phi",
    "diagonali"
-  ]
+  ],
+  "w": 1920,
+  "h": 1537
  },
  "le-gray-brick": {
   "autore": "Gustave Le Gray",
@@ -52,7 +58,9 @@
    "quinti",
    "terzi",
    "centro"
-  ]
+  ],
+  "w": 1920,
+  "h": 1508
  },
  "cartier-bresson-saint-lazare": {
   "autore": "Henri Cartier-Bresson",
@@ -67,7 +75,9 @@
    "triangoli"
   ],
   "provvisoria": true,
-  "verticale": true
+  "verticale": true,
+  "w": 1175,
+  "h": 1800
  },
  "cartier-bresson-hyeres": {
   "autore": "Henri Cartier-Bresson",
@@ -81,7 +91,9 @@
    "diagonali",
    "terzi"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 2000,
+  "h": 1342
  },
  "kertesz-meudon": {
   "autore": "André Kertész",
@@ -96,7 +108,9 @@
    "centro"
   ],
   "provvisoria": true,
-  "verticale": true
+  "verticale": true,
+  "w": 1514,
+  "h": 2000
  },
  "adams-moonrise": {
   "autore": "Ansel Adams",
@@ -110,7 +124,9 @@
    "quinti",
    "centro"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 499,
+  "h": 400
  },
  "sugimoto-caribbean": {
   "autore": "Hiroshi Sugimoto",
@@ -123,7 +139,9 @@
    "centro",
    "terzi"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 1919,
+  "h": 1508
  },
  "ghirri-alpe-di-siusi": {
   "autore": "Luigi Ghirri",
@@ -136,7 +154,9 @@
    "terzi",
    "centro"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 588,
+  "h": 384
  },
  "basilico-fabbriche": {
   "autore": "Gabriele Basilico",
@@ -150,7 +170,9 @@
    "terzi",
    "simmetria"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 588,
+  "h": 408
  },
  "winogrand-los-angeles": {
   "autore": "Garry Winogrand",
@@ -164,7 +186,9 @@
    "terzi",
    "centro"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 550,
+  "h": 363
  },
  "winogrand-central-park-zoo": {
   "autore": "Garry Winogrand",
@@ -178,7 +202,9 @@
    "centro",
    "diagonali"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 2000,
+  "h": 1342
  },
  "frank-trolley": {
   "autore": "Robert Frank",
@@ -192,7 +218,9 @@
    "terzi",
    "centro"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 512,
+  "h": 351
  },
  "frank-parade": {
   "autore": "Robert Frank",
@@ -206,7 +234,9 @@
    "centro",
    "diagonali"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 512,
+  "h": 336
  },
  "friedlander-new-york": {
   "autore": "Lee Friedlander",
@@ -219,7 +249,9 @@
    "centro",
    "terzi"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 547,
+  "h": 365
  },
  "giacomelli-pretini": {
   "autore": "Mario Giacomelli",
@@ -233,7 +265,9 @@
    "spirale",
    "terzi"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 646,
+  "h": 475
  },
  "giacomelli-scanno": {
   "autore": "Mario Giacomelli",
@@ -247,7 +281,9 @@
    "terzi",
    "triangoli"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 800,
+  "h": 594
  },
  "eggleston-greenwood": {
   "autore": "William Eggleston",
@@ -261,7 +297,9 @@
    "centro",
    "terzi"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 2000,
+  "h": 1340
  },
  "eggleston-memphis": {
   "autore": "William Eggleston",
@@ -274,7 +312,9 @@
    "terzi",
    "centro"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 512,
+  "h": 333
  },
  "moriyama-stray-dog": {
   "autore": "Daido Moriyama",
@@ -288,7 +328,9 @@
    "terzi",
    "centro"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 2000,
+  "h": 1526
  },
  "salgado-serra-pelada": {
   "autore": "Sebastião Salgado",
@@ -303,7 +345,9 @@
    "terzi"
   ],
   "provvisoria": true,
-  "verticale": true
+  "verticale": true,
+  "w": 797,
+  "h": 1200
  },
  "robert-adams-new-west": {
   "autore": "Robert Adams",
@@ -316,7 +360,9 @@
    "terzi",
    "centro"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 334,
+  "h": 320
  },
  "sander-giovani-contadini": {
   "autore": "August Sander",
@@ -331,7 +377,9 @@
    "centro"
   ],
   "provvisoria": true,
-  "verticale": true
+  "verticale": true,
+  "w": 374,
+  "h": 534
  },
  "avedon-dovima": {
   "autore": "Richard Avedon",
@@ -346,7 +394,9 @@
    "terzi"
   ],
   "provvisoria": true,
-  "verticale": true
+  "verticale": true,
+  "w": 497,
+  "h": 617
  },
  "arbus-identical-twins": {
   "autore": "Diane Arbus",
@@ -360,7 +410,9 @@
    "terzi"
   ],
   "provvisoria": true,
-  "verticale": true
+  "verticale": true,
+  "w": 440,
+  "h": 454
  },
  "klein-gun-1": {
   "autore": "William Klein",
@@ -375,7 +427,9 @@
    "terzi"
   ],
   "provvisoria": true,
-  "verticale": true
+  "verticale": true,
+  "w": 384,
+  "h": 520
  },
  "becher-castelletti": {
   "autore": "Bernd e Hilla Becher",
@@ -388,7 +442,9 @@
    "centro",
    "terzi"
   ],
-  "provvisoria": true
+  "provvisoria": true,
+  "w": 565,
+  "h": 542
  },
  "stieglitz-terminal": {
   "autore": "Alfred Stieglitz",
@@ -402,7 +458,9 @@
    "terzi",
    "diagonali",
    "centro"
-  ]
+  ],
+  "w": 1909,
+  "h": 1507
  },
  "stieglitz-winter": {
   "autore": "Alfred Stieglitz",
@@ -417,7 +475,9 @@
    "diagonali",
    "centro"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1464,
+  "h": 1913
  },
  "stieglitz-steerage": {
   "autore": "Alfred Stieglitz",
@@ -432,7 +492,9 @@
    "terzi",
    "triangoli"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1920,
+  "h": 2418
  },
  "cameron-herschel": {
   "autore": "Julia Margaret Cameron",
@@ -447,7 +509,9 @@
    "terzi",
    "centro"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1920,
+  "h": 2444
  },
  "atget-saint-cloud": {
   "autore": "Eugène Atget",
@@ -462,7 +526,9 @@
    "diagonali",
    "terzi"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1649,
+  "h": 2000
  },
  "atget-vetrina": {
   "autore": "Eugène Atget",
@@ -476,7 +542,9 @@
    "centro",
    "terzi"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1533,
+  "h": 2000
  },
  "atget-portale": {
   "autore": "Eugène Atget",
@@ -491,7 +559,9 @@
    "simmetria",
    "terzi"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1824,
+  "h": 2235
  },
  "nadar-ritratto": {
   "autore": "Nadar",
@@ -506,7 +576,9 @@
    "terzi",
    "triangoli"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1920,
+  "h": 2544
  },
  "osullivan-chelle": {
   "autore": "Timothy O’Sullivan",
@@ -521,7 +593,9 @@
    "diagonali",
    "centro"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1920,
+  "h": 2634
  },
  "watkins-yosemite": {
   "autore": "Carleton Watkins",
@@ -535,7 +609,9 @@
    "terzi",
    "diagonali",
    "centro"
-  ]
+  ],
+  "w": 1920,
+  "h": 1478
  },
  "riis-bandits-roost": {
   "autore": "Jacob Riis",
@@ -550,7 +626,9 @@
    "terzi",
    "centro"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1920,
+  "h": 2384
  },
  "hine-mechanic": {
   "autore": "Lewis Hine",
@@ -566,7 +644,9 @@
    "spirale",
    "centro"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1920,
+  "h": 2673
  },
  "moholy-torre": {
   "autore": "László Moholy-Nagy",
@@ -580,7 +660,9 @@
    "triangoli",
    "terzi"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1450,
+  "h": 2000
  },
  "evans-alabama": {
   "autore": "Walker Evans",
@@ -594,7 +676,9 @@
    "centro",
    "terzi"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1920,
+  "h": 2496
  },
  "hiroshige-acquazzone": {
   "autore": "Utagawa Hiroshige",
@@ -609,7 +693,9 @@
    "diagonali",
    "terzi"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1920,
+  "h": 2909
  },
  "hokusai-onda": {
   "autore": "Katsushika Hokusai",
@@ -623,7 +709,9 @@
    "spirale",
    "aurei",
    "terzi"
-  ]
+  ],
+  "w": 1916,
+  "h": 1307
  },
  "vermeer-lattaia": {
   "autore": "Johannes Vermeer",
@@ -638,7 +726,9 @@
    "diagonali",
    "terzi"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1920,
+  "h": 2153
  },
  "caillebotte-pioggia": {
   "autore": "Gustave Caillebotte",
@@ -652,7 +742,9 @@
    "fuga",
    "centro",
    "terzi"
-  ]
+  ],
+  "w": 1920,
+  "h": 1454
  },
  "degas-vaso": {
   "autore": "Edgar Degas",
@@ -666,7 +758,9 @@
    "centro",
    "terzi",
    "diagonali"
-  ]
+  ],
+  "w": 1908,
+  "h": 1525
  },
  "lange-migrant-mother": {
   "autore": "Dorothea Lange",
@@ -681,7 +775,9 @@
    "centro",
    "terzi"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 1920,
+  "h": 2465
  },
  "moholy-balconi": {
   "autore": "László Moholy-Nagy",
@@ -695,7 +791,9 @@
    "triangoli",
    "terzi"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 391,
+  "h": 502
  },
  "capa-omaha-beach": {
   "autore": "Robert Capa",
@@ -708,7 +806,9 @@
    "terzi",
    "diagonali",
    "centro"
-  ]
+  ],
+  "w": 2000,
+  "h": 1327
  },
  "blossfeldt-felce": {
   "autore": "Karl Blossfeldt",
@@ -723,7 +823,9 @@
    "centro",
    "terzi"
   ],
-  "verticale": true
+  "verticale": true,
+  "w": 956,
+  "h": 1200
  },
  "muybridge-cavallo": {
   "autore": "Eadweard Muybridge",
@@ -736,6 +838,8 @@
   "guide": [
    "terzi",
    "centro"
-  ]
+  ],
+  "w": 1920,
+  "h": 1121
  }
 }

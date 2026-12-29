@@ -1,9 +1,14 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.27.0';
+export const VERSIONE = '0.28.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.28.0', data: '2026-12-29', voci: [
+    'Guida alla composizione in PDF: 148 pagine in formato libro, con copertina, colophon, indice con i numeri di pagina, aperture di parte ed elenco delle tavole. Si scarica dal pulsante «Scarica il PDF» nella guida.',
+    'Nel PDF ogni tavola compare due volte, senza linee e con la guida sovrapposta; il carattere è EB Garamond.',
+    'Guida: commenti alle quattro tavole del capitolo 4 che ne erano prive; correzioni dopo la verifica delle fonti e un secondo esame dei capitoli 5-10 e 17-20.',
+  ] },
   { v: '0.27.0', data: '2026-12-29', voci: [
     'Guida alla composizione «L’ordine e lo scarto»: completa, venti capitoli in cinque parti. Si aggiunge la parte quinta, «I generi»: capitoli 17 (Paesaggio), 18 (Ritratto), 19 (Strada e reportage) e 20 (Architettura, natura morta, movimento).',
     'Due nuove tavole di pubblico dominio: Blossfeldt e Muybridge. In tutto cinquantadue.',
