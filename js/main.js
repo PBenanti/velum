@@ -548,6 +548,7 @@ document.addEventListener('click', e => {
   else if (az === 'riapri') $('btn-riapri').click();
   else if (az === 'tema') impostaTema(document.documentElement.dataset.tema === 'chiaro' ? 'scuro' : 'chiaro');
   else if (az === 'manuale') apriManuale();
+  else if (az === 'guida') apriGuida();
   else if (az === 'setup') apriSetup();
 });
 try { impostaTema(localStorage.getItem('velum.tema') || 'scuro'); impostaScena(localStorage.getItem('velum.scena') || 'scuro'); } catch { impostaTema('scuro'); impostaScena('scuro'); }
@@ -675,9 +676,12 @@ const ESEGUI = {
 };
 const IN_GRIGLIA = new Set(['griglia', 'striscia', 'scelta', 'scartata', 'senza-bandiera', 'pannello']);
 function apriManuale() { window.open('manuale.html', 'velum-manuale'); }
+// La guida alla composizione sta in una finestra sua, da tenere accanto all'app o da portare sul proiettore.
+function apriGuida() { window.open('guida.html', 'velum-guida', 'width=1180,height=920'); }
 
 document.addEventListener('keydown', e => {
   if (e.key === 'F1') { e.preventDefault(); apriManuale(); return; }
+  if (e.key === 'F2') { e.preventDefault(); apriGuida(); return; }
   if (!e.target || !e.target.closest) return;
   if (e.target.closest('dialog, textarea, select, input:not([type=checkbox]):not([type=range])')) return;
   // AltGr (tastiere italiane: parentesi quadre) arriva come Ctrl+Alt: non va scambiato per una combinazione.

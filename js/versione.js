@@ -1,9 +1,14 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.18.0';
+export const VERSIONE = '0.19.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.19.0', data: '2026-12-29', voci: [
+    'Guida alla composizione «L’ordine e lo scarto»: si apre in una finestra a parte dal menu o con F2. Per ora il frontespizio, l’indice dei venti capitoli e il capitolo 4, «Dividere il campo».',
+    'Le figure della guida sono tracciate dallo stesso motore di Velum e si montano un passo alla volta. Due fondi, da lettura e da aula; ogni capitolo si stampa.',
+    'Le tavole con le fotografie sono in preparazione: compaiono con autore, titolo, fonte e stato dei diritti, in attesa delle immagini.',
+  ] },
   { v: '0.18.0', data: '2026-12-29', voci: [
     'Icone, terza e ultima tappa: menu, barra di stato e Catalogo. Tutta l’interfaccia usa ora lo stesso set.',
     'Barra di stato: Striscia e Pannello sono due pulsanti di sola icona, con il nome che compare al passaggio del mouse; lo sfondo della scena ha la sua icona al posto della parola.',

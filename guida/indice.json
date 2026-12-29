@@ -1,0 +1,31 @@
+{
+ "titolo": "L'ordine e lo scarto",
+ "sottotitolo": "Guida alla composizione fotografica",
+ "parti": [
+  {"nome": "Guardare", "capitoli": [
+   {"n": 1, "id": "01", "titolo": "La cornice", "sommario": "Il rettangolo come campo di forze: bordi, angoli, formato."},
+   {"n": 2, "id": "02", "titolo": "Vedere prima di misurare", "sommario": "Leggere una fotografia togliendole il racconto: toni, masse, contorni."},
+   {"n": 3, "id": "03", "titolo": "Come guarda l'occhio", "sommario": "Figura e sfondo, peso visivo, direzione di lettura."}]},
+  {"nome": "L'armonia", "capitoli": [
+   {"n": 4, "id": "04", "titolo": "Dividere il campo", "sommario": "Orizzonte, centro e assi, terzi, quinti, griglia phi.", "pronto": true},
+   {"n": 5, "id": "05", "titolo": "Le diagonali", "sommario": "Diagonali, metodo diagonale, triangoli aurei."},
+   {"n": 6, "id": "06", "titolo": "La sezione aurea", "sommario": "Rettangolo e spirale: la matematica e la leggenda."},
+   {"n": 7, "id": "07", "titolo": "Le armature", "sommario": "Ribaltamento del quadrato, rettangoli radice, simmetria dinamica, armatura armonica."},
+   {"n": 8, "id": "08", "titolo": "Equilibrio e ritmo", "sommario": "Simmetria, equilibrio asimmetrico, spazio negativo, ripetizione."},
+   {"n": 9, "id": "09", "titolo": "Profondità", "sommario": "Linee guida, punto di fuga, piani, prospettiva aerea."},
+   {"n": 10, "id": "10", "titolo": "Luce, tono, colore", "sommario": "Chiaroscuro, notan, contrasto; il colore come peso e gerarchia."}]},
+  {"nome": "Lo scarto", "capitoli": [
+   {"n": 11, "id": "11", "titolo": "Rompere la griglia", "sommario": "Centro ostinato, soggetto al bordo, taglio, orizzonte storto."},
+   {"n": 12, "id": "12", "titolo": "Tensione e squilibrio", "sommario": "Peso non compensato, vuoto estremo, affollamento, tangenze volute."},
+   {"n": 13, "id": "13", "titolo": "Contro la prospettiva", "sommario": "Verticali cadenti, punti di vista estremi, appiattimento."},
+   {"n": 14, "id": "14", "titolo": "Il caso e l'istante", "sommario": "Mosso, sfocato, sovrapposizioni accidentali."}]},
+  {"nome": "La storia", "capitoli": [
+   {"n": 15, "id": "15", "titolo": "Da dove vengono le regole", "sommario": "Dalla pittura alla fotografia: chi le ha scritte e quando."},
+   {"n": 16, "id": "16", "titolo": "Chi le ha contestate", "sommario": "Avanguardie, strada, colore; e la verifica sperimentale."}]},
+  {"nome": "I generi", "capitoli": [
+   {"n": 17, "id": "17", "titolo": "Paesaggio", "sommario": "Orizzonte, piani, masse."},
+   {"n": 18, "id": "18", "titolo": "Ritratto", "sommario": "Lo sguardo, lo spazio, la luce."},
+   {"n": 19, "id": "19", "titolo": "Strada e reportage", "sommario": "Diagonali, ritmo, istante."},
+   {"n": 20, "id": "20", "titolo": "Architettura, natura morta, movimento", "sommario": "Tre generi, tre modi di usare la geometria."}]}
+ ]
+}
