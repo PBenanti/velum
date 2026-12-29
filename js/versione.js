@@ -1,9 +1,13 @@
 // Versione dell'app. Va tenuta uguale in version.json e in sw.js: lo verifica tests/versione.test.mjs.
-export const VERSIONE = '0.10.0';
+export const VERSIONE = '0.11.0';
 export const DATA = '2026-12-29';
 
 // Le novità più recenti per prime.
 export const NOVITA = [
+  { v: '0.11.0', data: '2026-12-29', voci: [
+    'Correzione prospettica nella scheda Modifica: due cursori, verticale e orizzontale, per raddrizzare le linee che convergono. Non distruttiva, con ritaglio, confronto, proiezione ed esportazione.',
+    'Guide importate: un proprio disegno (PNG con trasparenza, SVG, WebP) si sovrappone alle foto come le altre guide, anche in proiezione e in esportazione.',
+  ] },
   { v: '0.10.0', data: '2026-12-29', voci: [
     'Viste di analisi (tasto I, scheda Guide): bianco e nero, tre toni, due toni, masse sfocate, masse a tre toni, contorni. Non modificano la foto e arrivano anche in proiezione.',
     'Costruzione passo per passo delle guide (tasti virgola e punto): la guida scelta si monta una linea alla volta, con il nome di ogni passo.',

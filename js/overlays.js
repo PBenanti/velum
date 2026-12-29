@@ -43,6 +43,7 @@ export const TIPI = [
   { id: 'orizzonte', nome: 'Orizzonte e livella', famiglia: 'Prospettiva', interattiva: true },
   { id: 'linee', nome: 'Linee libere', famiglia: 'Prospettiva', interattiva: true },
   { id: 'formati', nome: 'Formati sovrapposti', famiglia: 'Formati' },
+  { id: 'immagine', nome: 'Guida importata', famiglia: 'Importate', orient: 'flip', vera: true, importata: true },
 ];
 export const tipo = id => TIPI.find(t => t.id === id);
 
@@ -61,6 +62,7 @@ export function guidaPredefinita(id, colore = '#ffffff') {
     punti: [{ x: 0.5, y: 0.45 }], raggi: 12,   // punto di fuga
     quota: 0.5, inclinazione: 0,              // orizzonte e livella
     segmenti: [],                             // linee libere
+    immagine: '', rapporto: 0,                // guida importata: quale disegno, e la sua proporzione
     passi: null,                              // costruzione passo per passo: null = tutta, altrimenti quanti passi mostrare
   };
 }
@@ -269,6 +271,7 @@ function ribalta(prim, w, h, o, v) {
     if (q.t === 'l') return L(X(q.x1), Y(q.y1), X(q.x2), Y(q.y2));
     if (q.t === 'a') return { ...q, x1: X(q.x1), y1: Y(q.y1), x2: X(q.x2), y2: Y(q.y2), sweep: (o !== v) ? 1 - q.sweep : q.sweep };
     if (q.t === 'r') return { ...q, x: o ? w - q.x - q.w : q.x, y: v ? h - q.y - q.h : q.y };
+    if (q.t === 'i') return { ...q, x: o ? w - q.x - q.w : q.x, y: v ? h - q.y - q.h : q.y, so: !!o, sv: !!v };
     return q;      // le etichette non si ribaltano
   });
 }
@@ -347,6 +350,12 @@ export function genera(g, riquadro) {
     case 'fuga': e = gFuga(w, h, g); break;
     case 'orizzonte': e = gOrizzonte(w, h, g); break;
     case 'linee': e = gLinee(w, h, g); break;
+    case 'immagine': {
+      if (!g.immagine) { e = { prim: [] }; break; }
+      let iw = w, ih = h, ix = 0, iy = 0;
+      if (g.vera && g.rapporto > 0) { ih = w / g.rapporto; if (ih > h) { ih = h; iw = h * g.rapporto; } ix = (w - iw) / 2; iy = (h - ih) / 2; }
+      e = { prim: [{ t: 'i', id: g.immagine, x: ix, y: iy, w: iw, h: ih, so: false, sv: false }] }; break;
+    }
     default: e = { prim: [] };
   }
   const interattiva = !!(tipo(g.tipo) && tipo(g.tipo).interattiva);     // le guide interattive non si ribaltano

@@ -6,6 +6,11 @@ Il nome viene dal *velum* di Leon Battista Alberti (*De pictura*): un velo a fil
 
 ## Stato
 
+**Tappa 6, seconda parte: prospettiva e guide importate** (versione 0.11.0)
+
+- correzione prospettica verticale e orizzontale, non distruttiva; il ritaglio resta sempre dentro l'immagine deformata; su canvas 2D (confronto, proiezione, esportazione) la deformazione è resa con una maglia di triangoli
+- guide importate: disegni propri (PNG con trasparenza, SVG, WebP) conservati nel browser, fino a 24, ridotti a 1600 px sul lato lungo
+
 **Tappa 6, prima parte: didattica** (versione 0.10.0)
 
 - viste di analisi: bianco e nero, tre toni, due toni, masse sfocate, masse a tre toni, contorni; non modificano la foto, valgono anche in proiezione
@@ -111,6 +116,7 @@ Nessun passaggio di compilazione: file statici, moduli JavaScript.
 - `js/resa.js`, `js/esporta.js` resa su canvas e salvataggio dei file esportati
 - `js/aula.js`, `proiezione.html`, `js/proiezione.js` aula e finestra di proiezione (canale tra finestre della stessa app)
 - `js/catalogo.js`, `js/griglia.js`, `js/miniature.js`, `js/exif.js` catalogo, griglia e striscia, miniature, dati di scatto
+- `js/importate.js` guide importate (archivio nel browser)
 - `js/aspetto.js` regolazioni di luce e colore e viste di analisi (modulo puro)
 - `js/dng.js`, `js/xmp.js` lettura dei DNG e dei metadati XMP (moduli puri)
 - `js/versione.js`, `js/aggiornamenti.js`, `version.json` versione e aggiornamenti

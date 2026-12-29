@@ -25,7 +25,7 @@ for (const [nome, dim] of Object.entries(FORMATI_PROVA)) {
   const b = box(dim), [w, h] = dim;
 
   test(`${nome}: ogni guida resta nel riquadro, con numeri finiti, in ogni orientamento`, () => {
-    for (const t of TIPI) for (const vera of [false, true]) for (const ruota of [false, true])
+    for (const t of TIPI.filter(x => !x.importata)) for (const vera of [false, true]) for (const ruota of [false, true])
       for (const ribaltaO of [false, true]) for (const ribaltaV of [false, true]) {
         const e = genera(G(t.id, { vera, ruota, ribaltaO, ribaltaV, rombo: true, mediane: true }), b);
         assert.ok(e.prim.length > 0 || t.id === 'rabatment' || t.id === 'linee', `${t.id} vuota`);

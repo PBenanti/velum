@@ -1,5 +1,6 @@
 // Pannello e disegno delle guide di composizione sopra l'immagine.
 import { TIPI, tipo, RADICI, FORMATI, genera, guidaPredefinita, tracciato, nodi, aggancia } from './overlays.js';
+import * as importate from './importate.js';
 
 const CHIAVE = 'velum.guide.v1';
 export const TAVOLOZZA = ['#ffffff', '#ffcc00', '#33d6ff', '#ff5cc8', '#7dff7a', '#ff5a4d', '#111111'];
@@ -72,7 +73,7 @@ export class Guide {
     let i = TIPI.findIndex(t => t.id === this.guidaCorrente.tipo);
     for (let k = 0; k < TIPI.length; k++) {
       i = (i + passo + TIPI.length) % TIPI.length;
-      if (libero(TIPI[i].id)) break;
+      if (libero(TIPI[i].id) && !TIPI[i].importata) break;
     }
     const g = this.guidaCorrente;
     this.elenco[this.corrente] = { ...guidaPredefinita(TIPI[i].id, g.colore), opacita: g.opacita, spessore: g.spessore };
@@ -111,6 +112,10 @@ export class Guide {
       html += `<g opacity="${lim(+g.opacita || 1, 0.05, 1)}" fill="none" stroke-linecap="round" stroke-linejoin="round">`;
       if (this.alone) html += `<path d="${d}" stroke="${scuro ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.55)'}" stroke-width="${sp + 2}"/>`;
       html += `<path d="${d}" stroke="${c}" stroke-width="${sp}"/>`;
+      for (const q of e.prim) if (q.t === 'i') {
+        const im = importate.trova(q.id); if (!im) continue;
+        html += `<image href="${im.url}" x="0" y="0" width="${q.w.toFixed(1)}" height="${q.h.toFixed(1)}" preserveAspectRatio="none" transform="translate(${(q.x + (q.so ? q.w : 0)).toFixed(1)} ${(q.y + (q.sv ? q.h : 0)).toFixed(1)}) scale(${q.so ? -1 : 1} ${q.sv ? -1 : 1})"/>`;
+      }
       for (const q of e.prim) if (q.t === 'x')
         html += `<text x="${q.x.toFixed(1)}" y="${q.y.toFixed(1)}" fill="${c}" stroke="${scuro ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.75)'}" stroke-width="4" paint-order="stroke" font-size="13" font-weight="600" font-family="system-ui, sans-serif">${esc(q.testo)}</text>`;
       html += '</g>';
@@ -237,6 +242,12 @@ export class Guide {
     if (g.tipo === 'radice') h += this._scelta('radice', 'Rettangolo', Object.fromEntries(Object.entries(RADICI).map(([k, v]) => [k, v.nome])), g.radice);
     if (g.tipo === 'rabatment') h += this._scelta('lato', 'Quadrato', { entrambi: 'Da entrambi i lati', inizio: 'Da sinistra o dall\'alto', fine: 'Da destra o dal basso' }, g.lato);
     if (g.tipo === 'formati') h += `<div class="campo colonna"><span>Formati</span><div class="spunte">${Object.keys(FORMATI).map(f => `<label><input type="checkbox" data-formato="${esc(f)}" ${g.formati.includes(f) ? 'checked' : ''}>${esc(f)}</label>`).join('')}</div></div>`;
+    if (g.tipo === 'immagine') {
+      const lista = importate.elenco();
+      h += `<label class="campo"><span>Disegno</span><select data-campo="immagine"${lista.length ? '' : ' disabled'}>${lista.length ? '' : '<option value="">Nessuno</option>'}${lista.map(v => `<option value="${v.id}"${v.id === g.immagine ? ' selected' : ''}>${esc(v.nome)}</option>`).join('')}</select></label>
+        <div class="bottoni"><button type="button" data-az="importa">Importa un disegno…</button><button type="button" data-az="togli-importata"${g.immagine && importate.trova(g.immagine) ? '' : ' disabled'}>Togli dall'elenco</button></div>
+        <p class="tenue">PNG con trasparenza, SVG o WebP. Il disegno resta in questo browser; colore e spessore qui non contano, l'opacità sì.</p>`;
+    }
     if (g.tipo === 'fuga') h += `<label class="campo"><span>Raggi</span><input type="range" data-campo="raggi" min="4" max="36" step="2" value="${g.raggi}"></label>
       <div class="bottoni"><button type="button" data-az="punto"${g.punti.length >= 2 ? ' disabled' : ''}>Secondo punto</button><button type="button" data-az="togli-punto"${g.punti.length < 2 ? ' disabled' : ''}>Togli il secondo</button></div>
       <p class="tenue">Trascina il punto sull'immagine, anche fuori dal bordo.</p>`;
@@ -256,6 +267,21 @@ export class Guide {
       }
     }
     return h + '</div>';
+  }
+  // Guide importate: scelta del file e aggiunta all'elenco.
+  _scegliDisegno() {
+    const campo = document.createElement('input'); campo.type = 'file'; campo.accept = 'image/png,image/svg+xml,image/webp,.png,.svg,.webp';
+    campo.addEventListener('change', () => { if (campo.files && campo.files[0]) this.importa(campo.files[0]); });
+    campo.click();
+  }
+  async importa(file) {
+    try {
+      const v = await importate.aggiungi(file);
+      if (this.indiceDi('immagine') < 0) this.alterna('immagine'); else this.seleziona('immagine');
+      const g = this.elenco[this.indiceDi('immagine')]; g.immagine = v.id; g.rapporto = v.w / v.h;
+      this._cambiato(); this.avviso(`«${v.nome}» aggiunta alle guide importate.`, 3000);
+      return v;
+    } catch (e) { this.avviso(e.message || 'Importazione non riuscita.', 5000); return null; }
   }
   // Costruzione passo per passo della guida scelta: +1 avanti, −1 indietro, 0 tutta, 'inizio' dal primo passo.
   passo(d) {
@@ -308,6 +334,8 @@ export class Guide {
       else if (b.dataset.inverti && g) { g[b.dataset.inverti] = !g[b.dataset.inverti]; this._cambiato(); }
       else if (b.dataset.az && g) {
         const az = b.dataset.az;
+        if (az === 'importa') { this._scegliDisegno(); return; }
+        if (az === 'togli-importata') { importate.togli(g.immagine).then(() => { const l = importate.elenco(); g.immagine = l.length ? l[0].id : ''; g.rapporto = l.length ? l[0].w / l[0].h : 0; this._cambiato(); }); return; }
         if (az === 'punto') g.punti.push({ x: 0.75, y: 0.45 });
         else if (az === 'togli-punto') g.punti.length = 1;
         else if (az === 'piano') g.inclinazione = 0;
@@ -331,6 +359,7 @@ export class Guide {
       const c = el.dataset.campo; if (!c) return;
       if (el.type === 'checkbox') g[c] = el.checked;
       else if (c === 'vera') g.vera = el.value === '1';
+      else if (c === 'immagine') { const v = importate.trova(el.value); g.immagine = v ? v.id : ''; g.rapporto = v ? v.w / v.h : 0; }
       else if (c === 'colore') g.colore = coloreValido(el.value);
       else if (el.type === 'range' || el.type === 'number') { const v = parseFloat(el.value); if (Number.isFinite(v)) g[c] = v; }
       else g[c] = el.value;

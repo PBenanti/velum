@@ -82,6 +82,16 @@ export class Editor {
     this.applica(true);
     if (fine) { this._base = null; this._registra(); }
   }
+  // Correzione prospettica: come l'angolo, si vede mentre si trascina e si registra alla fine.
+  prospettiva(campo, valore, fine) {
+    if (!this.pronta) return;
+    if (!this._base) this._base = this.geo;
+    const v = Math.round(+valore) || 0;
+    this.geo = G.conProspettiva(this._base, campo === 'pv' ? v : this.geo.pv || 0, campo === 'po' ? v : this.geo.po || 0, this.w, this.h);
+    this._base = { ...this._base, pv: this.geo.pv, po: this.geo.po };
+    this.applica(true);
+    if (fine) { this._base = null; this._registra(); }
+  }
   originale() { if (this.pronta) this._muta(G.geoPredefinita()); }
   // Regolazioni di base. Mentre si trascina il cursore si vede subito; nella cronologia entra il valore finale.
   regola(campo, valore, fine = true) {
@@ -102,17 +112,17 @@ export class Editor {
   // ---------- Coordinate ----------
   _ritaglio() { return G.ritaglioEffettivo(this.geo, this.w, this.h); }
   _orientate() { return G.dimOrientata(this.w, this.h, this.geo.k); }
-  _ingombro() { return G.ingombro(this.geo.angolo, ...this._orientate()); }
+  _ingombro() { return G.ingombro(G.posa(this.geo, this.w, this.h), ...this._orientate()); }
   // Rettangolo del ritaglio in pixel dello schermo (solo in modifica).
   _aSchermo(c) {
-    const [bw, bh] = this._ingombro();
-    const [x, y] = this.visore.aSchermo(c.cx - c.w / 2 + bw / 2, c.cy - c.h / 2 + bh / 2);
+    const [, , ox, oy] = this._ingombro();
+    const [x, y] = this.visore.aSchermo(c.cx - c.w / 2 + ox, c.cy - c.h / 2 + oy);
     return { x, y, w: c.w * this.visore.scala, h: c.h * this.visore.scala };
   }
   _daEvento(e) {
-    const r = this.svg.getBoundingClientRect(), [bw, bh] = this._ingombro();
+    const r = this.svg.getBoundingClientRect(), [, , ox, oy] = this._ingombro();
     const [dx, dy] = this.visore.daSchermo(e.clientX - r.left, e.clientY - r.top);
-    return { x: dx - bw / 2, y: dy - bh / 2, sx: e.clientX - r.left, sy: e.clientY - r.top };
+    return { x: dx - ox, y: dy - oy, sx: e.clientX - r.left, sy: e.clientY - r.top };
   }
   // Rettangolo su cui disegnare le guide: il ritaglio in corso, oppure il documento.
   riquadroGuide() {
@@ -157,7 +167,7 @@ export class Editor {
     });
     svg.addEventListener('pointermove', e => {
       const g = this._presa; if (!g) return;
-      const p = this._daEvento(e), [ow, oh] = this._orientate(), ang = this.geo.angolo;
+      const p = this._daEvento(e), [ow, oh] = this._orientate(), ang = G.posa(this.geo, this.w, this.h);
       if (g.tipo === 'livella') { this._linea = { x1: g.p.sx, y1: g.p.sy, x2: p.sx, y2: p.sy }; this.disegna(); return; }
       let c;
       if (g.tipo === 'sposta') {
@@ -207,6 +217,8 @@ export class Editor {
       <div class="bottoni"><button type="button" data-a="alterna" class="largo" title="Ritaglia e ruota (C)" aria-pressed="false">Ritaglia e ruota</button><button type="button" data-a="raddrizza" title="Raddrizza tracciando una linea (L)" aria-pressed="false">Raddrizza</button></div>
       <div class="campo"><span>Formato</span><select data-a="formato" aria-label="Formato del ritaglio">${opz}</select><button type="button" class="icona" data-a="scambia" title="Scambia verticale e orizzontale (X)" aria-label="Scambia verticale e orizzontale">&#x21C4;</button></div>
       <label class="campo"><span>Angolo</span><input type="range" data-a="angolo" min="-45" max="45" step="0.1" value="0"><output data-o="angolo">0,0°</output></label>
+      <label class="campo" title="Raddrizza le linee verticali che convergono (edifici ripresi dal basso)"><span>Prosp. verticale</span><input type="range" data-p="pv" min="-100" max="100" step="1" value="0"><output data-o="pv">0</output></label>
+      <label class="campo" title="Raddrizza le linee orizzontali che convergono (facciate riprese di lato)"><span>Prosp. orizzontale</span><input type="range" data-p="po" min="-100" max="100" step="1" value="0"><output data-o="po">0</output></label>
       <div class="bottoni">
         <button type="button" class="icona" data-a="sx" title="Ruota di 90° a sinistra ([)" aria-label="Ruota di 90° a sinistra">&#x21B6;</button>
         <button type="button" class="icona" data-a="dx" title="Ruota di 90° a destra (])" aria-label="Ruota di 90° a destra">&#x21B7;</button>
@@ -231,13 +243,14 @@ export class Editor {
          sx: () => this.ruota(-1), dx: () => this.ruota(1), 'specchio-o': () => this.specchia('o'), 'specchio-v': () => this.specchia('v'),
          annulla: () => this.annulla(), ripeti: () => this.ripeti(), originale: () => this.originale(), 'azzera-regola': () => this.azzeraRegola() })[b.dataset.a]();
     });
-    p.addEventListener('input', e => { if (e.target.dataset.a === 'angolo') this.angolo(parseFloat(e.target.value), false); else if (e.target.dataset.r && e.target.type === 'range') this.regola(e.target.dataset.r, e.target.value, false); });
+    p.addEventListener('input', e => { if (e.target.dataset.a === 'angolo') this.angolo(parseFloat(e.target.value), false); else if (e.target.dataset.p) this.prospettiva(e.target.dataset.p, e.target.value, false); else if (e.target.dataset.r && e.target.type === 'range') this.regola(e.target.dataset.r, e.target.value, false); });
     p.addEventListener('change', e => {
       if (e.target.dataset.a === 'angolo') this.angolo(parseFloat(e.target.value), true);
+      else if (e.target.dataset.p) this.prospettiva(e.target.dataset.p, e.target.value, true);
       else if (e.target.dataset.r) this.regola(e.target.dataset.r, e.target.type === 'checkbox' ? e.target.checked : e.target.value, true);
       else if (e.target.dataset.a === 'formato') this.formato(e.target.value);
     });
-    p.addEventListener('dblclick', e => { if (e.target.dataset.a === 'angolo') this.angolo(0, true); else if (e.target.dataset.r && e.target.type === 'range') this.regola(e.target.dataset.r, 0, true); });
+    p.addEventListener('dblclick', e => { if (e.target.dataset.a === 'angolo') this.angolo(0, true); else if (e.target.dataset.p) this.prospettiva(e.target.dataset.p, 0, true); else if (e.target.dataset.r && e.target.type === 'range') this.regola(e.target.dataset.r, 0, true); });
     this._sincronizza();
   }
 
@@ -253,6 +266,7 @@ export class Editor {
     q('[data-a=formato]').value = this.geo.formato;
     if (document.activeElement !== q('[data-a=angolo]') || !this._base) q('[data-a=angolo]').value = this.geo.angolo;
     q('[data-o=angolo]').textContent = this.geo.angolo.toFixed(1).replace('.', ',').replace('-', '−') + '°';
+    for (const k of ['pv', 'po']) { const el = q(`input[data-p=${k}]`), v = this.geo[k] || 0; if (document.activeElement !== el || !this._base) el.value = v; q(`[data-o=${k}]`).textContent = (v > 0 ? '+' : '') + String(v).replace('-', '−'); }
     const reg = this.geo.regola || regolaNeutra();
     for (const k of ['l', 'c', 's']) { const el = q(`input[data-r=${k}]`); if (document.activeElement !== el) el.value = reg[k]; q(`[data-o=${k}]`).textContent = (reg[k] > 0 ? '+' : '') + reg[k]; }
     q('input[data-r=bn]').checked = !!reg.bn; q('input[data-r=s]').disabled = !ok || !!reg.bn;

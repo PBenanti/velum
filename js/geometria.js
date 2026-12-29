@@ -15,7 +15,7 @@ export const FORMATI_RITAGLIO = {
 };
 
 import { regolaNeutra, regolaValida, eNeutra } from './aspetto.js';
-export const geoPredefinita = () => ({ k: 0, specchio: false, angolo: 0, ritaglio: null, formato: 'originale', verticale: null, regola: regolaNeutra() });
+export const geoPredefinita = () => ({ k: 0, specchio: false, angolo: 0, ritaglio: null, formato: 'originale', verticale: null, regola: regolaNeutra(), pv: 0, po: 0 });
 
 export const dimOrientata = (w, h, k) => (k % 2 ? [h, w] : [w, h]);
 
@@ -30,12 +30,32 @@ export function matriceOrientata(w, h, k, specchio) {
   return m;
 }
 
-// Il rettangolo c sta dentro l'immagine orientata (ow x oh) ruotata di «angolo»?
-export function contenuto(c, angolo, ow, oh, eps = 1e-6) {
+// ---------- Prospettiva ----------
+// La correzione prospettica è una deformazione proiettiva attorno al centro, applicata dopo l'orientamento e prima
+// della rotazione fine: (u, v) -> (u, v) / (1 + a·u + b·v). «pv» e «po» vanno da −100 a 100.
+const FORZA = 0.35;       // a ±100 un bordo si allarga o si stringe del 35% circa
+// La «posa» è ciò che serve per sapere dove cade l'immagine: l'angolo da solo, oppure angolo e prospettiva.
+export function posa(geo, w, h) {
+  if (!geo.pv && !geo.po) return geo.angolo;
+  const [ow, oh] = dimOrientata(w, h, geo.k);
+  return { angolo: geo.angolo, a: (geo.po / 100) * FORZA / (ow / 2), b: (geo.pv / 100) * FORZA / (oh / 2) };
+}
+const angoloDi = p => (typeof p === 'number' ? p : p.angolo);
+const prospettica = p => typeof p !== 'number' && (p.a || p.b);
+// Immagine orientata -> spazio «r».
+export function matricePosa(p) {
+  const r = rot(angoloDi(p));
+  return prospettica(p) ? per(r, [1, 0, 0, 0, 1, 0, p.a, p.b, 1]) : r;
+}
+
+// Il rettangolo c sta dentro l'immagine orientata (ow x oh) nella posa data (un angolo, oppure angolo e prospettiva)?
+export function contenuto(c, posaOAngolo, ow, oh, eps = 1e-6) {
+  const angolo = angoloDi(posaOAngolo), pr = prospettica(posaOAngolo) ? posaOAngolo : null;
   const co = Math.cos(-angolo * RAD), si = Math.sin(-angolo * RAD);
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
     const x = c.cx + sx * c.w / 2, y = c.cy + sy * c.h / 2;
-    const u = co * x - si * y, v = si * x + co * y;
+    let u = co * x - si * y, v = si * x + co * y;
+    if (pr) { const den = 1 - pr.a * u - pr.b * v; if (den <= 1e-9) return false; u /= den; v /= den; }
     if (Math.abs(u) > ow / 2 + eps * ow || Math.abs(v) > oh / 2 + eps * oh) return false;
   }
   return true;
@@ -69,8 +89,17 @@ export function stringi(c, angolo, ow, oh) {
 }
 
 export function ingombro(angolo, ow, oh) {
-  const c = Math.abs(Math.cos(angolo * RAD)), s = Math.abs(Math.sin(angolo * RAD));
-  return [ow * c + oh * s, ow * s + oh * c];
+  if (prospettica(angolo)) {      // con la prospettiva l'immagine non è più un rettangolo: si prende il riquadro centrato che la contiene
+    const m = matricePosa(angolo); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const u = sx * ow / 2, v = sy * oh / 2, d = m[6] * u + m[7] * v + m[8], x = (m[0] * u + m[1] * v) / d, y = (m[3] * u + m[4] * v) / d;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    return [x1 - x0, y1 - y0, -x0, -y0];      // larghezza, altezza e posizione dell'origine dentro il riquadro
+  }
+  angolo = angoloDi(angolo);
+  const c = Math.abs(Math.cos(angolo * RAD)), s = Math.abs(Math.sin(angolo * RAD)), bw = ow * c + oh * s, bh = ow * s + oh * c;
+  return [bw, bh, bw / 2, bh / 2];
 }
 
 // Proporzione richiesta dal formato scelto, tenendo conto dell'orientamento verticale o orizzontale.
@@ -87,29 +116,35 @@ export function proporzione(geo, w, h) {
 export function ritaglioEffettivo(geo, w, h) {
   const [ow, oh] = dimOrientata(w, h, geo.k);
   if (geo.ritaglio) return geo.ritaglio;
-  return inscritto(proporzione(geo, w, h) || ow / oh, geo.angolo, ow, oh);
+  return inscritto(proporzione(geo, w, h) || ow / oh, posa(geo, w, h), ow, oh);
 }
 
 export function eIdentita(geo) {
-  return !geo.k && !geo.specchio && Math.abs(geo.angolo) < 1e-9 && !geo.ritaglio && (geo.formato === 'originale' || geo.formato === 'libero') && eNeutra(geo.regola);
+  return !geo.k && !geo.specchio && Math.abs(geo.angolo) < 1e-9 && !geo.ritaglio && (geo.formato === 'originale' || geo.formato === 'libero') && eNeutra(geo.regola) && !geo.pv && !geo.po;
 }
 
 // Matrici per il visore. Restituiscono { H, w, h } con le dimensioni del documento.
 export function vistaNormale(geo, w, h) {
   const c = ritaglioEffettivo(geo, w, h);
-  const H = per(T(-(c.cx - c.w / 2), -(c.cy - c.h / 2)), per(rot(geo.angolo), matriceOrientata(w, h, geo.k, geo.specchio)));
+  const H = per(T(-(c.cx - c.w / 2), -(c.cy - c.h / 2)), per(matricePosa(posa(geo, w, h)), matriceOrientata(w, h, geo.k, geo.specchio)));
   return { H, w: c.w, h: c.h };
 }
 export function vistaModifica(geo, w, h) {
-  const [ow, oh] = dimOrientata(w, h, geo.k), [bw, bh] = ingombro(geo.angolo, ow, oh);
-  const H = per(T(bw / 2, bh / 2), per(rot(geo.angolo), matriceOrientata(w, h, geo.k, geo.specchio)));
+  const [ow, oh] = dimOrientata(w, h, geo.k), p = posa(geo, w, h), [bw, bh, ox, oy] = ingombro(p, ow, oh);
+  const H = per(T(ox, oy), per(matricePosa(p), matriceOrientata(w, h, geo.k, geo.specchio)));
   return { H, w: bw, h: bh };
 }
 
 // ---------- Operazioni ----------
 export function conAngolo(geo, angolo, w, h) {
   const g = { ...geo, angolo: Math.max(-45, Math.min(45, angolo)) };
-  if (g.ritaglio) { const [ow, oh] = dimOrientata(w, h, g.k); g.ritaglio = stringi(g.ritaglio, g.angolo, ow, oh); }
+  if (g.ritaglio) { const [ow, oh] = dimOrientata(w, h, g.k); g.ritaglio = stringi(g.ritaglio, posa(g, w, h), ow, oh); }
+  return g;
+}
+export function conProspettiva(geo, pv, po, w, h) {
+  const lim = v => Math.max(-100, Math.min(100, Math.round(+v) || 0));
+  const g = { ...geo, pv: lim(pv), po: lim(po) };
+  if (g.ritaglio) { const [ow, oh] = dimOrientata(w, h, g.k); g.ritaglio = stringi(g.ritaglio, posa(g, w, h), ow, oh); }
   return g;
 }
 export function ruota90(geo, senso) {
@@ -119,13 +154,15 @@ export function ruota90(geo, senso) {
     g.ritaglio = senso > 0 ? { cx: -c.cy, cy: c.cx, w: c.h, h: c.w } : { cx: c.cy, cy: -c.cx, w: c.h, h: c.w };
   }
   if (geo.verticale !== null && geo.verticale !== undefined) g.verticale = !geo.verticale;
+  // La prospettiva gira con l'immagine: ciò che era verticale diventa orizzontale.
+  if (geo.pv || geo.po) { g.po = senso > 0 ? -(geo.pv || 0) : (geo.pv || 0); g.pv = senso > 0 ? (geo.po || 0) : -(geo.po || 0); g.po = g.po || 0; g.pv = g.pv || 0; }
   return g;
 }
 export function specchia(geo, asse) {
   // Specchio orizzontale dell'immagine così come appare; quello verticale è lo stesso più mezzo giro.
-  let g = { ...geo, specchio: !geo.specchio, k: (4 - geo.k) % 4, angolo: -geo.angolo || 0 };
+  let g = { ...geo, specchio: !geo.specchio, k: (4 - geo.k) % 4, angolo: -geo.angolo || 0, po: -(geo.po || 0) || 0 };
   if (geo.ritaglio) g.ritaglio = { ...geo.ritaglio, cx: -geo.ritaglio.cx };
-  if (asse === 'v') { g.k = (g.k + 2) % 4; if (g.ritaglio) g.ritaglio = { ...g.ritaglio, cx: -g.ritaglio.cx, cy: -g.ritaglio.cy }; }
+  if (asse === 'v') { g.po = -g.po || 0; g.pv = -(g.pv || 0) || 0; g.k = (g.k + 2) % 4; if (g.ritaglio) g.ritaglio = { ...g.ritaglio, cx: -g.ritaglio.cx, cy: -g.ritaglio.cy }; }
   return g;
 }
 export function conFormato(geo, formato, w, h, verticale = geo.verticale) {
@@ -136,7 +173,7 @@ export function conFormato(geo, formato, w, h, verticale = geo.verticale) {
     // Si conserva il centro e, per quanto possibile, il lato più lungo.
     const lato = Math.max(c.w, c.h);
     const cand = a >= 1 ? { cx: c.cx, cy: c.cy, w: lato, h: lato / a } : { cx: c.cx, cy: c.cy, w: lato * a, h: lato };
-    g.ritaglio = stringi(cand, g.angolo, ow, oh);
+    g.ritaglio = stringi(cand, posa(g, w, h), ow, oh);
   }
   return g;
 }
@@ -149,6 +186,7 @@ export function serializza(geo, w, h) {
     orientamento: geo.k * 90, specchio: !!geo.specchio, angolo: arrot(geo.angolo),
     ritaglio: c ? { cx: arrot(c.cx / ow), cy: arrot(c.cy / oh), l: arrot(c.w / ow), a: arrot(c.h / oh) } : null,
     formato: geo.formato, verticale: geo.verticale ?? null,
+    prospettiva: geo.pv || geo.po ? { verticale: geo.pv || 0, orizzontale: geo.po || 0 } : null,
     regolazioni: eNeutra(geo.regola) ? null : { luminosita: geo.regola.l, contrasto: geo.regola.c, saturazione: geo.regola.s, biancoNero: !!geo.regola.bn },
   };
 }
@@ -162,9 +200,10 @@ export function deserializza(o, w, h) {
   if (typeof o.formato === 'string' && o.formato in FORMATI_RITAGLIO) g.formato = o.formato;
   g.verticale = typeof o.verticale === 'boolean' ? o.verticale : null;
   if (o.regolazioni && typeof o.regolazioni === 'object') g.regola = regolaValida({ l: o.regolazioni.luminosita, c: o.regolazioni.contrasto, s: o.regolazioni.saturazione, bn: o.regolazioni.biancoNero });
+  if (o.prospettiva && typeof o.prospettiva === 'object') { g.pv = Math.max(-100, Math.min(100, Math.round(num(o.prospettiva.verticale)))); g.po = Math.max(-100, Math.min(100, Math.round(num(o.prospettiva.orizzontale)))); }
   const [ow, oh] = dimOrientata(w, h, g.k), r = o.ritaglio;
   if (r && typeof r === 'object' && num(r.l) > 0 && num(r.a) > 0) {
-    g.ritaglio = stringi({ cx: num(r.cx) * ow, cy: num(r.cy) * oh, w: num(r.l) * ow, h: num(r.a) * oh }, g.angolo, ow, oh);
+    g.ritaglio = stringi({ cx: num(r.cx) * ow, cy: num(r.cy) * oh, w: num(r.l) * ow, h: num(r.a) * oh }, posa(g, w, h), ow, oh);
   }
   return g;
 }

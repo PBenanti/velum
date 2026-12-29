@@ -39,7 +39,7 @@ test('viste di analisi', () => {
 });
 test('costruzione passo per passo: ogni guida si monta fino a coincidere con quella intera', () => {
   const r = { x: 10, y: 20, w: 900, h: 600 };
-  for (const t of TIPI.filter(x => !x.interattiva)) {
+  for (const t of TIPI.filter(x => !x.interattiva && !x.importata)) {
     for (const extra of [{}, { vera: true }, { rombo: true, mediane: true }, { ribaltaO: true, ruota: true }]) {
       const g = { ...guidaPredefinita(t.id), ...extra }, intera = genera(g, r);
       assert.ok(intera.passi && intera.passi.totale >= 1, t.id);

@@ -7,6 +7,7 @@ import { Varianti } from './varianti.js';
 import { Aggiornamenti } from './aggiornamenti.js';
 import { Aula } from './aula.js';
 import { VISTE, vistaValida, FILTRI_SVG } from './aspetto.js';
+import * as importate from './importate.js';
 import { disegnaVariante } from './resa.js';
 import { Miniature } from './miniature.js';
 import { Catalogo, filtriAttivi, COLORI } from './catalogo.js';
@@ -88,6 +89,8 @@ async function salvaOra() {
     editor.stato(dove === 'dati' ? `Modifiche salvate nella cartella dei dati «${archivio.statoDati().nome}».` : dove === 'file' ? (archivio.statoDati().modo === 'irraggiungibile' ? 'Cartella dei dati non raggiungibile: modifiche salvate accanto alla foto.' : 'Modifiche salvate accanto alla foto.') : 'Modifiche salvate nel browser: apri la cartella con «Apri cartella» per salvarle accanto alle foto.');
 }
 
+
+importate.carica().then(() => { if (guide) { guide._costruisci(); guide.disegna(); } if (aula) aula.invia(); });
 
 // ---------- Viste di analisi ----------
 document.body.insertAdjacentHTML('beforeend', FILTRI_SVG);

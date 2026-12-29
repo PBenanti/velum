@@ -2,6 +2,8 @@
 // Riceve tutto dalla finestra principale attraverso un canale tra finestre della stessa app.
 import { disegnaVariante, disegnaAnnotazioni, dimensioniVariante } from './resa.js';
 import { vistaValida, FILTRI_SVG } from './aspetto.js';
+import * as importate from './importate.js';
+importate.carica().then(() => ridisegna());
 document.body.insertAdjacentHTML('beforeend', FILTRI_SVG);
 
 const tela = document.getElementById('tela'), ctx = tela.getContext('2d');
@@ -16,7 +18,12 @@ const SFONDI = { nero: '#000000', grigio: '#404040', chiaro: '#8a8a8a' };
 canale.onmessage = e => {
   const m = e.data; if (!m || typeof m !== 'object') return;
   if (m.tipo === 'immagine') { if (img && img.bitmap && img.bitmap.close) img.bitmap.close(); img = { id: m.id, bitmap: m.bitmap, w: m.w, h: m.h }; ridisegna(); }
-  else if (m.tipo === 'stato') { stato = m.stato; puntatore = null; ridisegna(); }
+  else if (m.tipo === 'stato') {
+    stato = m.stato; puntatore = null; ridisegna();
+    // Un disegno importato dopo l'apertura di questa finestra: lo si va a prendere nell'archivio comune.
+    const manca = (stato.guide || []).some(g => g.tipo === 'immagine' && g.immagine && !importate.trova(g.immagine));
+    if (manca) importate.carica(true).then(() => ridisegna());
+  }
   else if (m.tipo === 'puntatore') { puntatore = m.visibile ? { x: m.x, y: m.y } : null; ridisegna(); }
   else if (m.tipo === 'vuota') { img = null; stato = null; ridisegna(); }
   else if (m.tipo === 'chi-c-e') canale.postMessage({ tipo: 'pronto', ha: img ? img.id : null });
